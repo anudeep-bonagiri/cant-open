@@ -31,3 +31,5 @@ docs/facts.json
 docs/ASKED.md
 docs/FEEDBACK.md
 docs/TEAM.md
+runs/dev*/
+runs/hostile/
