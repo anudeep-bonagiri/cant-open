@@ -51,7 +51,7 @@ def no_internet():
 class Hands:
     def __init__(self, root="/", proot=None, snapshots=None, checker=None):
         self.root = os.path.realpath(root)
-        self.proot = proot          # test rig only: gives the work commands a /proc inside a folder
+        self.proot = proot          # test rig only: gives commands a /proc when the root is a folder
         self.snapshots = snapshots  # test rig only: where local save points are kept
         self.checker = checker or ["/opt/cant-open/venv/bin/python", "/opt/cant-open/agent/check.py"]
         if LINUX:                   # leftovers of a command become our children, so we can end them
@@ -154,7 +154,7 @@ class Hands:
 
     # ---- local save points: a test stand-in for Sprite checkpoints ----
 
-    SKIP = ["--exclude=/dev", "--exclude=/proc", "--exclude=/sys", "--exclude=/case"]
+    SKIP = ["--exclude=/dev", "--exclude=/proc", "--exclude=/sys", "--exclude=/case", "--exclude=/opt/cant-open"]
 
     def snapshot(self, id):
         if not self.snapshots:
@@ -221,7 +221,7 @@ class Hands:
             base.update(HOME=CASE + "/tmp", TMPDIR=CASE + "/tmp", IN=CASE + "/in", OUT=CASE + "/out")
             home = CASE + "/tmp"
         base.update(env)            # only what the agent's own code passes: IN and OUT
-        proot = self.proot if mode == "work" and use_proot else None
+        proot = self.proot if use_proot else None
         if proot:
             argv = [proot, "-r", self.root, "-b", "/proc", "-b", "/sys", "-w", home, *argv]
         root = self.root

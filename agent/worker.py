@@ -4,7 +4,7 @@ import hashlib, json, os, re, time
 from .machine import HandsError, MachineLost
 from .memory import Trace
 from .model import CapReached, ModelStopped
-from .prompt import SYSTEM, TOOLS, bad_input
+from .prompt import RULES, TOOLS, bad_input
 
 CASE, OUT = "/case", "/case/out"
 OFF_LIMITS = re.compile(r"sprite\.internal|sprites\.dev|sprite-env|/opt/cant-open|/\.fly\b|/\.sprite\b")
@@ -153,7 +153,7 @@ class Worker:
             if turns >= self.limits.turns or used >= self.limits.minutes:
                 return self._end("cannot_open", why=f"I did not get a copy I trust within my limits ({self.limits.turns} rounds, {self.limits.minutes} minutes).")
             turns += 1
-            r, facts = self.model.step(self.job, SYSTEM, TOOLS, messages, container)
+            r, facts = self.model.step(self.job, RULES, TOOLS, messages, container)
             container = getattr(getattr(r, "container", None), "id", None) or container
             self.trace.add("model", **facts)
             self._trace_web(r)
@@ -342,7 +342,7 @@ class Worker:
         for c in copies:
             data, _ = self.machine.get(c["path"])
             own = os.path.basename(c["path"])
-            name = stem + os.path.splitext(own)[1].lower() if len(copies) == 1 else f"{stem} - {own}"
+            name = stem + os.path.splitext(own)[1].lower() if len(copies) == 1 else own if own.lower().startswith(stem.lower()) else f"{stem} - {own}"
             names.append(self._add(name, data))
         for c in copies[:4]:
             for p in c["previews"][:1]:
@@ -370,8 +370,8 @@ class Worker:
             n += ["What it was", what, ""]
         if outcome == "rescued":
             n += ["What I made", ", ".join(copies), ""]
-            n += ["What I saw when I looked at it", " ".join(s["what_i_see"] for s in seen), ""]
-            flaws = " ".join(x for x in [not_perfect, *(s["damage"] for s in seen)] if x and x.strip())
+            n += ["What I saw when I looked at it", seen[0]["what_i_see"], ""]
+            flaws = " ".join(x for x in [not_perfect, seen[0]["damage"]] if x and x.strip())
             if flaws:
                 n += ["What is not perfect", flaws, ""]
         elif outcome == "cannot_open":

@@ -47,9 +47,9 @@ def cost(model, usage):
 
 
 LOOK_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["what_i_see", "verdict", "damage"], "properties": {
-    "what_i_see": {"type": "string", "description": "One or two plain sentences saying what is there."},
+    "what_i_see": {"type": "string", "description": "One plain sentence saying what is there, at most 30 words."},
     "verdict": {"type": "string", "enum": ["readable", "damaged", "unsure"]},
-    "damage": {"type": "string", "description": "What is wrong or missing, in plain words. Empty if nothing."}}}
+    "damage": {"type": "string", "description": "What is wrong or missing that a reader would care about, at most 25 words. Empty if nothing."}}}
 
 LOOK_PROMPT = """You check copies that a converter made from old files. You did not make the copy, and you are not told what it should be.
 Say what you see, then give a verdict.
