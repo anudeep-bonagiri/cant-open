@@ -14,6 +14,7 @@ curl -sS $REL/SHA256SUMS | grep " \*$F\$" | sha256sum -c -
 rm -rf clean; mkdir clean; tar xzf $F -C clean
 cp -L /etc/resolv.conf clean/etc/resolv.conf
 for d in "null 1 3" "zero 1 5" "full 1 7" "random 1 8" "urandom 1 9" "tty 5 0"; do set -- $d; rm -f clean/dev/$1; mknod -m 666 clean/dev/$1 c $2 $3; done
+ln -sfn /proc/self/fd clean/dev/fd
 mkdir -p clean/opt/cant-open; cp -r repo/agent clean/opt/cant-open/agent; rm -rf clean/opt/cant-open/agent/__pycache__
 [ -f uv ] || curl -sSL https://github.com/astral-sh/uv/releases/download/0.9.24/uv-x86_64-unknown-linux-gnu.tar.gz | tar xz --strip-components=1
 cp uv clean/opt/cant-open/uv
