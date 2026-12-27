@@ -1,0 +1,16 @@
+[project]
+name = "cant-open"
+version = "0.1.0"
+description = "An agent that makes readable copies of old files nobody can open any more."
+requires-python = ">=3.11"
+dependencies = ["anthropic>=1.5"]
+
+[project.optional-dependencies]
+# What the checker needs. It runs on the machine where the files are opened, in its own Python.
+checker = ["pypdfium2>=5", "pillow>=11", "av>=14"]
+
+[dependency-groups]
+dev = ["pytest>=8", "pypdfium2>=5", "pillow>=11", "av>=14"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
