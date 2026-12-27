@@ -31,13 +31,22 @@ def step(what, fn):
         FAILED.append(what)
 
 
+def must_fail(m, what, command):
+    r = m.run(command, "work", 20)
+    if r["exit"] == 0:
+        raise RuntimeError(f"{what} worked, and it must not: {r['output'][-200:]}")
+    return "refused: " + r["output"].strip()[-120:]
+
+
 def main(args):
     if args[:1] == ["restore"]:
         return SpriteCheckpoint(os.environ.get("SPRITE_NAME", "cant-open"), os.environ.get("SPRITES_RESTORE_URL")).restore(args[1])
     m = on_this_computer()
     step("the hands start, as root", m.connect)
-    step("a plain user can open a file with the internet off", lambda: (m.new_case(), m.run("id -u; (exec 3<>/dev/tcp/1.1.1.1/80) 2>&1 | tail -1", "work", 20))[1]["output"])
-    step("the plain user cannot reach the gateway", lambda: m.run("curl -sS -m 5 http://sprite.internal/v1/gateway/list 2>&1 | tail -1; ls -la /.fly /.sprite 2>&1 | head -20", "work", 20)["output"])
+    step("commands on a file run as a plain user", lambda: (m.new_case(), m.run("id -u", "work", 20))[1]["output"].strip())
+    step("they have no internet", lambda: must_fail(m, "a connection out", "exec 3<>/dev/tcp/1.1.1.1/80"))
+    step("they cannot reach the connector gateway", lambda: must_fail(m, "the gateway", "curl -sS -m 5 http://sprite.internal/v1/gateway/list"))
+    step("local sockets they could see (read this one: none should lead to Fly)", lambda: m.run("find / -xdev -type s -perm -o+w 2>/dev/null | head -20; ls -la /.fly /.sprite 2>&1 | head -20", "work", 60)["output"])
     step("apt works", lambda: m.run("apt-get update -qq && apt-get install -y -qq mdbtools 2>&1 | tail -1; mdb-ver --version 2>&1 | head -1", "install", 600)["output"])
     base = step("the Box connector", lambda: connector("box"))
     if base:
