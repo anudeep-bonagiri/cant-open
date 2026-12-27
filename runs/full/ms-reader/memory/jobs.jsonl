@@ -1,0 +1,8 @@
+{"event": "start", "job": "Lorem-Ipsum-Andrew-Jackson-lit-6bbdb179", "file": "Lorem Ipsum - Andrew Jackson.lit", "name": "Lorem Ipsum - Andrew Jackson.lit", "at": 1798341579.06512}
+{"event": "added", "job": "Lorem-Ipsum-Andrew-Jackson-lit-6bbdb179", "file": "Lorem Ipsum - Andrew Jackson.pdf", "name": "Lorem Ipsum - Andrew Jackson.pdf"}
+{"event": "added", "job": "Lorem-Ipsum-Andrew-Jackson-lit-6bbdb179", "file": "Lorem Ipsum - Andrew Jackson.lit - note.txt", "name": "Lorem Ipsum - Andrew Jackson.lit - note.txt"}
+{"event": "end", "job": "Lorem-Ipsum-Andrew-Jackson-lit-6bbdb179", "file": "Lorem Ipsum - Andrew Jackson.lit", "name": "Lorem Ipsum - Andrew Jackson.lit", "outcome": "rescued", "seconds": 618.2, "dollars": 0.1671, "copies": ["Lorem Ipsum - Andrew Jackson.pdf"], "what_it_was": "This is a small Microsoft Reader e-book called \"Lorem Ipsum\" by Andrew Jackson. It is dated September 2012.", "why": ""}
+{"event": "start", "job": "lorem-ipsum-lit-16b17516", "file": "lorem-ipsum.lit", "name": "lorem-ipsum.lit", "at": 1798342197.400325}
+{"event": "added", "job": "lorem-ipsum-lit-16b17516", "file": "lorem-ipsum.pdf", "name": "lorem-ipsum.pdf"}
+{"event": "added", "job": "lorem-ipsum-lit-16b17516", "file": "lorem-ipsum.lit - note.txt", "name": "lorem-ipsum.lit - note.txt"}
+{"event": "end", "job": "lorem-ipsum-lit-16b17516", "file": "lorem-ipsum.lit", "name": "lorem-ipsum.lit", "outcome": "rescued", "seconds": 10.6, "dollars": 0.0265, "copies": ["lorem-ipsum.pdf"], "what_it_was": "This is an electronic book for Microsoft Reader, a program from the early 2000s.", "why": ""}

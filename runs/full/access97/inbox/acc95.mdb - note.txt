@@ -1,0 +1,21 @@
+acc95.mdb
+
+What it was
+This is a small Microsoft Access 95 database. It says it was made in October 2012, and it holds one table called Table1.
+
+What I made
+acc95.csv
+
+What I saw when I looked at it
+A tiny one-column table with the heading "Field1" and a single row holding the word "data".
+
+What is not perfect
+The table has only one column, Field1, and one row with the word "data". I found no forms, reports or saved searches in the file. Very little content: one generic heading and one value. Nothing looks garbled, but the original may simply have been this small.
+
+What I installed
+mdbtools (python3-reportlab was also installed but is not used)
+
+How long it took
+2 min 36 s
+
+Your original file was not changed.

@@ -1,0 +1,24 @@
+EXAMPLE.DOC
+
+What it was
+This is a WordStar document, most likely from the 1980s. It holds a 14 line poem.
+
+What I made
+EXAMPLE.pdf
+
+What I saw when I looked at it
+One page of plain typewriter-style text holding a fourteen-line poem, Shakespeare's sonnet "When, in disgrace with fortune and men's eyes", with the rest of the page blank.
+
+What is not perfect
+All the words are there, and I left the typing slip "ty" as it was. The file does not name a font or margins, so I used a plain typewriter look. One small flaw: "For ty sweet love" in line 13 should probably read "thy"; it may be a typo in the original.
+
+What I installed
+ctrl-kd (WordStar converter), Python, poppler-utils
+
+What went wrong on the way
+The first copy had a page number that is not written in the file. I made it again without the number.
+
+How long it took
+4 min 4 s
+
+Your original file was not changed.

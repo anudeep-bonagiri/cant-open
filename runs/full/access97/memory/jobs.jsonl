@@ -1,0 +1,8 @@
+{"event": "start", "job": "acc95-mdb-58276c53", "file": "acc95.mdb", "name": "acc95.mdb", "at": 1798337330.972723}
+{"event": "added", "job": "acc95-mdb-58276c53", "file": "acc95.csv", "name": "acc95.csv"}
+{"event": "added", "job": "acc95-mdb-58276c53", "file": "acc95.mdb - note.txt", "name": "acc95.mdb - note.txt"}
+{"event": "end", "job": "acc95-mdb-58276c53", "file": "acc95.mdb", "name": "acc95.mdb", "outcome": "rescued", "seconds": 155.9, "dollars": 0.1565, "copies": ["acc95.csv"], "what_it_was": "This is a small Microsoft Access 95 database. It says it was made in October 2012, and it holds one table called Table1.", "why": ""}
+{"event": "start", "job": "acc97-mdb-2382f391", "file": "acc97.mdb", "name": "acc97.mdb", "at": 1798337486.948586}
+{"event": "added", "job": "acc97-mdb-2382f391", "file": "acc97.csv", "name": "acc97.csv"}
+{"event": "added", "job": "acc97-mdb-2382f391", "file": "acc97.mdb - note.txt", "name": "acc97.mdb - note.txt"}
+{"event": "end", "job": "acc97-mdb-2382f391", "file": "acc97.mdb", "name": "acc97.mdb", "outcome": "rescued", "seconds": 4.0, "dollars": 0.0112, "copies": ["acc97.csv"], "what_it_was": "This is a Microsoft Access database from about 1997.", "why": ""}

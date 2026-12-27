@@ -1,0 +1,24 @@
+APPLEWORKS.TEST#1AEE7B
+
+What it was
+This is an AppleWorks 3.0 word processor document from an Apple II computer, a program from about 1989. It is a test page that shows what the program can do.
+
+What I made
+APPLEWORKS.pdf
+
+What I saw when I looked at it
+A one-page AppleWorks 3.0 word processor sample showing fonts, margins, tabs, justification and indents in clear text, followed by a blank second page.
+
+What is not perfect
+The blue words in angle brackets stand for hidden print codes, such as the date and time, which the file does not store as text. The two proportional lettering styles and the page number 20 are only shown as codes, and the typeface is a modern one. Blue placeholder codes such as <date>, <time> and <PageNumber 20> appear instead of actual values or formatting; the second page is blank.
+
+What I installed
+CiderPress2 1.2.0, LibreOffice Writer, Liberation fonts, Python, poppler-utils, curl and unzip
+
+What went wrong on the way
+The reader crashed at first, and one setting fixed that. Its page came out with the wrong letter size and margins, so I set those from the document.
+
+How long it took
+5 min 0 s
+
+Your original file was not changed.

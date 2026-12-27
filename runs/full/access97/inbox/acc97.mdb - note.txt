@@ -1,0 +1,21 @@
+acc97.mdb
+
+What it was
+This is a Microsoft Access database from about 1997.
+
+What I made
+acc97.csv
+
+What I saw when I looked at it
+A tiny one-column table with the heading "Field1" and a single row holding the word "data".
+
+What is not perfect
+Very little content: just one generic heading and one value; nothing visibly broken, but it may be only a placeholder or test file.
+
+What I installed
+nothing new, the tools were already here
+
+How long it took
+4 seconds
+
+Your original file was not changed.

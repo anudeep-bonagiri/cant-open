@@ -1,0 +1,8 @@
+{"event": "start", "job": "nih-image163-ppc-hqx-9f6fb266", "file": "nih-image163_ppc.hqx", "name": "nih-image163_ppc.hqx", "at": 1798338216.3640032}
+{"event": "added", "job": "nih-image163-ppc-hqx-9f6fb266", "file": "nih-image163_ppc.pdf", "name": "nih-image163_ppc.pdf"}
+{"event": "added", "job": "nih-image163-ppc-hqx-9f6fb266", "file": "nih-image163_ppc.hqx - note.txt", "name": "nih-image163_ppc.hqx - note.txt"}
+{"event": "end", "job": "nih-image163-ppc-hqx-9f6fb266", "file": "nih-image163_ppc.hqx", "name": "nih-image163_ppc.hqx", "outcome": "rescued", "seconds": 324.4, "dollars": 0.5302, "copies": ["nih-image163_ppc.pdf"], "what_it_was": "This is a packed Mac download of NIH Image 1.63, a free science program for working with pictures. It was packed in November 2002.", "why": ""}
+{"event": "start", "job": "simple-15-sit-ddaf7db7", "file": "simple_15.sit", "name": "simple_15.sit", "at": 1798338540.7899442}
+{"event": "added", "job": "simple-15-sit-ddaf7db7", "file": "simple_15.pdf", "name": "simple_15.pdf"}
+{"event": "added", "job": "simple-15-sit-ddaf7db7", "file": "simple_15.sit - note.txt", "name": "simple_15.sit - note.txt"}
+{"event": "end", "job": "simple-15-sit-ddaf7db7", "file": "simple_15.sit", "name": "simple_15.sit", "outcome": "rescued", "seconds": 49.4, "dollars": 0.1802, "copies": ["simple_15.pdf"], "what_it_was": "This is a StuffIt archive, a way of packing files on Macs from the late 1980s. It holds three short plain texts that look like tests of the packing.", "why": ""}

@@ -1,0 +1,4 @@
+{"event": "start", "job": "elasticrebound-swf-949dc6a0", "file": "elasticrebound.swf", "name": "elasticrebound.swf", "at": 1798342222.469625}
+{"event": "added", "job": "elasticrebound-swf-949dc6a0", "file": "elasticrebound.mp4", "name": "elasticrebound.mp4"}
+{"event": "added", "job": "elasticrebound-swf-949dc6a0", "file": "elasticrebound.swf - note.txt", "name": "elasticrebound.swf - note.txt"}
+{"event": "end", "job": "elasticrebound-swf-949dc6a0", "file": "elasticrebound.swf", "name": "elasticrebound.swf", "outcome": "rescued", "seconds": 494.1, "dollars": 0.4744, "copies": ["elasticrebound.mp4"], "what_it_was": "A short Flash animation from the USGS about how the ground bends and slips in an earthquake. It was saved for Flash version 9, from about 2006 or later.", "why": ""}

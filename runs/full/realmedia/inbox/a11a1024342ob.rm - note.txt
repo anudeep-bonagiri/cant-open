@@ -1,0 +1,24 @@
+a11a1024342ob.rm
+
+What it was
+This is a RealAudio sound recording made with RealProducer 8 in July 2001. Its title is "Apollo 11 lunar landing - onboard recording", by NASA.
+
+What I made
+a11a1024342ob.mp3
+
+What I saw when I looked at it
+A loudness drawing of a 178.6-second MP3 with varied peaks, a brief gap about two-thirds through, and a fade at the end; nobody has listened to it.
+
+What is not perfect
+The full 2 minutes 58 seconds are there, but the old file was squeezed small for slow modems, so it sounds no better than that. I kept the title, maker and copyright, but left out technical notes such as the creation date. Brief near-silent gap around two minutes in, which may be intentional; sound quality is unconfirmed because nobody has listened.
+
+What I installed
+ffmpeg
+
+What went wrong on the way
+The copyright sign in the notes came out wrong at first, and I fixed it. The sound itself opened without trouble.
+
+How long it took
+3 min 32 s
+
+Your original file was not changed.

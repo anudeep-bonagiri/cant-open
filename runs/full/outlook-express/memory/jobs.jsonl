@@ -1,0 +1,8 @@
+{"event": "start", "job": "Deleted-Items-dbx-76ceccaf", "file": "Deleted_Items.dbx", "name": "Deleted_Items.dbx", "at": 1798337329.444017}
+{"event": "added", "job": "Deleted-Items-dbx-76ceccaf", "file": "Deleted_Items.pdf", "name": "Deleted_Items.pdf"}
+{"event": "added", "job": "Deleted-Items-dbx-76ceccaf", "file": "Deleted_Items.dbx - note.txt", "name": "Deleted_Items.dbx - note.txt"}
+{"event": "end", "job": "Deleted-Items-dbx-76ceccaf", "file": "Deleted_Items.dbx", "name": "Deleted_Items.dbx", "outcome": "rescued", "seconds": 303.6, "dollars": 0.3372, "copies": ["Deleted_Items.pdf"], "what_it_was": "This is the Deleted Items folder from Outlook Express 6, a mail program from Microsoft. It holds one message, the welcome letter from August 2004.", "why": ""}
+{"event": "start", "job": "Inbox-dbx-9a70b3d2", "file": "Inbox.dbx", "name": "Inbox.dbx", "at": 1798337633.094631}
+{"event": "added", "job": "Inbox-dbx-9a70b3d2", "file": "Inbox.pdf", "name": "Inbox.pdf"}
+{"event": "added", "job": "Inbox-dbx-9a70b3d2", "file": "Inbox.dbx - note.txt", "name": "Inbox.dbx - note.txt"}
+{"event": "end", "job": "Inbox-dbx-9a70b3d2", "file": "Inbox.dbx", "name": "Inbox.dbx", "outcome": "rescued", "seconds": 6.8, "dollars": 0.0208, "copies": ["Inbox.pdf"], "what_it_was": "This is an Inbox mail folder from Outlook Express, the Windows mail program from around 1999 to 2006.", "why": ""}

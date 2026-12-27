@@ -128,3 +128,12 @@ def test_video(tmp_path):
     assert any("too short" in p for p in judge(movie(tmp_path / "b.mp4", 1), tmp_path)["problems"])
     assert any("flat colour" in p for p in judge(movie(tmp_path / "c.mp4", 4, moving=False), tmp_path)["problems"])
     assert any("cannot play" in p for p in judge(movie(tmp_path / "d.mp4", 4, codec="mpeg4"), tmp_path)["problems"])
+
+
+@pytest.mark.parametrize("name", ["EXAMPLE.DOC", "NAMEADD.DOC", "QSO.DOC", "SAMPLE.WS", "XMAIL.DOC"])
+def test_real_wordstar_text_read_well_is_good_and_read_badly_is_bad(name):
+    """The same five files read two ways: with the marked last letters kept, and with them dropped as LibreOffice does."""
+    raw = open(os.path.join(os.path.dirname(__file__), "..", "samples", "wordstar", name), "rb").read().split(b"\x1a")[0]
+    clean = lambda b: "".join(chr(c) for c in b if c >= 32 or c == 10)
+    assert check.judge_words(clean(bytes(c & 127 for c in raw)))["verdict"] == "good"
+    assert check.judge_words(clean(bytes(c for c in raw if c < 128)))["verdict"] == "bad"

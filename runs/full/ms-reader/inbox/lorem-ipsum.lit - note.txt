@@ -1,0 +1,21 @@
+lorem-ipsum.lit
+
+What it was
+This is an electronic book for Microsoft Reader, a program from the early 2000s.
+
+What I made
+lorem-ipsum.pdf
+
+What I saw when I looked at it
+Two of three numbered pages of clean Lorem ipsum placeholder text in Latin, titled "Variatio Ipsius", set in tidy paragraphs.
+
+What is not perfect
+No flaws on the pages shown; the third page was not shown, though measurements suggest it has content.
+
+What I installed
+nothing new, the tools were already here
+
+How long it took
+11 seconds
+
+Your original file was not changed.

@@ -6,8 +6,8 @@ Old files that nothing opens any more: a WordStar letter, an Outlook Express mai
 
 | Part | State |
 |---|---|
-| The agent, its checks, notes, lessons and trace | Runs. Tested on a clean Ubuntu 26.04 machine. Results are in [docs/PROOF.md](docs/PROOF.md) |
-| Living on a Fly.io Sprite, with a checkpoint before each install | Written from Fly's docs. **Has never run on a Sprite** |
+| The agent, its checks, notes, lessons and trace | Runs. On a clean Ubuntu 26.04 test machine it opened **18 of 20** old files of 10 kinds, said "I could not open this" for 2, and never called a bad copy good. Six second files of a kind took 4 to 12 seconds, against 156 to 618 for the first. Details and limits are in [docs/PROOF.md](docs/PROOF.md) |
+| Living on a Fly.io Sprite, with a checkpoint before each install | Written from Fly's docs. **Has never run on a Sprite.** No real file has needed a restore yet either |
 | Box as the inbox and outbox, through a Sprites connector | Written from Fly's and Box's docs. **Has never run against Box** |
 | Claude through a Sprites connector, with no key on the machine | Written from Fly's docs. **Has never run.** In the tests the model loop ran on a laptop with its own key |
 | A page to watch it work | Not built |
@@ -43,7 +43,7 @@ uv sync
 uv run pytest
 ```
 
-These test the checker and the agent's rules with a scripted stand-in for the model. They need no key. The tests for the machine itself are skipped unless `CANT_OPEN_MACHINE` holds the command that starts `agent/hands.py` on a Linux machine as root. [tests/lab](tests/lab) has the setup we used and `run.py`, which gives the agent real files and needs `ANTHROPIC_API_KEY` in `.env.local`.
+These test the checker and the agent's rules with a scripted stand-in for the model. They need no key. The Box code is tested against a small stand-in server written from Box's docs, which is not proof that it works with Box. The tests for the machine itself are skipped unless `CANT_OPEN_MACHINE` holds the command that starts `agent/hands.py` on a Linux machine as root. [tests/lab](tests/lab) has the setup we used and `run.py`, which gives the agent real files and needs `ANTHROPIC_API_KEY` in `.env.local`.
 
 To read what the agent did, step by step:
 

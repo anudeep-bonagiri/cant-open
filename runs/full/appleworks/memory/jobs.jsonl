@@ -1,0 +1,8 @@
+{"event": "start", "job": "APPLEWORKS-TEST-1AEE7B-56eb9a9c", "file": "APPLEWORKS.TEST#1AEE7B", "name": "APPLEWORKS.TEST#1AEE7B", "at": 1798337496.6697102}
+{"event": "added", "job": "APPLEWORKS-TEST-1AEE7B-56eb9a9c", "file": "APPLEWORKS.pdf", "name": "APPLEWORKS.pdf"}
+{"event": "added", "job": "APPLEWORKS-TEST-1AEE7B-56eb9a9c", "file": "APPLEWORKS.TEST#1AEE7B - note.txt", "name": "APPLEWORKS.TEST#1AEE7B - note.txt"}
+{"event": "end", "job": "APPLEWORKS-TEST-1AEE7B-56eb9a9c", "file": "APPLEWORKS.TEST#1AEE7B", "name": "APPLEWORKS.TEST#1AEE7B", "outcome": "rescued", "seconds": 299.9, "dollars": 0.2546, "copies": ["APPLEWORKS.pdf"], "what_it_was": "This is an AppleWorks 3.0 word processor document from an Apple II computer, a program from about 1989. It is a test page that shows what the program can do.", "why": ""}
+{"event": "start", "job": "PRESIDENTS-19C07F-0bf31d10", "file": "PRESIDENTS#19C07F", "name": "PRESIDENTS#19C07F", "at": 1798337796.652809}
+{"event": "added", "job": "PRESIDENTS-19C07F-0bf31d10", "file": "PRESIDENTS#19C07F.csv", "name": "PRESIDENTS#19C07F.csv"}
+{"event": "added", "job": "PRESIDENTS-19C07F-0bf31d10", "file": "PRESIDENTS#19C07F - note.txt", "name": "PRESIDENTS#19C07F - note.txt"}
+{"event": "end", "job": "PRESIDENTS-19C07F-0bf31d10", "file": "PRESIDENTS#19C07F", "name": "PRESIDENTS#19C07F", "outcome": "rescued", "seconds": 51.0, "dollars": 0.1846, "copies": ["PRESIDENTS#19C07F.csv"], "what_it_was": "This is a database from AppleWorks, a program for Apple II computers. It is a table of American presidents, probably from around 1989.", "why": ""}

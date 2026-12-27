@@ -1,0 +1,8 @@
+{"event": "start", "job": "BARNS-08e87549", "file": "BARNS", "name": "BARNS", "at": 1798337644.2715}
+{"event": "added", "job": "BARNS-08e87549", "file": "BARNS.png", "name": "BARNS.png"}
+{"event": "added", "job": "BARNS-08e87549", "file": "BARNS - note.txt", "name": "BARNS - note.txt"}
+{"event": "end", "job": "BARNS-08e87549", "file": "BARNS", "name": "BARNS", "outcome": "rescued", "seconds": 241.9, "dollars": 0.211, "copies": ["BARNS.png"], "what_it_was": "This is a colour clip art picture of red barns from The Print Shop for the Apple IIGS computer. It is probably from the late 1980s.", "why": ""}
+{"event": "start", "job": "BAT-3c1283f4", "file": "BAT", "name": "BAT", "at": 1798337886.217578}
+{"event": "added", "job": "BAT-3c1283f4", "file": "BAT.png", "name": "BAT.png"}
+{"event": "added", "job": "BAT-3c1283f4", "file": "BAT - note.txt", "name": "BAT - note.txt"}
+{"event": "end", "job": "BAT-3c1283f4", "file": "BAT", "name": "BAT", "outcome": "rescued", "seconds": 4.1, "dollars": 0.0168, "copies": ["BAT.png"], "what_it_was": "This is a small colour clip art picture of a bat for The Print Shop GS, a program for the Apple IIGS from the late 1980s.", "why": ""}

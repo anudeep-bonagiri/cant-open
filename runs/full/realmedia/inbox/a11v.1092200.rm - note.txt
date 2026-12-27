@@ -1,0 +1,24 @@
+a11v.1092200.rm
+
+What it was
+This is a RealVideo clip with sound, about three and a half minutes long. It was made with RealProducer in June 2000.
+
+What I made
+a11v.1092200.mp4
+
+What I saw when I looked at it
+Six black-and-white video frames, apparently old space footage, showing bright spacecraft-like surfaces, a dark gap and faint light streaks against a grey background.
+
+What is not perfect
+At about 2:37 and 3:11 a few pictures could not be read, so the video may pause for a fraction of a second. I checked that there is sound, but I could not listen to it. Low resolution, soft and grainy, with blown-out whites and a black border; probably from the old source. Only six frames were checked.
+
+What I installed
+Nothing new. I used ffmpeg, which was already here.
+
+What went wrong on the way
+My first copy came out smaller than the size the file asks for. I set it to the right size, 320 by 240.
+
+How long it took
+1 min 45 s
+
+Your original file was not changed.

@@ -1,0 +1,18 @@
+Stille_Nacht_heilige_Nacht.mid
+
+What it was
+This is a small MIDI music file of the carol Stille Nacht, which holds the notes for instruments and not a sound recording.
+
+What I made
+Stille_Nacht_heilige_Nacht.mp3
+
+What I saw when I looked at it
+A loudness drawing of a 111-second MP3 with three steady loud sections split by two brief gaps; it looks like real sound, but nobody has listened to it.
+
+What I installed
+nothing new, the tools were already here
+
+How long it took
+12 seconds
+
+Your original file was not changed.

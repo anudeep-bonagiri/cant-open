@@ -1,0 +1,21 @@
+simple_15.sit
+
+What it was
+This is a StuffIt archive, a way of packing files on Macs from the late 1980s. It holds three short plain texts that look like tests of the packing.
+
+What I made
+simple_15.pdf
+
+What I saw when I looked at it
+A listing of three small files from an archive, and a page repeating "All work and no play make Jack a dull boy" 17 times.
+
+What is not perfect
+One very long row of stars runs over several lines, because the page is too narrow for it. I added a first page that lists the three files, and a small name at the top of each page. Nothing wrong on the two pages shown; the other three of five were not seen, and measurements report some odd "êê" characters somewhere.
+
+What I installed
+unar, a free tool that opens old Mac archives
+
+How long it took
+49 seconds
+
+Your original file was not changed.

@@ -1,0 +1,24 @@
+Jingle_Bells.mid
+
+What it was
+This is a MIDI music file named Jingle Bells, with four instrument parts. It holds notes for a computer to play, not a recording, and was probably made on a Windows computer around the late 1990s or 2000s.
+
+What I made
+Jingle_Bells.mp3
+
+What I saw when I looked at it
+A loudness drawing of a 55.8-second MP3, steadily loud with small natural variations and a short silent tail; nobody has listened to it.
+
+What is not perfect
+The instruments may sound a little different from your old computer, because each player uses its own sounds. The song's notes and speed come straight from your file.
+
+What I installed
+fluidsynth, fluid-soundfont-gm, ffmpeg, python3-mido
+
+What went wrong on the way
+The first copy had about ten seconds of near silence at the end. I trimmed that and kept all the music.
+
+How long it took
+5 min 14 s
+
+Your original file was not changed.

@@ -1,0 +1,24 @@
+BARNS
+
+What it was
+This is a colour clip art picture of red barns from The Print Shop for the Apple IIGS computer. It is probably from the late 1980s.
+
+What I made
+BARNS.png
+
+What I saw when I looked at it
+A blocky, low-resolution colour drawing of red farm buildings with orange roofs, a yellow sun, a blue checkered sky and green ground with yellow flowers.
+
+What is not perfect
+I made the picture larger so it is easy to see, and every dot is kept. The colours are the usual Apple screen colours, so an old printout may look a little different.
+
+What I installed
+CiderPress II (cp2) 1.2.0, ImageMagick, Python with Pillow
+
+What went wrong on the way
+My first copy looked squashed, because the dots were printed taller than they were wide. I set the right dot shape and the sun is round again.
+
+How long it took
+4 min 2 s
+
+Your original file was not changed.

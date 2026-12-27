@@ -1,0 +1,8 @@
+{"event": "start", "job": "EXAMPLE-DOC-37bac15a", "file": "EXAMPLE.DOC", "name": "EXAMPLE.DOC", "at": 1798338593.0435798}
+{"event": "added", "job": "EXAMPLE-DOC-37bac15a", "file": "EXAMPLE.pdf", "name": "EXAMPLE.pdf"}
+{"event": "added", "job": "EXAMPLE-DOC-37bac15a", "file": "EXAMPLE.DOC - note.txt", "name": "EXAMPLE.DOC - note.txt"}
+{"event": "end", "job": "EXAMPLE-DOC-37bac15a", "file": "EXAMPLE.DOC", "name": "EXAMPLE.DOC", "outcome": "rescued", "seconds": 244.1, "dollars": 0.194, "copies": ["EXAMPLE.pdf"], "what_it_was": "This is a WordStar document, most likely from the 1980s. It holds a 14 line poem.", "why": ""}
+{"event": "start", "job": "NAMEADD-DOC-432ddc92", "file": "NAMEADD.DOC", "name": "NAMEADD.DOC", "at": 1798338837.21261}
+{"event": "added", "job": "NAMEADD-DOC-432ddc92", "file": "NAMEADD.pdf", "name": "NAMEADD.pdf"}
+{"event": "added", "job": "NAMEADD-DOC-432ddc92", "file": "NAMEADD.DOC - note.txt", "name": "NAMEADD.DOC - note.txt"}
+{"event": "end", "job": "NAMEADD-DOC-432ddc92", "file": "NAMEADD.DOC", "name": "NAMEADD.DOC", "outcome": "rescued", "seconds": 5.7, "dollars": 0.0279, "copies": ["NAMEADD.pdf"], "what_it_was": "This is a WordStar document from the early 1980s, the manual for a name and address program called NAD.", "why": ""}

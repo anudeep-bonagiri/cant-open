@@ -1,0 +1,24 @@
+Deleted_Items.dbx
+
+What it was
+This is the Deleted Items folder from Outlook Express 6, a mail program from Microsoft. It holds one message, the welcome letter from August 2004.
+
+What I made
+Deleted_Items.pdf
+
+What I saw when I looked at it
+A one-page welcome email from the Microsoft Outlook Express Team, dated 20 August 2004, listing features, help information and sign-up links, with all text clear.
+
+What is not perfect
+The small pictures and logos were never in this file, so dashed boxes mark their places. A thin blue line between the columns is missing and the spacing is a little different. The logos and small bullet pictures are missing, with placeholders shown for Outlook Express, Hotmail, Infobeat and Verisign images; the text looks complete.
+
+What I installed
+undbx, weasyprint, python3-bs4, poppler-utils, binutils and fonts
+
+What went wrong on the way
+The first install stopped because it took too long, so I ran it again. The first copy had a very narrow column, so I changed the layout to make it easy to read.
+
+How long it took
+5 min 4 s
+
+Your original file was not changed.

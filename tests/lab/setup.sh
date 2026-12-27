@@ -1,7 +1,7 @@
 #!/bin/bash
 # TEST RIG. Makes a clean Ubuntu 26.04 folder on a throwaway Colab machine (CPU). Run there, as root,
 # with this repo at /content/lab/repo. Colab does not allow mounts, so commands run under proot, which gives the
-# folder a /proc like a real machine has. It makes installs slower: ffmpeg took 83 seconds with it and 57 without.
+# folder a /proc like a real machine has. It makes installs slower: ffmpeg took 76 seconds with it and 57 without.
 set -euo pipefail
 B=/content/lab; REL=https://cdimage.ubuntu.com/ubuntu-base/releases/26.04/release; F=ubuntu-base-26.04.1-base-amd64.tar.gz
 cd "$B"

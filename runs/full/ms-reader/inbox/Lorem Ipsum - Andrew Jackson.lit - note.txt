@@ -1,0 +1,24 @@
+Lorem Ipsum - Andrew Jackson.lit
+
+What it was
+This is a small Microsoft Reader e-book called "Lorem Ipsum" by Andrew Jackson. It is dated September 2012.
+
+What I made
+Lorem Ipsum - Andrew Jackson.pdf
+
+What I saw when I looked at it
+Two numbered pages of clean Lorem ipsum placeholder text in Latin, titled "Variatio Ipsius", from a PDF measured at three pages.
+
+What is not perfect
+I added page numbers and chose the page size and lettering, because the book does not set them. The words are filler text in Latin style, and that is how the book was written. No flaws on the two pages shown; page 2 ends mid-sentence, and the third page was not shown to me.
+
+What I installed
+calibre, poppler-utils, Liberation fonts
+
+What went wrong on the way
+The PDF step failed at first because of a memory setting on this computer. I changed the setting and it worked.
+
+How long it took
+10 min 18 s
+
+Your original file was not changed.

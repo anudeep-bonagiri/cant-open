@@ -1,0 +1,8 @@
+{"event": "start", "job": "Jingle-Bells-mid-eb4502ff", "file": "Jingle_Bells.mid", "name": "Jingle_Bells.mid", "at": 1798341248.728499}
+{"event": "added", "job": "Jingle-Bells-mid-eb4502ff", "file": "Jingle_Bells.mp3", "name": "Jingle_Bells.mp3"}
+{"event": "added", "job": "Jingle-Bells-mid-eb4502ff", "file": "Jingle_Bells.mid - note.txt", "name": "Jingle_Bells.mid - note.txt"}
+{"event": "end", "job": "Jingle-Bells-mid-eb4502ff", "file": "Jingle_Bells.mid", "name": "Jingle_Bells.mid", "outcome": "rescued", "seconds": 313.8, "dollars": 0.1587, "copies": ["Jingle_Bells.mp3"], "what_it_was": "This is a MIDI music file named Jingle Bells, with four instrument parts. It holds notes for a computer to play, not a recording, and was probably made on a Windows computer around the late 1990s or 2000s.", "why": ""}
+{"event": "start", "job": "Stille-Nacht-heilige-Nacht-mid-71507517", "file": "Stille_Nacht_heilige_Nacht.mid", "name": "Stille_Nacht_heilige_Nacht.mid", "at": 1798341562.586463}
+{"event": "added", "job": "Stille-Nacht-heilige-Nacht-mid-71507517", "file": "Stille_Nacht_heilige_Nacht.mp3", "name": "Stille_Nacht_heilige_Nacht.mp3"}
+{"event": "added", "job": "Stille-Nacht-heilige-Nacht-mid-71507517", "file": "Stille_Nacht_heilige_Nacht.mid - note.txt", "name": "Stille_Nacht_heilige_Nacht.mid - note.txt"}
+{"event": "end", "job": "Stille-Nacht-heilige-Nacht-mid-71507517", "file": "Stille_Nacht_heilige_Nacht.mid", "name": "Stille_Nacht_heilige_Nacht.mid", "outcome": "rescued", "seconds": 11.9, "dollars": 0.0163, "copies": ["Stille_Nacht_heilige_Nacht.mp3"], "what_it_was": "This is a small MIDI music file of the carol Stille Nacht, which holds the notes for instruments and not a sound recording.", "why": ""}

@@ -1,0 +1,24 @@
+PRESIDENTS#19C07F
+
+What it was
+This is a database from AppleWorks, a program for Apple II computers. It is a table of American presidents, probably from around 1989.
+
+What I made
+PRESIDENTS#19C07F.csv
+
+What I saw when I looked at it
+A comma-separated table of US presidents with party, birth and death dates, birthplace, inauguration, vice president, and a mostly empty column of clock times.
+
+What is not perfect
+The screen layout and the settings of a saved report called "My Report!" are not in the copy. Odd entries, such as "1:23am" as a birthplace and two rows marked "<empty>", are in the old file too, so I left them. Birthdates for Adams ("30 Oct 70") and Jefferson ("Dec 57") look wrong; a few names have odd quotes or commas; "Some Times" stops after row nine.
+
+What I installed
+CiderPress II command line tool (cp2) 1.2.0
+
+What went wrong on the way
+The free tool stopped at once when I first ran it. I changed one of its settings and then it worked.
+
+How long it took
+51 seconds
+
+Your original file was not changed.

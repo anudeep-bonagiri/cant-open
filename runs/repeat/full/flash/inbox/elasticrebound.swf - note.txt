@@ -1,0 +1,24 @@
+elasticrebound.swf
+
+What it was
+A short Flash animation from the USGS about how the ground bends and slips in an earthquake. It was saved for Flash version 9, from about 2006 or later.
+
+What I made
+elasticrebound.mp4
+
+What I saw when I looked at it
+Six frames from a 13-second USGS animation, "Elastic Rebound", showing a road and trees bending across a fault zone, then breaking in an earthquake, with captions.
+
+What is not perfect
+The play and pause buttons are only pictures now, so use the controls of your video player. The lettering is a close match for Arial, and I hold the last picture for three extra seconds. The play and pause buttons are only part of the picture and probably do nothing in a video. Only six still frames were checked.
+
+What I installed
+Ruffle frame exporter (with a small change for lettering), FFmpeg, Liberation Sans set up as Arial, JPEXS Flash Decompiler
+
+What went wrong on the way
+The first tool cut off some caption words at the edge. I used the Ruffle player instead and gave it lettering with the same widths as Arial.
+
+How long it took
+8 min 14 s
+
+Your original file was not changed.

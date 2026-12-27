@@ -1,0 +1,21 @@
+NAMEADD.DOC
+
+What it was
+This is a WordStar document from the early 1980s, the manual for a name and address program called NAD.
+
+What I made
+NAMEADD.pdf
+
+What I saw when I looked at it
+A typed manual for NAD, a CP/M name and address program, with bold prompts and clear paragraphs; two of its three pages are shown.
+
+What is not perfect
+Page breaks fall mid-page, leaving a stray page number and a gap on page two; spacing is uneven. The third page was not shown.
+
+What I installed
+nothing new, the tools were already here
+
+How long it took
+6 seconds
+
+Your original file was not changed.

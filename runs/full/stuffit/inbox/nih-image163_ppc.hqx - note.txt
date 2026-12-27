@@ -1,0 +1,24 @@
+nih-image163_ppc.hqx
+
+What it was
+This is a packed Mac download of NIH Image 1.63, a free science program for working with pictures. It was packed in November 2002.
+
+What I made
+nih-image163_ppc.pdf
+
+What I saw when I looked at it
+A PDF listing the contents of an NIH Image 1.63 Mac archive, followed by its text files; the sample page shows clean, legible macro code.
+
+What is not perfect
+The program, its built in pictures and help texts, a plug-in and the folder icons are not shown, only the files are listed. I added the contents list, the headings and the color values. The Mac program itself is not included, only listed; hidden settings and folder icons are also not shown. 55 of 61 files can be read.
+
+What I installed
+unar, reportlab for Python, DejaVu fonts, ImageMagick, poppler-utils
+
+What went wrong on the way
+Some file names and one wide number table came out badly at first. I fixed both.
+
+How long it took
+5 min 24 s
+
+Your original file was not changed.

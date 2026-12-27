@@ -1,0 +1,21 @@
+Inbox.dbx
+
+What it was
+This is an Inbox mail folder from Outlook Express, the Windows mail program from around 1999 to 2006.
+
+What I made
+Inbox.pdf
+
+What I saw when I looked at it
+A one-page Outlook Express 6 welcome email from August 2004, with feature list, help information, links and sign-up offers.
+
+What is not perfect
+Logos and pictures are missing, a stray "----tr>" shows near the top, and dashes replace a few letters in "Improved ----x rules" and "e-m----has".
+
+What I installed
+nothing new, the tools were already here
+
+How long it took
+7 seconds
+
+Your original file was not changed.
