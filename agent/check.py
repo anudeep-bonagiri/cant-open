@@ -24,33 +24,46 @@ def known_words():
     return _words
 
 
+def one_letter_off(word, known):
+    """(a letter is missing, a letter is missing or changed): would one letter turn it into a real word?"""
+    abc = "abcdefghijklmnopqrstuvwxyz"
+    short = any(word[:i] + c + word[i:] in known for i in range(len(word), -1, -1) for c in abc)
+    return short, short or any(word[:i] + c + word[i + 1:] in known for i in range(len(word)) for c in abc)
+
+
 def judge_words(text):
     """good, bad or cannot_tell, with the numbers behind it.
 
-    Only words written fully in small letters are looked up, so names do not count against a page.
-    A page where most words are found is good. A page where some are and many are not is bad: that is
-    what a conversion that drops letters looks like. Too few words, or another language, is cannot_tell.
+    Only words written fully in small letters are looked up, so names do not count against a page. A page where
+    nearly all are found is good. If many are not found, the question is why. When a conversion drops or changes
+    letters, most of the lost words are one letter away from a real word ("fortun", "disgrac"). Foreign words and
+    music titles are not. Only the first is bad. Everything else is cannot_tell, and the look at the page decides.
     """
     odd = sum(1 for c in text if c == "\ufffd" or (ord(c) < 32 and c not in "\n\r\t\f") or 0x7F <= ord(c) < 0xA0 or 0xE000 <= ord(c) < 0xF900)
     odd_share = odd / max(1, len(text))
     words = re.findall(r"[^\W\d_]+(?:['\u2019][^\W\d_]+)*", text)
     small = [w.replace("\u2019", "'") for w in words if w.islower() and len(w) > 1]
     known = known_words()
-    hits = sum(1 for w in small if w in known or (w.endswith("'s") and w[:-2] in known))
-    share = hits / len(small) if small else 0.0
+    lost = [w for w in small if w not in known and not (w.endswith("'s") and w[:-2] in known)]
+    share = 1 - len(lost) / len(small) if small else 0.0
     r = {"words": len(words), "looked_up": len(small), "known_share": round(share, 3), "odd_share": round(odd_share, 4)}
     if odd_share > 0.02:
         return {**r, "verdict": "bad", "why": f"{odd_share:.0%} of the characters are control codes or broken characters"}
     if len(small) < 20:
         return {**r, "verdict": "cannot_tell", "why": f"only {len(small)} plain words to look up"}
-    missing = "Not found: " + ", ".join(list(dict.fromkeys(w for w in small if w not in known))[:12])
     if share >= 0.9:
         return {**r, "verdict": "good", "why": f"{share:.0%} of {len(small)} plain words are in the word list"}
-    if share >= 0.8:
-        return {**r, "verdict": "cannot_tell", "why": f"{share:.0%} of {len(small)} plain words are in the word list, a little low. {missing}"}
-    if share >= 0.3:
-        return {**r, "verdict": "bad", "why": f"only {share:.0%} of {len(small)} plain words are real words. A clean English page scores above 90%. Letters may be missing or changed. {missing}"}
-    return {**r, "verdict": "cannot_tell", "why": f"{share:.0%} of the words are English, so it may be another language"}
+    found = f"{share:.0%} of {len(small)} plain words are in the English word list. Not found: " + ", ".join(list(dict.fromkeys(lost))[:12])
+    if share < 0.3:
+        return {**r, "verdict": "cannot_tell", "why": found + ". It may be another language"}
+    near = [one_letter_off(w, known) for w in lost if len(w) >= 4][:400]
+    if len(near) < 5:           # a page of very short words: look at three letter words too
+        near = [one_letter_off(w, known) for w in lost if len(w) >= 3][:400]
+    short, off = (sum(n[k] for n in near) / max(1, len(near)) for k in (0, 1))
+    r.update(one_letter_short=round(short, 2), one_letter_off=round(off, 2))
+    if len(near) >= 5 and (short >= 0.6 or off >= 0.7):
+        return {**r, "verdict": "bad", "why": f"{found}. {max(short, off):.0%} of the longer ones are one letter away from a real word, so letters are missing or changed"}
+    return {**r, "verdict": "cannot_tell", "why": found + ". They do not look like damaged English words. They may be names, titles or another language"}
 
 
 # ---- pictures ----

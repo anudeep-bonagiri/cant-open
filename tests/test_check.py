@@ -73,6 +73,18 @@ def test_one_word_and_other_languages_are_not_called_good_or_bad(tmp_path):
         assert r["ok"] and r["words"]["verdict"] == "cannot_tell"
 
 
+def test_a_list_full_of_foreign_titles_is_not_called_damaged():
+    r = check.judge_words("the best of the piano works, convivium, clavier, motets and partita, alte musik, annees de pelerinage, une saison en enfer, "
+                          "la mer, the four last songs, nuits d'ete, lieder eines fahrenden gesellen, with the orchestra of the opera, verklarte nacht")
+    assert r["verdict"] == "cannot_tell" and 0.3 < r["known_share"] < 0.8
+
+
+def test_a_page_with_only_some_damaged_words_is_still_caught():
+    words = (PAGE.split() * 3)
+    r = check.judge_words(" ".join(w[:-1] if len(w) > 4 and i % 2 else w for i, w in enumerate(words)))
+    assert r["verdict"] == "bad" and r["known_share"] > 0.6
+
+
 def test_pictures(tmp_path):
     from PIL import Image
     flat, real = Image.new("RGB", (80, 50), "white"), Image.new("RGB", (80, 50), "white")

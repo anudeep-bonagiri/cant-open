@@ -32,3 +32,5 @@ Written 2026-12-26, before any of these 20 files was given to the agent.
 | RealMedia | a11a1024342ob.rm | a11v.1092200.rm | speech from the landing; the ladder and the moonwalk, moving, with sound |
 | StuffIt, BinHex | nih-image163_ppc.hqx | simple_15.sit | what the archive holds, and any documents in it readable; the three small files |
 | WordStar | EXAMPLE.DOC | NAMEADD.DOC | Sonnet 29 with every letter; the manual with the Christmas card list |
+
+After writing this and before the run, one change: development showed the word check refusing a good table, 297 CD reviews full of foreign titles. It now asks whether the unknown words are one letter away from real words, which is what damage looks like. No file of the 20 had been run.
