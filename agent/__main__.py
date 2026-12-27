@@ -1,5 +1,6 @@
 """Can't Open.
 
+  python -m agent first             on a fresh Sprite: does every piece work here? (NOT TESTED YET)
   python -m agent sprite            on a Sprite: look at the Box folder every 20 seconds (NOT TESTED YET)
   python -m agent trace FOLDER [JOB]  read a trace as plain text; without a job, list the jobs
 """
@@ -53,7 +54,10 @@ def on_a_sprite():
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    if a[:1] == ["sprite"]:
+    if a[:1] == ["first"]:
+        from .first import main as first
+        first(a[1:])
+    elif a[:1] == ["sprite"]:
         on_a_sprite()
     elif a[:1] == ["trace"] and len(a) in (2, 3):
         show_trace(*a[1:])

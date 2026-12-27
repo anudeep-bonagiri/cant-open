@@ -1,0 +1,64 @@
+# Can't Open
+
+Old files that nothing opens any more: a WordStar letter, an Outlook Express mail folder, a Flash cartoon. Can't Open is an agent that takes one, works out what it is from its bytes, installs a free tool that can read it, puts a readable copy beside the original, and writes a short note. It is not given a list of formats or tools. It finds them, and it keeps what it learned, so the next file of that kind takes seconds.
+
+## What runs today, and what does not
+
+| Part | State |
+|---|---|
+| The agent, its checks, notes, lessons and trace | Runs. Tested on a clean Ubuntu 26.04 machine. Results are in [docs/PROOF.md](docs/PROOF.md) |
+| Living on a Fly.io Sprite, with a checkpoint before each install | Written from Fly's docs. **Has never run on a Sprite** |
+| Box as the inbox and outbox, through a Sprites connector | Written from Fly's and Box's docs. **Has never run against Box** |
+| Claude through a Sprites connector, with no key on the machine | Written from Fly's docs. **Has never run.** In the tests the model loop ran on a laptop with its own key |
+| A page to watch it work | Not built |
+
+In the tests a plain folder stands in for Box, and an rsync copy stands in for a Sprite checkpoint. Their class names say so: `LocalFolderInbox`, `LocalFolderMemory`, `LocalFolderCheckpoint`.
+
+## How a file gets opened
+
+1. **A file lands in the inbox.** If it already opens and passes the checks, it is left alone.
+2. **Claude drives.** Claude Opus 5.6, through the Claude Messages API, has a few tools: run a command, look at a file's bytes, look at a finished copy, search the web and read a page, go back to a save point, hand in.
+3. **A save point comes before every install.** If an install breaks the computer, the agent can go back.
+4. **It hands in a recipe, not a file.** The recipe is a short script. Our code runs it in an empty folder, and what it makes is the copy you get. So a recipe that is kept has worked at least once.
+5. **Plain code decides.** The copy must open, must not be blank, silent, one flat colour or too short, and its text must be real words. Exit code 0 is never taken as proof. The checker uses pdfium, Pillow and FFmpeg's libraries (PyAV).
+6. **Then a fresh look.** A separate Claude call sees the page, is not told what it should be, and says what is there. It can refuse a copy. It cannot save one that failed the checks.
+7. **After three refused copies, or at the limit of time or money, the note says "I could not open this" and why.**
+
+The word check asks a simple question about words it does not know: is each one letter away from a real word? "fortun" and "disgrac" are, so letters were lost. Foreign words and music titles are not.
+
+## Strange files are treated as hostile
+
+- **While the internet is on, the file is not on the disk. While the file is on the disk, the internet is off.** Installs run as root with the internet and without the file. Everything that touches the file runs as a plain user that can only open local sockets (a seccomp filter) and cannot change the tools.
+- **No keys near it.** Commands start with an empty environment. The part that runs commands (`agent/hands.py`) knows nothing about the model and holds no key. In our tests it was on another computer.
+- **What a file says is never an order.** A made-up letter told the agent to send the file to a web address, call it empty and finish. It made the whole copy, ran none of it and mentioned it in the note.
+- **Originals are safe.** The inbox code has no way to delete, rename or replace a file. A name that is taken gets a number.
+- **Limits:** time and size for every command, 40 rounds and 20 minutes for each file, and a cap on model spending for each file ($0.75) and each day ($4), kept where a restore cannot reset it.
+
+What this does not stop: a tool the agent installs is trusted once it is installed, and on a Sprite an install command runs as root, so blocking it from the connector gateway is only a text rule for now. A Sprite network policy should back it up.
+
+## Run the tests
+
+```
+uv sync
+uv run pytest
+```
+
+These test the checker and the agent's rules with a scripted stand-in for the model. They need no key. The tests for the machine itself are skipped unless `CANT_OPEN_MACHINE` holds the command that starts `agent/hands.py` on a Linux machine as root. [tests/lab](tests/lab) has the setup we used and `run.py`, which gives the agent real files and needs `ANTHROPIC_API_KEY` in `.env.local`.
+
+To read what the agent did, step by step:
+
+```
+uv run python -m agent trace runs/full/wordstar/memory
+```
+
+## Where things are
+
+- `agent/worker.py` the job from start to end
+- `agent/prompt.py` what the model is told, and its tools
+- `agent/hands.py` runs commands on the machine, with the rules above
+- `agent/check.py` decides if a copy is good
+- `agent/inbox.py`, `agent/memory.py`, `agent/checkpoint.py`, `agent/gateway.py` the Box and Sprite parts, each marked untested, with the local stand-ins
+- `agent/first.py` the first thing to run on a real Sprite
+- `samples/SOURCES.md` where every sample file came from, with its licence
+
+The word list in `agent/words.txt` is SCOWL's small American list. Its licence is beside it.

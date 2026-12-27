@@ -3,7 +3,7 @@
 The same few requests work whether the hands run next to the agent on a Sprite or on another
 computer over ssh. The agent's keys and environment stay on this side of the line.
 """
-import base64, json, os, select, subprocess, threading, time
+import base64, json, os, select, subprocess, sys, threading, time
 
 
 class MachineLost(Exception):
@@ -98,7 +98,7 @@ class Machine:
         return self.call("check", paths=paths, wait=400)
 
 
-def on_this_computer(python="python3", sudo=True):
+def on_this_computer(python=None, sudo=True):
     """The hands next to the agent, as on a Sprite. Needs root to change user and to install packages."""
     here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hands.py")
-    return Machine((["sudo", "-n"] if sudo else []) + [python, "-I", "-u", here])
+    return Machine((["sudo", "-n"] if sudo else []) + [python or sys.executable, "-I", "-u", here])
