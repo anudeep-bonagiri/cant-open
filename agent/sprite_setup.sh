@@ -14,3 +14,7 @@ UV_PYTHON_INSTALL_DIR=/opt/cant-open/python ./uv venv -q --python 3.13 brain    
 ./uv pip install -q --python brain/bin/python 'anthropic==2.25.0'
 echo "Set up. Next, as the sprite user:"
 echo "  cd /opt/cant-open && BOX_INBOX_FOLDER=<id from the folder's web address> brain/bin/python -m agent first"
+# When that works, from the laptop, the clock that wakes the Sprite and looks at the Box folder every minute
+# (https://docs.fly.io/sprites/sprites-2/automations.md):
+#   fly sprites automations create -o ORG cant-open look --cron '* * * * *' --exec --after sleep_if_woken --timeout 1h \
+#     -- /bin/sh -c 'cd /opt/cant-open && SPRITE_NAME=cant-open BOX_INBOX_FOLDER=<id> BOX_LOG_FOLDER=<id> brain/bin/python -m agent sprite'

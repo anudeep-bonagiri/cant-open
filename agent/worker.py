@@ -149,7 +149,8 @@ class Worker:
         self.save_id = next((s["id"] for s in reversed(steps) if s["kind"] == "save_point"), None)
         turns, quiet, container, warned = sum(s["kind"] == "model" for s in steps), 0, None, False
         while True:
-            used = (time.time() - self.started) / 60
+            # Time spent working, not the clock: a computer that sleeps in the middle of a job must not use it up.
+            used = sum(s.get("seconds", 0) for s in self.trace.steps()) / 60
             if turns >= self.limits.turns or used >= self.limits.minutes:
                 return self._end("cannot_open", why=f"I did not get a copy I trust within my limits ({self.limits.turns} rounds, {self.limits.minutes} minutes).")
             turns += 1

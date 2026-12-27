@@ -1,10 +1,10 @@
 """Can't Open.
 
   python -m agent first             on a fresh Sprite: does every piece work here? (NOT TESTED YET)
-  python -m agent sprite            on a Sprite: look at the Box folder every 20 seconds (NOT TESTED YET)
+  python -m agent sprite            on a Sprite: look at the Box folder once and open what is new (NOT TESTED YET)
   python -m agent trace FOLDER [JOB]  read a trace as plain text; without a job, list the jobs
 """
-import os, sys, time
+import os, sys
 
 
 def show_trace(folder, job=None):
@@ -26,7 +26,14 @@ def show_trace(folder, job=None):
 
 
 def on_a_sprite():
-    """NOT TESTED YET. Everything outside this Sprite is reached through connectors, so there is no key to read here."""
+    """NOT TESTED YET. One look at the Box folder. Everything outside this Sprite is reached through connectors, so there is no key to read here.
+
+    A Sprite sleeps after 30 seconds, and a running program does not keep it awake
+    (https://docs.fly.io/sprites/concepts/lifecycle.md). So this does not wait in a loop. A Sprites automation wakes the
+    Sprite and runs it every minute, and a job holds the Sprite awake until it is done. After a restore, which stops this
+    program, the next run finds the open job in Memory and goes on.
+    """
+    import fcntl, subprocess
     from .checkpoint import SpriteCheckpoint
     from .gateway import connector
     from .inbox import Box, BoxInbox
@@ -37,19 +44,23 @@ def on_a_sprite():
     need = [k for k in ("SPRITE_NAME", "BOX_INBOX_FOLDER", "BOX_LOG_FOLDER") if not os.environ.get(k)]
     if need:
         raise SystemExit("Missing settings: " + ", ".join(need))
-    os.environ["ANTHROPIC_BASE_URL"], os.environ["ANTHROPIC_API_KEY"] = connector("claude"), "sprites"     # "sprites" is a placeholder, not a key
+    lock = open("/tmp/cant-open.lock", "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        return print("still busy with an earlier file")
     box = Box(connector("box"), os.environ.get("BOX_API", "/2.0"), os.environ.get("BOX_UPLOAD_API", "/api/2.0"))
-    memory = BoxMemory(box, os.environ["BOX_LOG_FOLDER"])
-    machine = on_this_computer()
-    print(machine.connect(), flush=True)
-    w = Worker(machine, SpriteCheckpoint(os.environ["SPRITE_NAME"], os.environ.get("SPRITES_RESTORE_URL")), BoxInbox(box, os.environ["BOX_INBOX_FOLDER"]),
-               memory, Claude(Budget(memory)), say=lambda t: print(t, flush=True))
-    while True:
-        try:
-            w.once()
-        except Exception as e:
-            print(f"{type(e).__name__}: {str(e)[:300]}", flush=True)
-        time.sleep(20)
+    memory, inbox = BoxMemory(box, os.environ["BOX_LOG_FOLDER"]), BoxInbox(box, os.environ["BOX_INBOX_FOLDER"])
+    w = Worker(on_this_computer(), SpriteCheckpoint(os.environ["SPRITE_NAME"], os.environ.get("SPRITES_RESTORE_URL")), inbox, memory, None, say=lambda t: print(t, flush=True))
+    if not w.pending():
+        return print("nothing new")
+    awake = lambda *a: subprocess.run(["sprite-env", "keep-awake", *a], check=False, timeout=60)
+    awake("--for", "55m")
+    os.environ["ANTHROPIC_BASE_URL"], os.environ["ANTHROPIC_API_KEY"] = connector("claude"), "sprites"     # "sprites" is a placeholder, not a key
+    w.model = Claude(Budget(memory))
+    print(w.machine.connect(), flush=True)
+    w.once()
+    awake("--for", "1m")        # the docs show no way to end it from inside, so it is replaced by a short one
 
 
 if __name__ == "__main__":
