@@ -1,0 +1,8 @@
+{
+  "name": "cant-open",
+  "private": true,
+  "description": "Only here so `npm start` shows the page. The agent and the page are Python: see README.md.",
+  "scripts": {
+    "start": "exec uv run python -m agent page"
+  }
+}
