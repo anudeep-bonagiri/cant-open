@@ -58,6 +58,8 @@ What this does not stop: a tool the agent installs is trusted once it is install
 
 ## See the page
 
+You need git and [uv](https://docs.astral.sh/uv/getting-started/installation/). uv fetches the right Python by itself.
+
 ```
 uv sync
 uv run python -m agent page

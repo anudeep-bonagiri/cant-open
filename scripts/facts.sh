@@ -8,7 +8,9 @@ first=$(git log --reverse --format=%cI 2>/dev/null | head -1)
 last=$(git log -1 --format=%cI 2>/dev/null)
 tracked=$(git ls-files 2>/dev/null | wc -l | tr -d ' ')
 loc=$(git ls-files 2>/dev/null | grep -Ev '(lock|\.json|\.jsonl|\.md|\.svg|\.png|\.jpg|\.mp4|\.pdf|\.txt)$' | grep -Ev '^(samples|runs)/' | tr '\n' '\0' | xargs -0 cat 2>/dev/null | wc -l | tr -d ' ')
-COMMITS="$commits" FIRST="$first" LAST="$last" TRACKED="$tracked" LOC="$loc" python3 - <<'PY' | tee docs/facts.json
+out=$(mktemp) || exit 1
+trap 'rm -f "$out"' EXIT
+COMMITS="$commits" FIRST="$first" LAST="$last" TRACKED="$tracked" LOC="$loc" python3 - > "$out" <<'PY'
 import glob, json, os
 
 
@@ -116,3 +118,6 @@ print(json.dumps({
     "tracked_files": int(os.environ["TRACKED"]), "lines_of_code": int(os.environ["LOC"]),
 }))
 PY
+[ $? -eq 0 ] || { cat "$out"; echo "facts.sh stopped before the end, so docs/facts.json was left as it was" >&2; exit 1; }
+cat "$out"
+cp "$out" docs/facts.json
