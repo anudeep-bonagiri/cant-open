@@ -42,7 +42,7 @@ const log = (n, two) => (two ? TWO : NAMES).slice(0, n).flatMap((name, i) => ({ 
     const a = await see();
     say(!a.off.length, `${at}: nothing past the edge${a.off.length ? ', saw ' + a.off.slice(0, 4).join(' | ') : ''}`);
     say(!a.cut.length, `${at}: no words clipped${a.cut.length ? ', saw ' + a.cut.slice(0, 4).join(' | ') : ''}`);
-    if (w < 500) say(a.words <= 110, `${at}: ${a.words} words on the first screen, 110 at most`);
+    if (w < 500) say(a.words <= 60, `${at}: ${a.words} words on the first screen, 60 at most`);
     const labels = await page.locator('.name').allInnerTexts();
     say(new Set(labels).size === labels.length, `${at}: every label is different: ${labels.join(', ')}`);
     for (const j of jobs) if (!await page.getByText(j.name, { exact: true }).first().isVisible().catch(() => false)) say(false, `${at}: the whole name "${j.name}" can be read somewhere on the page`);
@@ -52,7 +52,7 @@ const log = (n, two) => (two ? TWO : NAMES).slice(0, n).flatMap((name, i) => ({ 
       await page.waitForFunction(b => { const o = document.querySelector('.page.in .open'); return o && o.getAttribute('aria-label') !== b; }, was, { timeout: 8000 }).then(() => 0, () => say(false, `${at}: the main button pulls the next disk`));
       await page.waitForTimeout(1200);
       const b = await see();
-      say(!b.off.length && !b.cut.length && (w > 500 || b.words <= 110), `${at}, next disk: ${b.words} words, ${b.off.length} past the edge, ${b.cut.length} clipped ${[...b.off, ...b.cut].slice(0, 3).join(' | ')}`);
+      say(!b.off.length && !b.cut.length && (w > 500 || b.words <= 60), `${at}, next disk: ${b.words} words, ${b.off.length} past the edge, ${b.cut.length} clipped ${[...b.off, ...b.cut].slice(0, 3).join(' | ')}`);
     }
     await page.close();
   }));

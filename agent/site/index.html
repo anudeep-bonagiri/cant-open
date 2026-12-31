@@ -37,6 +37,7 @@
   /* The two numbers, and whether this is a recording, sit under the headline where a first look lands. */
   .proof { margin: 8px 0 0; max-width: 40em; font-size: 14px; line-height: 1.35; }
   .proof a { text-underline-offset: 2px; }
+  @media (max-width: 499px) { #proof { display: none; } }      /* a phone's first screen stays under 60 words: both numbers are one scroll down, in #need */
   .when { margin-top: 4px; color: var(--muted); font-weight: 500; }
   .brand { margin: 0 0 6px; font-weight: 600; font-size: 15px; line-height: 1.2; }
   .status { margin: 12px 0 0; padding: 10px 12px; border: 3px solid var(--ink); background: var(--sheet); color: var(--dark); font-weight: 500; font-size: 15px; }
@@ -192,7 +193,7 @@
     <p class="brand">Can't Open</p>
     <h1>Dead family files come back as PDFs and MP4s</h1>
     <p class="lead">Drop one in Box. A copy you can read lands beside it.</p>
-    <p class="proof" id="proof" hidden>WordStar alone sold 650,000 copies by fall 1983 (<a href="https://en.wikipedia.org/wiki/WordStar">Wikipedia</a>). <a href="https://github.com/anudeep-bonagiri/cant-open/blob/master/docs/PROOF.md">Of 20 files in old formats, LibreOffice made 0 readable and this agent 18, on a test computer.</a></p>
+    <p class="proof" id="proof" hidden><a href="https://github.com/anudeep-bonagiri/cant-open/blob/master/docs/PROOF.md">20 files in old formats: LibreOffice made 0 readable, this agent 18.</a></p>
     <p class="proof when" id="where" hidden></p>
     <p class="acts"><button class="go" id="go" type="button" hidden>Pull a disk</button><button class="what" id="what" type="button" aria-label="The steps the agent took">The steps</button></p>
     <p class="status" id="status" role="status" hidden></p>
@@ -208,7 +209,7 @@
     </svg>
     <div class="pose" id="pose">
       <div class="slot" id="slot"></div>
-      <figure class="raw" id="raw"><figcaption>Before: opened as text</figcaption><div id="junk" role="img"></div></figure>
+      <figure class="raw" id="raw"><figcaption>Before: as text</figcaption><div id="junk" role="img"></div></figure>
       <div class="page" id="page" aria-live="polite"></div>
     </div>
   </div>
@@ -232,6 +233,7 @@
   </div>
 </main>
 <p class="record" id="record" hidden></p>
+<p class="record" id="need" hidden>WordStar alone had sold 650,000 copies by the fall of 1983 (<a href="https://en.wikipedia.org/wiki/WordStar">Wikipedia</a>). Of 20 files in old formats, LibreOffice made 0 readable and this agent 18. That test ran on a separate computer, before the agent moved to its Sprite.</p>
 <article class="sheet" id="sheet" hidden></article>
 <section class="all" id="all" hidden></section>
 <p class="foot">The agent lives on a Fly.io Sprite. Claude picks each step and is reached through a Sprites connector, so no key sits on the machine that opens strange files. In the list of steps, lines in dark type are the agent's own words. <a href="https://github.com/anudeep-bonagiri/cant-open">The code and every recorded run</a></p>
@@ -242,6 +244,10 @@ const secs = s => s == null ? '' : s < 90 ? `${Math.round(s * 10) / 10} s` : `${
 const clock = at => new Date(at * 1000).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', timeZone: 'America/Chicago' }) + ' Central';
 const day = at => new Date(at * 1000).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/Chicago' });
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+// Only the Sprite's own address knows when the agent last looked in Box. The copy of this page on another host says nothing here.
+let look_at = 0;
+const ago = s => s < 90 ? `${Math.max(1, Math.round(s))} seconds` : s < 5400 ? `${Math.round(s / 60)} minutes` : s < 129600 ? `${Math.round(s / 3600)} hours` : `${Math.round(s / 86400)} days`;
+const looked = () => look_at ? ` On this Sprite, the agent last looked in Box ${ago(Date.now() / 1000 - look_at)} ago.` : '';
 const VIDEO = /\.(mp4|webm)$/i, SOUND = /\.(wav|mp3|m4a|ogg|flac)$/i;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 let jobs = [], recorded = false, out = null, turn = 0, drawn = '', timer = 0, opened = false, owed = null;
@@ -298,6 +304,7 @@ async function load() {
   }
   say('');
   recorded = !!d.recorded;
+  look_at = d.seconds_since_look == null ? 0 : Date.now() / 1000 - d.seconds_since_look;
   jobs = d.jobs.filter(j => j.name).sort((a, b) => (a.at || 0) - (b.at || 0));
   $('where').hidden = !jobs.length;
   const now = JSON.stringify(jobs);
@@ -388,7 +395,7 @@ function first_touch() {
 function box() {
   const where = $('where'), disks = $('disks');
   $('go').hidden = !jobs.length;
-  $('proof').hidden = !jobs.length;        // an empty box keeps its first screen for the one note that says where files go
+  $('proof').hidden = $('need').hidden = !jobs.length;        // an empty box keeps its first screen for the one note that says where files go
   where.hidden = !jobs.length;
   $('record').hidden = !jobs.length || !recorded;
   if (!jobs.length) $('all').hidden = true;
@@ -402,7 +409,7 @@ function box() {
     return;
   }
   const n = jobs.length === 1 ? '1 file' : jobs.length + ' files';
-  where.textContent = (recorded ? `Recorded ${day(jobs[0].at)}, from Box.` : `Live, served by the agent's own Fly.io Sprite: ${n} from Box.`) + ' You cannot drop a file here.';
+  where.textContent = (recorded ? `Recorded ${day(jobs[0].at)}.` : `Live from Box: ${n}.`) + looked();
   $('record').textContent = recorded
     ? `Recorded ${day(jobs[0].at)}: ${jobs.length === 1 ? 'this file was' : `these ${n} were`} put in a Box folder one at a time. Each time a timer woke the sleeping Fly.io Sprite, and the agent found the file and opened it. Nobody started it.`
     : '';
@@ -619,7 +626,7 @@ async function show(id, byItself) {
   // The page that slides out beside the disk. It is red only when it is a copy that can be read.
   const copy = rescued(j) && j.copies[0], leaf = [];
   if (copy) {
-    leaf.push(el('p', 'tag', "After: the agent's copy"));
+    leaf.push(el('p', 'tag', 'After'));
     if (pics[0]) { const a = el('a', 'pic' + (VIDEO.test(copy) ? ' film' : /\.pdf$/i.test(copy) ? ' doc' : '')); a.href = href(copy); a.target = '_blank'; a.rel = 'noopener noreferrer'; a.append(pics[0].cloneNode()); leaf.push(a); }
     else leaf.push(el('p', 'cap', cut(copy, page.clientWidth - 28, 14, 2)));
     if (VIDEO.test(copy) && pics[0] && j.kind) leaf.push(el('p', 'cap kind', j.kind));
