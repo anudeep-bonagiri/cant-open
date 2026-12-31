@@ -6,7 +6,7 @@ Can't Open is an agent that lives on a Fly.io Sprite. It's for the one person in
 
 ![A WordStar page opened as text, with wrong letters at the ends of words, next to the PDF the agent made from it](https://raw.githubusercontent.com/anudeep-bonagiri/cant-open/master/media/page.png)
 
-[See it on the agent's own Sprite](https://cant-open-caqzn.sprites.app), [see the recorded run](https://anudeepb.tech/hackathon/hack-mas) or [read the code](https://github.com/anudeep-bonagiri/cant-open).
+[See the recorded run](https://anudeepb.tech/hackathon/hack-mas) or [read the code](https://github.com/anudeep-bonagiri/cant-open).
 
 ## Inspiration
 
@@ -106,7 +106,7 @@ For the first and the last of these, I wrote the pass mark down before the run.
 
 ## Limits
 
-Every file so far is a public sample, and nobody outside the project has used it yet. Going back to a Sprite checkpoint hasn't been tested on a real job, because none has needed it. A tool it installs is trusted once it's installed. The biggest copy sent through Box is 5.3 MB, and the limit is 31 MB. It doesn't open files with a password. Nobody has listened to the song. The page on the Sprite only shows what the agent did. You can't drop a file there, because the Box folder is private.
+Every file so far is a public sample, and nobody outside the project has used it yet. Going back to a Sprite checkpoint hasn't been tested on a real job, because none has needed it. A tool it installs is trusted once it's installed. The biggest copy sent through Box is 5.3 MB, and the limit is 31 MB. It doesn't open files with a password. Nobody has listened to the song. The public page replays a recorded run. The Sprite serves the same page, but its address asks for a sign-in, and the Box folder is private.
 
 ## What's next
 

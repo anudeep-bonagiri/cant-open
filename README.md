@@ -1,8 +1,8 @@
 # Can't Open
 
-The page, served by the agent's own Fly.io Sprite: https://cant-open-caqzn.sprites.app
+The page, showing a recorded run: https://anudeepb.tech/hackathon/hack-mas
 
-The same page as a recorded run, for when the Sprite is busy or asleep for good: https://anudeepb.tech/hackathon/hack-mas
+The agent's own Fly.io Sprite serves the same page at https://cant-open-caqzn.sprites.app. That address asks for a Fly.io sign-in at the moment.
 
 ![The page: a WordStar file from Box, the letters a laptop shows for it, and the PDF the agent made](media/page.png)
 
@@ -47,7 +47,7 @@ The longer story, with the tools, the rules and the tests: [docs/STORY.md](docs/
 | Living on a Fly.io Sprite, with a checkpoint before each install | Runs, first on December 31, 2026. A checkpoint is taken before every install. The agent has not needed to go back to one by itself |
 | Claude through a Sprites connector, with no key on the machine | Runs. Every file on the Sprite was done this way |
 | Box as the inbox and outbox, through a Sprites connector | Runs. The agent lists the folder, downloads the old file, uploads the copy and the note beside it, and keeps its own log in a second Box folder, where a restore cannot wipe it. No Box key is on the Sprite. `sh checks/core.sh` reads a finished job back from Box |
-| A page to watch it work | https://cant-open-caqzn.sprites.app is the Sprite's own address, public since December 31, 2026. It is read only: it shows every file the agent has worked on, with its steps and its copy, and you cannot drop a file there. A sleeping Sprite took 2.7 seconds to answer. https://anudeepb.tech/hackathon/hack-mas shows a recorded run: the four files that came in through Box on December 31, 2026 with nobody starting the agent. `uv run python -m agent page` shows that run on your own computer, at http://127.0.0.1:8080 |
+| A page to watch it work | https://cant-open-caqzn.sprites.app is the Sprite's own address, and the page runs there as a service. It is read only: it shows every file the agent has worked on, with its steps and its copy, and you cannot drop a file there. It was public for a few minutes on December 31, 2026, was checked signed out then ([docs/PROOF.md](docs/PROOF.md)), and asks for a Fly.io sign-in now. A sleeping Sprite took 2.7 seconds to answer. https://anudeepb.tech/hackathon/hack-mas shows a recorded run: the four files that came in through Box on December 31, 2026 with nobody starting the agent. `uv run python -m agent page` shows that run on your own computer, at http://127.0.0.1:8080 |
 
 In the lab tests a plain folder stands in for Box, and an rsync copy stands in for a Sprite checkpoint. Their class names say so: `LocalFolderInbox`, `LocalFolderMemory`, `LocalFolderCheckpoint`.
 
