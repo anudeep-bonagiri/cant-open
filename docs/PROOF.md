@@ -270,7 +270,7 @@ Limits, said plainly:
 - This says nothing about Box preview. That has not been counted.
 
 ## 2026-12-31 09:19 PASS command: `fly sprites exec -o personal -s cant-open --timeout 14m -- sh -c 'cd /opt/cant-open && brain/bin/python on_sprite.py try2'`
-Commit: 062f7e5
+Commit: 02484c5
 Exit 0 in 59 s
 ```
 {'os': 'Ubuntu 26.04.1 LTS', 'machine': 'x86_64', 'cpus': 4, 'root': True, 'case': False}
