@@ -326,6 +326,9 @@ class Worker:
                 return self._end("cannot_open", what=what_it_was, installed=installed,
                                  why=f"I made a copy {failed} times and it did not pass my own check. The last reason: {problems[0][:400]}"), False
             return f"Not accepted ({failed} of {self.limits.failed_checks} tries used):\n- " + "\n- ".join(p[:900] for p in problems), True
+        changed = self._not_the_draft(copies)
+        if changed:
+            return changed, True
         end = self._rescued(copies, seen, {"what_it_was": what_it_was, "what_went_wrong": what_went_wrong, "not_perfect": not_perfect, "installed": installed})
         steps = self.trace.steps()
         undone = {s["to_step"] for s in steps if s["kind"] == "restore"}
@@ -335,6 +338,20 @@ class Worker:
                                        "learnt_from": self.item.name, "at": time.time()})
         self.memory.flush()
         return end, False
+
+    def _not_the_draft(self, copies):
+        """The model writes its note about a draft it looked at, but the recipe makes the copy a person gets. If the two
+        have a different number of pages, the note would describe something else. Said once, then the model decides."""
+        steps = self.trace.steps()
+        looked = next((s for s in reversed(steps) if s["kind"] == "look_at_output" and "pages" in s["facts"]), None)
+        if not looked or any(s["kind"] == "not_the_draft" for s in steps):
+            return None
+        for c in copies:
+            if c["facts"].get("pages", looked["facts"]["pages"]) != looked["facts"]["pages"]:
+                self.trace.add("not_the_draft", draft=looked["facts"]["pages"], copy=c["facts"]["pages"])
+                return (f"Your recipe made {os.path.basename(c['path'])} with {c['facts']['pages']} pages, but the last draft you looked at had {looked['facts']['pages']}. "
+                        "The copy passed the checks. Either fix the recipe so it makes that draft, or keep it and hand in again with a note that is true of this copy.")
+        return None
 
     # ---- endings ----
 

@@ -150,6 +150,24 @@ def test_a_good_look_cannot_save_a_copy_that_fails_the_checks(desk):
     assert w.once()[0]["outcome"] == "cannot_open"
 
 
+def test_a_recipe_that_makes_something_else_than_the_draft_is_sent_back_once(desk, tmp_path):
+    """Seen on the Sprite: the draft had two pages, the recipe made three, and the note said two."""
+    from PIL import Image, ImageDraw
+    def pdf(n):
+        pages = []
+        for i in range(n):
+            im = Image.new("RGB", (600, 800), "white")
+            ImageDraw.Draw(im).text((60, 60 + 40 * i), "A letter to the family about the holidays\n" * 12, fill="black", font_size=20)
+            pages.append(im)
+        pages[0].save(tmp_path / f"{n}.pdf", save_all=True, append_images=pages[1:])
+        return tmp_path / f"{n}.pdf"
+    two, three = pdf(2), pdf(3)
+    w = desk([run(f"cp {two} /case/tmp/x.pdf"), ("look_at_output", {"path": "/case/tmp/x.pdf"}), finish(f'cp {three} "$OUT/x.pdf"'), finish(f'cp {three} "$OUT/x.pdf"', not_perfect="It has three pages now.")])
+    end, = w.once()
+    assert end["outcome"] == "rescued" and "with 3 pages, but the last draft you looked at had 2" in json.dumps(w.model.seen)
+    assert "It has three pages now." in (w.box / "letter.old - note.txt").read_text()
+
+
 def test_second_file_of_a_kind_uses_the_lesson(desk):
     w = desk([finish(f'echo "{GOOD}" > "$OUT/x.txt"'), ("use_lesson", {"lesson": "PLACEHOLDER", "what_it_was": "Another old letter."})])
     w.once()
