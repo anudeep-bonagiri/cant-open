@@ -1,0 +1,8 @@
+{"event": "start", "job": "NAMEADD-DOC-432ddc92", "file": "NAMEADD.DOC", "name": "NAMEADD.DOC", "at": 1798730364.0872443}
+{"event": "added", "job": "NAMEADD-DOC-432ddc92", "file": "NAMEADD.pdf", "name": "NAMEADD.pdf"}
+{"event": "added", "job": "NAMEADD-DOC-432ddc92", "file": "NAMEADD.DOC - note.txt", "name": "NAMEADD.DOC - note.txt"}
+{"event": "end", "job": "NAMEADD-DOC-432ddc92", "file": "NAMEADD.DOC", "name": "NAMEADD.DOC", "outcome": "rescued", "seconds": 51.3, "dollars": 0.2481, "copies": ["NAMEADD.pdf"], "what_it_was": "This is a WordStar document, probably from the early 1980s. It is a two page guide to NAD, a name and address program by Craig Rudlin, M.D.", "why": ""}
+{"event": "start", "job": "QSO-DOC-cbb009df", "file": "QSO.DOC", "name": "QSO.DOC", "at": 1798730415.356719}
+{"event": "added", "job": "QSO-DOC-cbb009df", "file": "QSO.pdf", "name": "QSO.pdf"}
+{"event": "added", "job": "QSO-DOC-cbb009df", "file": "QSO.DOC - note.txt", "name": "QSO.DOC - note.txt"}
+{"event": "end", "job": "QSO-DOC-cbb009df", "file": "QSO.DOC", "name": "QSO.DOC", "outcome": "rescued", "seconds": 4.5, "dollars": 0.027, "copies": ["QSO.pdf"], "what_it_was": "This is a WordStar document from about 1979, a guide to a radio contact logging program called QSO LOG.", "why": ""}

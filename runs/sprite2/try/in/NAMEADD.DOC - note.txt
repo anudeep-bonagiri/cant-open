@@ -1,0 +1,21 @@
+NAMEADD.DOC
+
+What it was
+This is a WordStar document, probably from the early 1980s. It is a two page guide to NAD, a name and address program by Craig Rudlin, M.D.
+
+What I made
+NAMEADD.pdf
+
+What I saw when I looked at it
+A two-page typed manual for NAD, a CP/M name and address program by Craig Rudlin, M.D., with bold prompts and numbered pages.
+
+What is not perfect
+Nothing is missing. I left the original spelling mistakes as they were.
+
+What I installed
+ctrl-kd, a free WordStar reader
+
+How long it took
+51 seconds
+
+Your original file was not changed.

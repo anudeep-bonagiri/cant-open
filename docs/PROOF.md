@@ -268,3 +268,22 @@ Limits, said plainly:
 - The closest call is `APPLEWORKS.TEST`: its sentences can be read among the codes, and the checker found 98% of its plain words in the word list. A kinder judge would make the before 1 of 20.
 - One run. The look is a model, so a second run could word things differently. Nobody outside the project has looked at these PDFs.
 - This says nothing about Box preview. That has not been counted.
+
+## 2026-12-31 09:19 PASS command: `fly sprites exec -o personal -s cant-open --timeout 14m -- sh -c 'cd /opt/cant-open && brain/bin/python on_sprite.py try2'`
+Commit: 062f7e5
+Exit 0 in 59 s
+```
+{'os': 'Ubuntu 26.04.1 LTS', 'machine': 'x86_64', 'cpus': 4, 'root': True, 'case': False}
+    I am reading the raw file to see what it is.
+    I am checking the middle part and where the pages break.
+    I am getting a free tool that reads WordStar documents.
+    I am making a first copy and comparing every word with your file.
+    I am checking where the pages break.
+    Done: NAMEADD.pdf
+    I have seen this kind before: WordStar document (CP/M or early DOS).
+    Done: QSO.pdf
+END {"event": "end", "job": "NAMEADD-DOC-432ddc92", "file": "NAMEADD.DOC", "name": "NAMEADD.DOC", "outcome": "rescued", "seconds": 51.3, "dollars": 0.2481, "copies": ["NAMEADD.pdf"], "what_it_was": "This is a WordStar document, probably from the early 1980s. It is a two page guide to NAD, a name and address program by Craig Rudlin, M.D.", "why": ""}
+END {"event": "end", "job": "QSO-DOC-cbb009df", "file": "QSO.DOC", "name": "QSO.DOC", "outcome": "rescued", "seconds": 4.5, "dollars": 0.027, "copies": ["QSO.pdf"], "what_it_was": "This is a WordStar document from about 1979, a guide to a radio contact logging program called QSO LOG.", "why": ""}
+```
+
+The run above (`on_sprite.py try2`) is a second recording of the two WordStar files, kept in `runs/sprite2`. Why: in `runs/sprite1` the note for NAMEADD.DOC said "its own two pages" and NAMEADD.pdf has 3 pages (`pdfinfo`). The worker now compares the draft it looked at with the copy it delivers. This time: NAMEADD.DOC 51.3 s, 2 pages, and the note says two; QSO.DOC 4.5 s from the kept recipe. 9 Claude calls, $0.28. Save point v15. Not a clean first time: the tools from the earlier runs were still on the disk, and only the agent's notes were new. `runs/sprite1` is unchanged, and the times quoted elsewhere still come from it.
