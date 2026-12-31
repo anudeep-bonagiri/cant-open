@@ -46,8 +46,37 @@ def why(r):
         return "; ".join(r["check"]["problems"])
     return f"the look says {r['look']['verdict']}: {r['look']['what_i_see']}" if r["look"] else "the checker found nothing wrong, and nobody looked"
 
-# The Sprite: the first two files of the run of December 31, both WordStar.
-sprite = [r for r in lines("runs/sprite1/try/memory/jobs.jsonl") if r["event"] == "end"]
+# The Sprite: two runs of December 31, 2026, each starting with the same two WordStar files.
+# runs/sprite1 read them from a plain folder on the Sprite. runs/box1 read them from Box; its log is the agent's
+# own, copied out of the Box log folder by scripts/boxlog.sh.
+def ends(path):
+    return [r for r in lines(path) if r["event"] == "end"]
+
+
+def kept(memory, job):
+    steps = {s["kind"] for s in lines(f"{memory}/trace-{job}.jsonl")}
+    return "lesson" in steps and "command" not in steps
+
+
+def save_points(memory):
+    """The numbers of the Sprite checkpoints the agent took in a run. They only go up while the same disk lives on."""
+    return sorted(int(s["id"].rsplit(":v", 1)[1]) for t in glob.glob(f"{memory}/trace-*.jsonl") for s in lines(t) if s["kind"] == "save_point")
+
+
+sprite = ends("runs/sprite1/try/memory/jobs.jsonl")
+box = ends("runs/box1/memory/jobs.jsonl")
+tested = {r["name"] for r in after}
+developed = {r["name"] for path in glob.glob("runs/dev*/results.jsonl") for r in lines(path)}
+sprite_pairs = []
+for where, memory, rows in (("a folder on the Sprite", "runs/sprite1/try/memory", sprite), ("Box", "runs/box1/memory", box)):
+    a, b = rows[0], rows[1]
+    sprite_pairs.append({"from": where, "first": a["name"], "first_seconds": a["seconds"], "second": b["name"], "second_seconds": b["seconds"],
+                         "second_ran_kept_recipe": kept(memory, b["job"]), "save_points": save_points(memory),
+                         "second_used_in_development": b["name"] in developed, "first_in_the_20": a["name"] in tested})
+folder_end = max(r["at"] for r in lines("runs/sprite1/try/memory/jobs.jsonl") if r["event"] == "start") + sprite[-1]["seconds"]
+box_start = min(r["at"] for r in lines("runs/box1/memory/jobs.jsonl") if r["event"] == "start")
+minutes_between = round((box_start - folder_end) / 60)
+same_files = len({(p["first"], p["second"]) for p in sprite_pairs}) == 1
 
 rescued = sum(r["outcome"] == "rescued" for r in after)
 pairs = [k for k in kinds if k["kept_recipe"]]
@@ -60,7 +89,16 @@ print(f"After: the agent opened {rescued} of {len(after)} on a test machine (Ubu
 print(f"Second files that ran from the kept recipe alone: {len(pairs)} of {len(kinds)} kinds.")
 for k in kinds:
     print(f"  {k['kind']}: {k['first']} s, then {k['second']} s{' (kept recipe)' if k['kept_recipe'] else ''}")
-print(f"On the Sprite, one pair: {sprite[0]['name']} {sprite[0]['seconds']} s, then {sprite[1]['name']} {sprite[1]['seconds']} s. {len(sprite)} files in all, {sum(r['outcome'] == 'rescued' for r in sprite)} opened.")
+print(f"On the Sprite, {len(sprite_pairs)} pairs, {'the same two files both times' if same_files else 'not the same files'}:")
+for p in sprite_pairs:
+    print(f"  from {p['from']}: {p['first']} {p['first_seconds']} s, then {p['second']} {p['second_seconds']} s{' (kept recipe)' if p['second_ran_kept_recipe'] else ''}. "
+          f"Save points v{p['save_points'][0]} to v{p['save_points'][-1]}.")
+late = sprite_pairs[1]
+print(f"  The limits: this is one kind, WordStar, not {len(sprite_pairs)} separate tests. "
+      f"{late['second']} {'was' if late['second_used_in_development'] else 'was not'} used in development (runs/dev*). "
+      f"The Box run began {minutes_between} minutes after the folder run ended, on the same Sprite with the same disk (the save point numbers carry on), "
+      f"so its first time is not a clean first time: tools and package files from the folder run were still there. Its own notes were new, so it still had to work the kind out.")
+print(f"  Files on the Sprite from the folder: {len(sprite)}, {sum(r['outcome'] == 'rescued' for r in sprite)} opened. From Box: {len(box)}, {sum(r['outcome'] == 'rescued' for r in box)} opened, the same two WordStar files again.")
 print(json.dumps({
     "files": len(after), "kinds": len(kinds),
     "opened_before_libreoffice": opened, "libreoffice_made_a_pdf": made, "libreoffice_passed_checker": passed, "libreoffice_looked_at": looked, "before_tool": before[0]["tool"], "before_where": before[0]["where"],
@@ -69,6 +107,8 @@ print(json.dumps({
     "lesson_second_seconds": [min(k["second"] for k in pairs), max(k["second"] for k in pairs)] if pairs else [],
     "sprite_first_seconds": sprite[0]["seconds"], "sprite_second_seconds": sprite[1]["seconds"],
     "sprite_files": len(sprite), "sprite_opened": sum(r["outcome"] == "rescued" for r in sprite),
+    "box_first_seconds": box[0]["seconds"], "box_second_seconds": box[1]["seconds"], "box_files": len(box), "box_opened": sum(r["outcome"] == "rescued" for r in box),
+    "sprite_pairs": sprite_pairs, "sprite_pairs_same_files": same_files, "minutes_from_folder_run_to_box_run": minutes_between,
     "commits": int(os.environ["COMMITS"]), "first_commit": os.environ["FIRST"], "last_commit": os.environ["LAST"],
     "tracked_files": int(os.environ["TRACKED"]), "lines_of_code": int(os.environ["LOC"]),
 }))
