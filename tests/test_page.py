@@ -22,6 +22,8 @@ def get(tmp_path, monkeypatch):
     (show / "copies" / f"{job}--LETTER.pdf").write_bytes(b"%PDF-0123456789")
     (show / "copies" / f"{job}--evil.html").write_text("<script>alert(1)</script>")
     os.symlink(tmp_path / "secret.txt", show / "copies" / f"{job}--link.txt")
+    (tmp_path / "in").mkdir()
+    (tmp_path / "in" / "LETTER.DOC").write_bytes(b"\r\n  Dea\xf2 Mu\xed\x02  <b>\x00")
     monkeypatch.setattr(page, "SHOW", str(show))
     s = ThreadingHTTPServer(("127.0.0.1", 0), page.Page)
     threading.Thread(target=s.serve_forever, daemon=True).start()
@@ -39,6 +41,7 @@ def get(tmp_path, monkeypatch):
 def test_jobs_and_steps(get):
     j, = json.loads(get("/api/jobs")[2])["jobs"]
     assert (j["name"], j["state"], j["seconds"], j["first_bytes"], j["bytes"]) == ("LETTER.DOC", "done", 58.5, "1d 7d", 6016) and "dollars" not in j
+    assert j["as_text"] == "Deaò Muí <b>"            # the old file as a laptop shows it today, with nothing that cannot be printed
     steps = json.loads(get(f"/api/jobs/{get.job}?after=1")[2])["steps"]
     assert [s["n"] for s in steps] == [2, 3] and len(steps[1]["output"]) == 400
 
@@ -46,9 +49,11 @@ def test_jobs_and_steps(get):
 def test_the_page_and_whether_the_run_is_a_recorded_one(get, monkeypatch):
     code, h, body = get("/")
     assert code == 200 and h["Content-Type"].startswith("text/html") and b"<button" in body
-    assert json.loads(get("/api/jobs")[2])["recorded"] is False
+    d = json.loads(get("/api/jobs")[2])
+    assert d["recorded"] is False and d["also_box"] == []
     monkeypatch.setattr(page, "SHOW", page.RECORDED)
     d = json.loads(get("/api/jobs")[2])
+    assert d["also_box"] == ["NAMEADD.DOC", "QSO.DOC"]            # the two the Box run's own log says it opened
     assert d["recorded"] is True and all(os.path.isfile(os.path.join(page.RECORDED, "copies", f"{j['job']}--{c}")) for j in d["jobs"] for c in j["copies"])
 
 

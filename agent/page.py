@@ -11,11 +11,33 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 SITE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "site")
 # Away from the Sprite there is nothing live to show, so the page shows the run of December 31, 2026 that is kept in the repo, and says so.
 RECORDED = os.path.join(os.path.dirname(SITE), "..", "runs", "sprite1", "try", "memory")
+# The same day two of those files also went through Box. The page may say so only while that log is here.
+BOX_RUN = os.path.join(os.path.dirname(SITE), "..", "runs", "box1", "memory", "jobs.jsonl")
 SHOW = os.environ.get("CANT_OPEN_SHOW") or ("/opt/cant-open/show" if os.path.isdir("/opt/cant-open/show") else RECORDED)
 # A copy is made from a stranger's file, so only these are ever shown as themselves. The rest is sent as plain text.
 SAFE = {".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg", ".gif": "image/gif", ".mp4": "video/mp4", ".webm": "video/webm",
         ".wav": "audio/wav", ".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".ogg": "audio/ogg", ".flac": "audio/flac"}
 JOB = re.compile(r"[A-Za-z0-9._-]{1,120}")
+
+
+def as_text(name):
+    """The start of the old file as a laptop shows it today: the same bytes read as plain text. Only when the old file sits beside the log, as it does in the recorded run."""
+    path = os.path.join(SHOW, "..", "in", os.path.basename(name or "-"))
+    if os.path.islink(path) or not os.path.isfile(path):
+        return ""
+    with open(path, "rb") as f:
+        raw = f.read(4096).lstrip(b" \r\n\t")[:360]
+    return " ".join("".join(c if c.isprintable() else " " for c in raw.decode("cp1252", "replace")).split())
+
+
+def also_box():
+    """Names in the recorded run that the agent also opened from Box, read from the Box run's own log."""
+    try:
+        with open(BOX_RUN, encoding="utf-8") as f:
+            rows = [json.loads(l) for l in f if l.endswith("\n")]
+    except FileNotFoundError:
+        return []
+    return sorted({r["name"] for r in rows if r.get("event") == "end" and r.get("outcome") == "rescued"})
 
 
 def read(stream):
@@ -39,7 +61,7 @@ def jobs():
         t = read("trace-" + j["job"])
         first = next((s for s in t if s["kind"] == "bytes"), {})
         used = next((s for s in t if s["kind"] == "lesson"), None)
-        j.update(first_bytes=first.get("first", ""), bytes=next((s["bytes"] for s in t if s["kind"] == "start"), None),
+        j.update(first_bytes=first.get("first", ""), as_text=as_text(j.get("name")), bytes=next((s["bytes"] for s in t if s["kind"] == "start"), None),
                  lesson=used and used["learnt_from"], kind=(lessons.get(used["id"] if used else j["job"]) or {}).get("kind", ""))
     return sorted(out.values(), key=lambda j: -j.get("at", 0))
 
@@ -101,7 +123,8 @@ class Page(BaseHTTPRequestHandler):
             if parts in ([""], ["index.html"]):
                 return self.file(SITE, "index.html", False)
             if parts == ["api", "jobs"]:
-                return self.send(200, {"jobs": jobs(), "recorded": os.path.realpath(SHOW) == os.path.realpath(RECORDED)})
+                recorded = os.path.realpath(SHOW) == os.path.realpath(RECORDED)
+                return self.send(200, {"jobs": jobs(), "recorded": recorded, "also_box": also_box() if recorded else []})
             if parts[:2] == ["api", "jobs"] and len(parts) == 3 and JOB.fullmatch(parts[2]):
                 after = urllib.parse.parse_qs(u.query).get("after", ["0"])[0]
                 steps = [step(s) for s in read("trace-" + parts[2]) if s["n"] > (int(after) if after.isdigit() else 0)]
