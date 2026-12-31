@@ -10,7 +10,7 @@ Old files that nothing opens any more: a WordStar letter, an Outlook Express mai
 | Living on a Fly.io Sprite, with a checkpoint before each install | Runs, first on December 31, 2026. Four real files, all four opened: two WordStar documents (58.5 s, then 5.1 s with the tool it had kept), an Apollo 11 RealVideo clip (171 s) and a USGS Flash cartoon (282 s). The agent has not needed to go back to a checkpoint by itself |
 | Claude through a Sprites connector, with no key on the machine | Runs. All four files above were done this way |
 | Box as the inbox and outbox, through a Sprites connector | Runs, first on December 31, 2026. Two WordStar files from `samples/wordstar` were put in a Box folder. The agent on the Sprite read them through the Box connector and put a PDF and a note beside each (63.6 s, then 5.5 s). Its log and traces are files in a second Box folder. No Box key is on the Sprite. `sh checks/core.sh` reads it back from Box. The agent was started by hand for this run: the timer that looks at the folder every minute is not set up yet. The other two files above came from a plain folder on the Sprite |
-| A page to watch it work | The server is written and tested. Not online yet |
+| A page to watch it work | Runs on your own computer, with a recorded run. Not online yet: the Sprite's address is private. `uv run python -m agent page` shows the four files the agent opened on the Sprite on December 31, 2026, each with its steps and its readable copy, at http://127.0.0.1:8080. The page says it is a recorded run. Those four files came from a folder on the Sprite, not from Box |
 
 In the lab tests a plain folder stands in for Box, and an rsync copy stands in for a Sprite checkpoint. Their class names say so: `LocalFolderInbox`, `LocalFolderMemory`, `LocalFolderCheckpoint`.
 
@@ -36,6 +36,15 @@ The word check asks a simple question about words it does not know: is each one 
 - **Limits:** time and size for every command, 40 rounds and 20 minutes for each file, and a cap on model spending for each file ($0.75) and each day ($4), kept where a restore cannot reset it.
 
 What this does not stop: a tool the agent installs is trusted once it is installed, and on a Sprite an install command runs as root, so blocking it from the connector gateway is only a text rule for now. A Sprite network policy should back it up.
+
+## See the page
+
+```
+uv sync
+uv run python -m agent page
+```
+
+Open http://127.0.0.1:8080. Away from the Sprite the page reads the recorded run in `runs/sprite1/try/memory`. It needs no key.
 
 ## Run the tests
 
