@@ -231,3 +231,32 @@ I have seen this kind before: WordStar document from CP/M or early DOS.
 Done: QSO.pdf
 {"auto_idle":true,"idle_timeout_ms":30000,"keep_awake_until_ms":1798700572637,"max_keep_awake_ms":3600000}
 ```
+
+## The before: a stock LibreOffice on the same 20 files
+
+2026-12-31, about 1:30 AM Central. `uv run python tests/lab/baseline.py <path to soffice>`. Results, the PDFs under 2 MB and the checker's pictures are in `runs/baseline`. `sh scripts/facts.sh` prints the counts.
+
+- **The tool:** LibreOffice 26.8.4.1 for Mac (Apple Silicon), the build from download.documentfoundation.org, with a new empty profile for each file and no extension. Its SHA-256 matched the one published beside it. It ran on macOS 27.3.1, not on Ubuntu, so the before and the after are on different systems.
+- **The ask:** `soffice --headless --convert-to pdf`, with no filter named. This is what a person with nothing else would get.
+- **The judges, the same two the agent's copies face:** `agent/check.py`, then for each copy that passed, the fresh look (`Claude.look` in `agent/model.py`, `claude-opus-5-6`, not told what the file should be). Opened means a PDF came out, the checker found nothing wrong and the look said readable.
+
+**0 of 20 opened.** LibreOffice made a PDF from 16. The checker refused 4 of those for control codes and passed 12. The look called all 12 damaged. 12 Claude calls, $0.22.
+
+| Kind | What LibreOffice made of the two files |
+|---|---|
+| Access | bytes printed as text; no file |
+| AppleWorks, Apple II | sentences among rows of stray codes; rows of # signs with a few field names |
+| Flash | bytes printed as text, refused by the checker; no file |
+| MIDI | bytes printed as text, refused by the checker (both) |
+| Microsoft Reader | bytes printed as text (both) |
+| Outlook Express | no file (both) |
+| Print Shop | bytes printed as text (both) |
+| RealMedia | 1,657 and 5,120 pages of bytes printed as text |
+| StuffIt, BinHex | the BinHex letters as they are in the file; bytes printed as text, refused by the checker |
+| WordStar | the poem and the manual with the last letter of most words wrong (both) |
+
+Limits, said plainly:
+- The plain checker alone would have said 12 of 20. It cannot tell unknown words from bytes printed as letters, and answers "cannot tell" so that the look decides. The agent's own copies go through the same two steps.
+- The closest call is `APPLEWORKS.TEST`: its sentences can be read among the codes, and the checker found 98% of its plain words in the word list. A kinder judge would make the before 1 of 20.
+- One run. The look is a model, so a second run could word things differently. Nobody outside the project has looked at these PDFs.
+- This says nothing about Box preview. That has not been counted.
