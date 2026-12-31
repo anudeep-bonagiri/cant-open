@@ -5,7 +5,7 @@
   GET /api/jobs/JOB?after=N      the steps of one job, for showing it while it runs
   GET /copies/JOB/NAME, /previews/JOB/NAME      a finished copy, and its picture
 """
-import hashlib, json, mimetypes, os, re, urllib.parse
+import hashlib, json, mimetypes, os, re, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 SITE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "site")
@@ -15,8 +15,21 @@ RECORDED = os.path.join(os.path.dirname(SITE), "..", "runs", "timer1", "memory")
 SHOW = os.environ.get("CANT_OPEN_SHOW") or ("/opt/cant-open/show" if os.path.isdir("/opt/cant-open/show") else RECORDED)
 
 
+LOOKS = os.environ.get("CANT_OPEN_LOOKS", "")      # set only on the Sprite (agent/serve_page.sh): the file the timer's look adds a line to every minute
+
+
 def is_recorded():
     return os.path.realpath(SHOW) == os.path.realpath(RECORDED)
+
+
+def last_look():
+    """When the agent last looked in the Box folder, in seconds since 1970. Only the time leaves here: a line also holds the names of new files."""
+    try:
+        with open(LOOKS, "rb") as f:
+            f.seek(max(0, os.path.getsize(LOOKS) - 4096))
+            return json.loads(f.read().splitlines()[-1])["at"]
+    except (OSError, IndexError, KeyError, ValueError):
+        return None
 
 
 # A copy is made from a stranger's file, so only these are ever shown as themselves. The rest is sent as plain text.
@@ -153,7 +166,8 @@ class Page(BaseHTTPRequestHandler):
             if parts in ([""], ["index.html"]):
                 return self.file(SITE, "index.html", False)
             if parts == ["api", "jobs"]:
-                return self.send(200, {"jobs": jobs(), "recorded": is_recorded()})
+                look = last_look() if LOOKS else None
+                return self.send(200, {"jobs": jobs(), "recorded": is_recorded(), **({"seconds_since_look": max(0, round(time.time() - look))} if look else {})})
             if parts[:2] == ["api", "jobs"] and len(parts) == 3 and JOB.fullmatch(parts[2]):
                 after = urllib.parse.parse_qs(u.query).get("after", ["0"])[0]
                 steps = [step(s) for s in read("trace-" + parts[2]) if s["n"] > (int(after) if after.isdigit() else 0)]
