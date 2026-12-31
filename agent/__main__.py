@@ -1,6 +1,7 @@
 """Can't Open.
 
   python -m agent first             on a fresh Sprite: does every piece work here? (NOT TESTED YET)
+  python -m agent box FILE...       once Box is connected: make the two Box folders, put these files in (NOT TESTED YET)
   python -m agent sprite            on a Sprite: look at the Box folder once and open what is new (NOT TESTED YET)
   python -m agent page              the public page: every job, step by step (PORT, CANT_OPEN_SHOW)
   python -m agent trace FOLDER [JOB]  read a trace as plain text; without a job, list the jobs
@@ -50,7 +51,7 @@ def on_a_sprite():
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError:
         return print("still busy with an earlier file")
-    box = Box(connector("box"), os.environ.get("BOX_API", "/2.0"), os.environ.get("BOX_UPLOAD_API", "/api/2.0"))
+    box = Box(connector("box"), os.environ.get("BOX_API", "/2.0"), os.environ.get("BOX_UPLOAD_API"))
     memory, inbox = BoxMemory(box, os.environ["BOX_LOG_FOLDER"], os.environ.get("CANT_OPEN_SHOW", "/opt/cant-open/show")), BoxInbox(box, os.environ["BOX_INBOX_FOLDER"])
     w = Worker(on_this_computer(), SpriteCheckpoint(os.environ["SPRITE_NAME"], os.environ.get("SPRITES_RESTORE_URL")), inbox, memory, None, say=lambda t: print(t, flush=True))
     if not w.pending():
@@ -69,6 +70,9 @@ if __name__ == "__main__":
     if a[:1] == ["first"]:
         from .first import main as first
         first(a[1:])
+    elif a[:1] == ["box"]:
+        from .box_setup import main as box
+        box(a[1:])
     elif a[:1] == ["sprite"]:
         on_a_sprite()
     elif a[:1] == ["page"]:
