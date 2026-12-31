@@ -23,6 +23,8 @@ The last line starts the page at http://127.0.0.1:8080. All of this works withou
 
 Old files that nothing opens any more: a WordStar letter, a RealPlayer video, a Print Shop picture. Drop one in a Box folder. An agent that lives on a Fly.io Sprite wakes up within a minute, works out what the file is from its bytes, installs a free tool that can read it, puts a readable copy beside the original, and writes a short note. Nobody starts it. It is not given a list of formats or tools. It finds them, and it keeps what it learned, so the next file of that kind takes seconds.
 
+![Box's own preview of PS.MR.SUN says the file type is unsupported. Next to it, Box shows PS.MR.png, the agent's copy: a sun wearing sunglasses](docs/media/box-before-after.png)
+
 A lot of people typed in programs like these. WordStar had sold [650,000 copies by the fall of 1983](https://en.wikipedia.org/wiki/WordStar) (Wikipedia). That counts copies of one program, not families.
 
 The longer story, with the tools, the rules and the tests: [docs/STORY.md](docs/STORY.md).

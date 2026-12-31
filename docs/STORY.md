@@ -28,6 +28,8 @@ Free readers for files like this do exist. But you'd have to know what the file 
 
 And since it's Hack-mas, it installed FluidSynth and turned a MIDI file of "We Wish You a Merry Christmas" into an MP3.
 
+![Box's own preview of PS.MR.SUN says the file type is unsupported. Next to it, Box shows PS.MR.png, the agent's copy: a sun wearing sunglasses](https://raw.githubusercontent.com/anudeep-bonagiri/cant-open/master/docs/media/box-before-after.png)
+
 ## Why it needs a Sprite
 
 **A converter website has a fixed list of formats. This agent has a computer.** Each part has one job:
@@ -82,6 +84,8 @@ This matters here, because the agent opens files from strangers. My first real r
 For the first and the last of these, I wrote the pass mark down before the run.
 
 **Can it open them?** 20 files, two of each of 10 kinds. I picked the kinds because LibreOffice can't read them and some free Linux tool can. Microsoft Works and WordPerfect are left out, because LibreOffice opens those. Inside a kind a rule picked the files: the first two in alphabetical order. The agent hadn't been given any of them before. I had converted most of them by hand while looking into the formats, and it was told nothing about that. LibreOffice 26.8.4.1, as installed on a Mac, made a PDF from 16 of them. The Python checker turned down 4 and Claude's look called the other 12 damaged. The closest was an AppleWorks page, readable among stray codes. The agent opened 18 and said no to two Flash films. The mark was 16. All 18 copies were compared with a list written before the run, and none was a bad copy called good. This ran on a clean Ubuntu test computer, before the Sprite, and cost $3.21 in Claude calls.
+
+![The same Apollo 11 clip twice: a page of junk symbols from LibreOffice's 5,120 page PDF, and a picture from the MP4 the agent made](https://raw.githubusercontent.com/anudeep-bonagiri/cant-open/master/docs/media/moon-5120-pages.png)
 
 **Does it learn?** In that same run, for 6 of the 10 kinds, the second file ran on the kept recipe alone. The first took 156 to 618 seconds, and the second took 4 to 12.
 

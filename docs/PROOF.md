@@ -269,6 +269,7 @@ Limits, said plainly:
 - The closest call is `APPLEWORKS.TEST`: its sentences can be read among the codes, and the checker found 98% of its plain words in the word list. A kinder judge would make the before 1 of 20.
 - One run. The look is a model, so a second run could word things differently. Nobody outside the project has looked at these PDFs.
 - This says nothing about Box preview. That has not been counted.
+- One file was looked at in Box's own preview by hand later on December 31, 2026: `PS.MR.SUN`, which is not one of the 20. Box said "This preview didn't load because the file type is unsupported." It shows the agent's copy, `PS.MR.png`. Both screenshots are in `docs/media/box-before-after.png`.
 
 ## 2026-12-31 09:19 PASS command: `fly sprites exec -o personal -s cant-open --timeout 14m -- sh -c 'cd /opt/cant-open && brain/bin/python on_sprite.py try2'`
 Commit: 02484c5
