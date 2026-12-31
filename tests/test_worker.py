@@ -181,6 +181,14 @@ def test_second_file_of_a_kind_uses_the_lesson(desk):
     assert "old letter" in w.model.seen[-1][0]["content"]
 
 
+def test_it_asks_to_stay_awake_before_every_file_not_once_for_all(desk):
+    w = desk([finish(f'echo "{GOOD}" > "$OUT/x.txt"'), NO])
+    (w.box / "other.old").write_bytes(ODD[::-1])
+    asked = []
+    w.before_each = lambda: asked.append(1)
+    assert len(w.once()) == 2 and len(asked) == 2
+
+
 def test_save_point_before_each_install_and_life_after_a_restore(desk):
     w = desk([run("echo installing", "install"), run("echo more", "install"), ("restore_save_point", {"why": "The tool broke things."}),
               run("echo again", "install"), finish(f'echo "{GOOD}" > "$OUT/x.txt"')])

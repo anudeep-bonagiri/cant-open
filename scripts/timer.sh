@@ -22,7 +22,7 @@ off) fly sprites automations pause -o "$ORG" "$NAME" look;;
 show) fly sprites automations get -o "$ORG" "$NAME" look;;
 log)
   D="${2:?a folder to write to}"; mkdir -p "$D/memory"
-  fly sprites automations get -o "$ORG" "$NAME" look --json > "$D/fly.json"
+  fly sprites automations get -o "$ORG" "$NAME" look --json | sed -E "s/(_FOLDER=)[0-9]+/\1(id)/g" > "$D/fly.json"
   PY=$(base64 <<'EOF' | tr -d '\n'
 import json, os, sys
 sys.path.insert(0, "/opt/cant-open")

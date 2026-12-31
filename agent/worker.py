@@ -43,6 +43,7 @@ def clock(seconds):
 class Worker:
     def __init__(self, machine, checkpoint, inbox, memory, model, limits=None, say=lambda text: None, by=""):
         self.by = by        # what started this look: "timer" or "hand"
+        self.before_each = lambda: None     # on a Sprite: ask to stay awake again, so a whole box of files does not outlast one request
         self.machine, self.checkpoint, self.inbox, self.memory, self.model = machine, checkpoint, inbox, memory, model
         self.limits, self.say = limits or Limits(), say
 
@@ -58,6 +59,7 @@ class Worker:
         ends = []
         for i in self.pending():
             try:
+                self.before_each()
                 ends.append(self.handle(i))
             except Exception as e:
                 self.memory.append("jobs", {"event": "broke_off", "job": job_id(i), "file": i.id, "why": f"{type(e).__name__}: {str(e)[:300]}", "at": time.time()})

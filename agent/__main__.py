@@ -92,7 +92,7 @@ def on_a_sprite():
             return print("nothing new")
         from .gateway import connector
         from .model import Budget, Claude
-        keep_awake("--for", "55m")
+        w.before_each = lambda: keep_awake("--for", "55m")
         os.environ["ANTHROPIC_BASE_URL"], os.environ["ANTHROPIC_API_KEY"] = connector("claude"), "sprites"     # "sprites" is a placeholder, not a key
         w.model = Claude(Budget(w.memory))
         print(w.machine.connect(), flush=True)
