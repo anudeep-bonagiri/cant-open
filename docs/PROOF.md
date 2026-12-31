@@ -393,3 +393,58 @@ That version was open for about three minutes and was then closed on purpose. It
 - **The first try failed, and it was our bug.** Saving prints a long id, `cp:...:v1`. Fly answered `invalid_checkpoint_id` when the agent sent that same id back. It takes only the last part, `v1`. A real job that needed to go back would have broken off there. `SpriteCheckpoint.short` in `agent/checkpoint.py` fixes it.
 - **Then a whole job.** Step 5 installs something good. Step 8 is an install that deletes `/usr/bin/od` and leaves a bad file. Step 12 goes back. The Sprite restarted, which ended the agent. The next start found the open job in Box and went on at step 13: `od` was there again, the bad file was gone, the good one had stayed. The copy and the note went to Box. 26 seconds from start to end.
 - **Not tested:** the timer making that second start by itself after a restore. In this run a person made it. A restore on a file from a real job has still not been needed.
+
+## The page on the Sprite's own address
+
+2026-12-31, from 12:48 PM Central: https://cant-open-caqzn.sprites.app is open to anyone. The page is a copy of the recorded run, served by a user of its own (`agent/serve_page.sh`). The one live thing on it is the time of the agent's last look at Box. A file put in Box while the page was public was opened by the timer as before, and does not show there. The next two entries are the check of the page from outside and from inside, and all ten machine tests on the Sprite with the page running.
+
+## 2026-12-31 12:52 PASS command: `sh scripts/sprite_page.sh check`
+Commit: affcd70
+Exit 0 in 4 s
+```
+files shown: XMAIL.DOC, We_Wish_You_A_Merry_Christmas.mid, a11v.1092530.rm, PS.MR.SUN
+the agent last looked in Box 7 seconds ago
+ok  200 /
+ok  200 /copies/XMAIL-DOC-a190de1c/XMAIL.pdf
+ok  404 /jobs.jsonl
+ok  404 /looks.jsonl
+ok  404 /spend.jsonl
+ok  404 /lessons.jsonl
+ok  404 /in/XMAIL.DOC
+ok  404 /.env
+ok  404 /.env.local
+ok  404 /agent/page.py
+ok  404 /copies/XMAIL-DOC-a190de1c/..%2f..%2fjobs.jsonl
+ok  404 /..%2f..%2f..%2fetc%2fpasswd
+ok  the page sees nothing in /.sprite
+ok  the page sees nothing in /.fly
+ok  the page sees nothing in /opt/cant-open/show
+ok  the page sees nothing in /home
+ok  the connectors do not answer the page
+PASS the page and nothing else
+```
+
+## 2026-12-31 12:52 PASS command: `sh -c 'CANT_OPEN_MACHINE="fly sprites exec -o personal -s cant-open --no-port-forward -- sudo /opt/cant-open/venv/bin/python -I /opt/cant-open/agent/hands.py" .venv/bin/python -m pytest -v tests/test_hands_linux.py'`
+Commit: affcd70
+Exit 0 in 10 s
+```
+============================= test session starts ==============================
+platform darwin -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- (project)/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: (project)
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 11 items
+tests/test_hands_linux.py::test_it_is_ubuntu_26_04 PASSED                [  9%]
+tests/test_hands_linux.py::test_work_can_read_the_file_and_write_a_copy PASSED [ 18%]
+tests/test_hands_linux.py::test_work_has_no_internet PASSED              [ 27%]
+tests/test_hands_linux.py::test_work_cannot_reach_the_machines_own_sockets PASSED [ 36%]
+tests/test_hands_linux.py::test_install_has_internet_but_not_the_file PASSED [ 45%]
+tests/test_hands_linux.py::test_work_cannot_change_the_file_the_tools_or_the_system PASSED [ 54%]
+tests/test_hands_linux.py::test_no_secret_reaches_a_command PASSED       [ 63%]
+tests/test_hands_linux.py::test_time_limit_and_leftovers PASSED          [ 72%]
+tests/test_hands_linux.py::test_output_is_cut_not_endless PASSED         [ 81%]
+tests/test_hands_linux.py::test_a_link_left_behind_cannot_be_used_to_read_other_files PASSED [ 90%]
+tests/test_hands_linux.py::test_save_point_and_restore SKIPPED (loca...) [100%]
+======================== 10 passed, 1 skipped in 9.60s =========================
+```
