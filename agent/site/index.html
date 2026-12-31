@@ -156,6 +156,7 @@
   .all button { display: block; width: 100%; min-height: 44px; padding: 9px 0; border: 0; border-top: 1px solid var(--rule); background: none; text-align: left; font-weight: 500; overflow-wrap: anywhere; }
   .record { max-width: 760px; margin: 0 auto; padding: 18px 18px 0; font-size: 15px; }
   .foot { max-width: 760px; margin: 0 auto; padding: 22px 18px 56px; font-size: 14px; color: var(--muted); }
+  .foot a { display: block; width: fit-content; padding: 12px 0; font-size: 15px; font-weight: 600; color: var(--ink); text-underline-offset: 3px; }
 
   @media (min-width: 760px) {
     :root { --dw: 216px; --peek: 88px; --gap: 22px; --pw: 420px; --ph: 292px; }
@@ -228,7 +229,7 @@
 <p class="record" id="record" hidden></p>
 <article class="sheet" id="sheet" hidden></article>
 <section class="all" id="all" hidden></section>
-<p class="foot">The agent lives on a Fly.io Sprite. Claude picks each step and is reached through a Sprites connector, so no key sits on the machine that opens strange files. In the list of steps, lines in dark type are the agent's own words.</p>
+<p class="foot">The agent lives on a Fly.io Sprite. Claude picks each step and is reached through a Sprites connector, so no key sits on the machine that opens strange files. In the list of steps, lines in dark type are the agent's own words. <a href="https://github.com/anudeep-bonagiri/cant-open">The code and every recorded run</a></p>
 <script>
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
