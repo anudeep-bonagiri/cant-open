@@ -1,5 +1,5 @@
-"""Finding a Sprites connector from inside a Sprite. NOT TESTED YET: written from
-https://docs.fly.io/sprites/sprites-2/connectors.md, never run on a Sprite."""
+"""Finding a Sprites connector from inside a Sprite. Written from
+https://docs.fly.io/sprites/sprites-2/connectors.md. First run on a Sprite on 2026-12-31, for claude and for box."""
 import json, subprocess
 
 

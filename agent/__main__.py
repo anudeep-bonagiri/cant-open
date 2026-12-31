@@ -2,7 +2,7 @@
 
   python -m agent first             on a fresh Sprite: does every piece work here? (NOT TESTED YET)
   python -m agent box FILE...       once Box is connected: make the two Box folders, put these files in
-  python -m agent sprite            on a Sprite: look at the Box folder once and open what is new (NOT TESTED YET)
+  python -m agent sprite            on a Sprite: look at the Box folder once and open what is new
   python -m agent page              the public page: every job, step by step (PORT, CANT_OPEN_SHOW)
   python -m agent trace FOLDER [JOB]  read a trace as plain text; without a job, list the jobs
 """
@@ -28,7 +28,7 @@ def show_trace(folder, job=None):
 
 
 def on_a_sprite():
-    """NOT TESTED YET. One look at the Box folder. Everything outside this Sprite is reached through connectors, so there is no key to read here.
+    """One look at the Box folder. First run on 2026-12-31, started by hand. The automation below is NOT SET UP YET. Everything outside this Sprite is reached through connectors, so there is no key to read here.
 
     A Sprite sleeps after 30 seconds, and a running program does not keep it awake
     (https://docs.fly.io/sprites/concepts/lifecycle.md). So this does not wait in a loop. A Sprites automation wakes the

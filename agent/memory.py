@@ -52,7 +52,7 @@ class LocalFolderMemory(Memory):
 
 
 class BoxMemory(Memory):
-    """NOT TESTED YET: written from Box's and Fly's docs, never run against either.
+    """First run against Box on 2026-12-31: two jobs, their traces, lessons and spend (docs/PROOF.md).
 
     Each list is one .jsonl file in a folder of its own in Box. Records are kept in memory and on flush()
     each changed list is uploaded as a new version of its file. The Box connector page says comments are not

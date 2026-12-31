@@ -122,7 +122,7 @@ class Box:
 
 
 class BoxInbox(Inbox):
-    """NOT TESTED YET. One Box folder, looked at on a timer. Box is not asked to call us."""
+    """One Box folder. First run against Box on 2026-12-31 (docs/PROOF.md), started by hand: the timer is not set up yet. Box is not asked to call us."""
 
     def __init__(self, box, folder_id):
         self.box, self.folder_id = box, folder_id
