@@ -73,6 +73,17 @@ def test_nothing_outside_the_folder(get, path):
     assert get(path.format(j=get.job))[0] == 404
 
 
+@pytest.mark.parametrize("path", ["/no-such-page", "/a/b/c", "/copies/nope/x.pdf", "/previews/{j}/missing.png"])
+def test_a_wrong_address_is_a_page_with_a_way_home(get, path):
+    code, h, body = get(path.format(j=get.job))
+    assert code == 404 and h["Content-Type"].startswith("text/html") and b'<a href="/">' in body
+
+
+def test_a_wrong_data_address_answers_with_data(get):
+    code, h, body = get("/api/nope")
+    assert code == 404 and json.loads(body) == {"error": "not here"}
+
+
 @pytest.mark.parametrize("after, outcome, worked", [
     ([("recipe", 0), ("check", None), ("look", None)], "rescued", True),
     ([("recipe", 1), ("command", 0), ("recipe", 0)], "rescued", False),      # the kept recipe failed, another tool did it

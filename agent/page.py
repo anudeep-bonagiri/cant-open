@@ -134,11 +134,18 @@ class Page(BaseHTTPRequestHandler):
         if self.command != "HEAD":
             self.wfile.write(body)
 
+    def not_here(self):
+        """A wrong address gets a page with a way home. Only the data addresses under /api answer with data."""
+        if self.path.startswith("/api/"):
+            return self.send(404, {"error": "not here"})
+        with open(os.path.join(SITE, "404.html"), "rb") as f:
+            self.send(404, f.read(), "text/html; charset=utf-8")
+
     def file(self, folder, name, stranger):
         """One plain file directly inside one folder. A name with a slash never gets here as a path."""
         path = os.path.join(folder, os.path.basename(name))
         if name != os.path.basename(name) or name.startswith(".") or os.path.islink(path) or not os.path.isfile(path):
-            return self.send(404, {"error": "not here"})
+            return self.not_here()
         ext = os.path.splitext(name)[1].lower()
         if stranger:
             kind, extra = SAFE.get(ext, "text/plain; charset=utf-8"), {"Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; media-src 'self'; img-src 'self'"}
@@ -171,16 +178,13 @@ class Page(BaseHTTPRequestHandler):
                 return self.send(200, {"steps": steps})
             if parts[0] in ("copies", "previews") and len(parts) == 3 and JOB.fullmatch(parts[1]):
                 if "/" in parts[2]:
-                    return self.send(404, {"error": "not here"})
+                    return self.not_here()
                 name = f"{parts[1]}--{parts[2]}"
                 folder = next((d for d in shows() if os.path.isfile(os.path.join(d, parts[0], os.path.basename(name)))), SHOW)
                 return self.file(os.path.join(folder, parts[0]), name, True)
             if len(parts) == 1 and os.path.isfile(os.path.join(SITE, parts[0])):
                 return self.file(SITE, parts[0], False)
-            if len(parts) == 1:           # a wrong address gets a page with a way home, not raw data
-                with open(os.path.join(SITE, "404.html"), "rb") as f:
-                    return self.send(404, f.read(), "text/html; charset=utf-8")
-            self.send(404, {"error": "not here"})
+            self.not_here()
         except (BrokenPipeError, ConnectionResetError):
             pass
 
