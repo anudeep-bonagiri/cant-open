@@ -6,7 +6,7 @@ Can't Open is an agent that lives on a Fly.io Sprite. It's for the one person in
 
 ![A WordStar page opened as text, with wrong letters at the ends of words, next to the PDF the agent made from it](https://raw.githubusercontent.com/anudeep-bonagiri/cant-open/master/media/page.png)
 
-[See the recorded run](https://anudeepb.tech/hackathon/hack-mas) or [read the code](https://github.com/anudeep-bonagiri/cant-open).
+[See it on the agent's own Sprite](https://cant-open-caqzn.sprites.app), [see the recorded run](https://anudeepb.tech/hackathon/hack-mas) or [read the code](https://github.com/anudeep-bonagiri/cant-open).
 
 ## Inspiration
 
@@ -65,7 +65,7 @@ This matters here, because the agent opens files from strangers. My first real r
 - **FFmpeg, FluidSynth, Deark, Netpbm and ctrl-kd:** video, songs, pictures and WordStar pages. The agent found these itself. My code doesn't name them
 - **pypdfium2, Pillow, PyAV and the SCOWL word list:** open every copy again and check it
 - **Python, uv and pytest:** the agent and its 76 tests that run without a key
-- **HTML and JavaScript on Vercel:** the page that shows the recorded run
+- **HTML and JavaScript:** the page. Python's `http.server` serves it from the Sprite, and Vercel serves the recorded run
 
 **Algorithms and rules**
 
@@ -106,7 +106,7 @@ For the first and the last of these, I wrote the pass mark down before the run.
 
 ## Limits
 
-Every file so far is a public sample, and nobody outside the project has used it yet. Going back to a Sprite checkpoint hasn't been tested on a real job, because none has needed it. A tool it installs is trusted once it's installed. The biggest copy sent through Box is 5.3 MB, and the limit is 31 MB. It doesn't open files with a password. Nobody has listened to the song. The public page replays a recorded run, because the live folder is private.
+Every file so far is a public sample, and nobody outside the project has used it yet. Going back to a Sprite checkpoint hasn't been tested on a real job, because none has needed it. A tool it installs is trusted once it's installed. The biggest copy sent through Box is 5.3 MB, and the limit is 31 MB. It doesn't open files with a password. Nobody has listened to the song. The page on the Sprite only shows what the agent did. You can't drop a file there, because the Box folder is private.
 
 ## What's next
 

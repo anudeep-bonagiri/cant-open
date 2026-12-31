@@ -1,6 +1,8 @@
 # Can't Open
 
-Live page, showing a recorded run: https://anudeepb.tech/hackathon/hack-mas
+The page, served by the agent's own Fly.io Sprite: https://cant-open-caqzn.sprites.app
+
+The same page as a recorded run, for when the Sprite is busy or asleep for good: https://anudeepb.tech/hackathon/hack-mas
 
 ![The page: a WordStar file from Box, the letters a laptop shows for it, and the PDF the agent made](media/page.png)
 
@@ -45,7 +47,7 @@ The longer story, with the tools, the rules and the tests: [docs/STORY.md](docs/
 | Living on a Fly.io Sprite, with a checkpoint before each install | Runs, first on December 31, 2026. A checkpoint is taken before every install. The agent has not needed to go back to one by itself |
 | Claude through a Sprites connector, with no key on the machine | Runs. Every file on the Sprite was done this way |
 | Box as the inbox and outbox, through a Sprites connector | Runs. The agent lists the folder, downloads the old file, uploads the copy and the note beside it, and keeps its own log in a second Box folder, where a restore cannot wipe it. No Box key is on the Sprite. `sh checks/core.sh` reads a finished job back from Box |
-| A page to watch it work | https://anudeepb.tech/hackathon/hack-mas shows a recorded run: the four files that came in through Box on December 31, 2026 with nobody starting the agent, each with its steps and its copy. `uv run python -m agent page` shows the same page on your own computer, at http://127.0.0.1:8080. The Sprite's own address is private |
+| A page to watch it work | https://cant-open-caqzn.sprites.app is the Sprite's own address, public since December 31, 2026. It is read only: it shows every file the agent has worked on, with its steps and its copy, and you cannot drop a file there. A sleeping Sprite took 2.7 seconds to answer. https://anudeepb.tech/hackathon/hack-mas shows a recorded run: the four files that came in through Box on December 31, 2026 with nobody starting the agent. `uv run python -m agent page` shows that run on your own computer, at http://127.0.0.1:8080 |
 
 In the lab tests a plain folder stands in for Box, and an rsync copy stands in for a Sprite checkpoint. Their class names say so: `LocalFolderInbox`, `LocalFolderMemory`, `LocalFolderCheckpoint`.
 
@@ -94,7 +96,16 @@ What this does not stop: a tool the agent installs is trusted once it is install
 
 ## The page
 
-`uv run python -m agent page` serves it. Away from the Sprite it reads the recorded run in `runs/timer1/memory` and shows the files the timer brought in. `scripts/export_page.py` writes the same page as plain files, which is what the live address serves.
+`uv run python -m agent page` serves it. Away from the Sprite it reads the recorded run in `runs/timer1/memory` and shows the files the timer brought in. `scripts/export_page.py` writes the same page as plain files, which is what anudeepb.tech serves.
+
+On the Sprite the page is the service named `http`, which is the one a Sprite's address leads to:
+
+```
+fly sprites services register -s cant-open http --port 8080 --cwd /opt/cant-open -e PORT=8080 -- /opt/cant-open/brain/bin/python -m agent page
+fly sprites config update cant-open --url-auth public
+```
+
+It reads the folder the agent writes its log and copies to, holds no key, and answers only GET. A tab nobody is looking at stops asking, so it does not keep the Sprite awake. For the "Before" card it reads the first bytes of the seven sample files from a folder only root can write, and shows one only when its SHA-256 is the one in the agent's log. A file that comes in later has that text in its log. The check from outside is in [docs/PROOF.md](docs/PROOF.md).
 
 ## The timer on your own Sprite
 
