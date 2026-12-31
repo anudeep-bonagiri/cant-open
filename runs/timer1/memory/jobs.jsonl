@@ -1,0 +1,29 @@
+{"event": "added", "job": "setup", "file": "2688974901209", "name": "probe.txt", "why": "a 6 byte test upload made by the builder on 2026-12-31, not an old file"}
+{"event": "start", "job": "NAMEADD-DOC-201b8f46", "file": "2688972136618", "name": "NAMEADD.DOC", "at": 1798700436.311373}
+{"event": "added", "job": "NAMEADD-DOC-201b8f46", "file": "2688980840872", "name": "NAMEADD.pdf"}
+{"event": "added", "job": "NAMEADD-DOC-201b8f46", "file": "2688980586160", "name": "NAMEADD.DOC - note.txt"}
+{"event": "end", "job": "NAMEADD-DOC-201b8f46", "file": "2688972136618", "name": "NAMEADD.DOC", "outcome": "rescued", "seconds": 63.6, "dollars": 0.2685, "copies": ["NAMEADD.pdf"], "what_it_was": "This is a two page guide to a name and address program called NAD, written in WordStar. It is most likely from the early 1980s, when CP/M computers were in use.", "why": ""}
+{"event": "start", "job": "QSO-DOC-99cbf394", "file": "2688978193341", "name": "QSO.DOC", "at": 1798700503.8666914}
+{"event": "added", "job": "QSO-DOC-99cbf394", "file": "2688974382020", "name": "QSO.pdf"}
+{"event": "added", "job": "QSO-DOC-99cbf394", "file": "2688980979960", "name": "QSO.DOC - note.txt"}
+{"event": "end", "job": "QSO-DOC-99cbf394", "file": "2688978193341", "name": "QSO.DOC", "outcome": "rescued", "seconds": 5.5, "dollars": 0.0272, "copies": ["QSO.pdf"], "what_it_was": "A WordStar document from CP/M, written in November 1979, that explains a ham radio contact log program.", "why": ""}
+{"event": "start", "job": "PS-MR-SUN-b19399ba", "file": "2689610176021", "name": "PS.MR.SUN", "at": 1798733466.2976592, "by": "timer", "in_box_at": "2026-12-31T08:10:17-08:00"}
+{"event": "broke_off", "job": "PS-MR-SUN-b19399ba", "file": "2689610176021", "why": "RuntimeError: the save point failed: sprite-env: bridge request failed status=409 body={\"error\":{\"code\":\"sprite_operation_in_progress\",\"details\":{},\"message\":\"Sprite operation in progress.\",\"request_id\":null}}\n", "at": 1798733490.966085}
+{"event": "start", "job": "PS-MR-SUN-b19399ba", "file": "2689610176021", "name": "PS.MR.SUN", "at": 1798733526.4948575, "by": "timer", "in_box_at": "2026-12-31T08:10:17-08:00"}
+{"event": "broke_off", "job": "PS-MR-SUN-b19399ba", "file": "2689610176021", "why": "RuntimeError: the save point failed: sprite-env: bridge request failed status=409 body={\"error\":{\"code\":\"sprite_operation_in_progress\",\"details\":{},\"message\":\"Sprite operation in progress.\",\"request_id\":null}}\n", "at": 1798733553.8298275}
+{"event": "start", "job": "PS-MR-SUN-b19399ba", "file": "2689610176021", "name": "PS.MR.SUN", "at": 1798733709.659125, "by": "timer", "in_box_at": "2026-12-31T08:10:17-08:00"}
+{"event": "added", "job": "PS-MR-SUN-b19399ba", "file": "2689605330467", "name": "PS.MR.png"}
+{"event": "added", "job": "PS-MR-SUN-b19399ba", "file": "2689617054350", "name": "PS.MR.SUN - note.txt"}
+{"event": "end", "job": "PS-MR-SUN-b19399ba", "file": "2689610176021", "name": "PS.MR.SUN", "outcome": "rescued", "seconds": 309.3, "dollars": 0.3543, "copies": ["PS.MR.png"], "what_it_was": "A small black and white picture of a smiling sun in sunglasses, made for The Print Shop. That was a home program for cards and banners in the 1980s, probably here on an Apple II.", "why": ""}
+{"event": "start", "job": "a11v-1092530-rm-a9d67e16", "file": "2689607327536", "name": "a11v.1092530.rm", "at": 1798733889.18643, "by": "timer", "in_box_at": "2026-12-31T08:17:27-08:00"}
+{"event": "added", "job": "a11v-1092530-rm-a9d67e16", "file": "2689625013297", "name": "a11v.1092530.mp4"}
+{"event": "added", "job": "a11v-1092530-rm-a9d67e16", "file": "2689613311067", "name": "a11v.1092530.rm - note.txt"}
+{"event": "end", "job": "a11v-1092530-rm-a9d67e16", "file": "2689607327536", "name": "a11v.1092530.rm", "outcome": "rescued", "seconds": 168.4, "dollars": 0.4609, "copies": ["a11v.1092530.mp4"], "what_it_was": "This is a RealVideo clip with sound, made for slow dial-up internet in July 2000. It lasts about two and a half minutes, and the pictures look like the Apollo 11 moon landing.", "why": ""}
+{"event": "start", "job": "We-Wish-You-A-Merry-Christmas-mid-8a698a01", "file": "2689612132776", "name": "We_Wish_You_A_Merry_Christmas.mid", "at": 1798734129.8878233, "by": "timer", "in_box_at": "2026-12-31T08:21:27-08:00"}
+{"event": "added", "job": "We-Wish-You-A-Merry-Christmas-mid-8a698a01", "file": "2689617094980", "name": "We_Wish_You_A_Merry_Christmas.mp3"}
+{"event": "added", "job": "We-Wish-You-A-Merry-Christmas-mid-8a698a01", "file": "2689628841492", "name": "We_Wish_You_A_Merry_Christmas.mid - note.txt"}
+{"event": "end", "job": "We-Wish-You-A-Merry-Christmas-mid-8a698a01", "file": "2689612132776", "name": "We_Wish_You_A_Merry_Christmas.mid", "outcome": "rescued", "seconds": 46.6, "dollars": 0.0732, "copies": ["We_Wish_You_A_Merry_Christmas.mp3"], "what_it_was": "This is a MIDI song file, a list of notes for a computer to play, probably made on a Windows computer. It holds \"We Wish You a Merry Christmas\" for violin, two flutes and guitar, and lasts about one minute.", "why": ""}
+{"event": "start", "job": "XMAIL-DOC-a190de1c", "file": "2689617013719", "name": "XMAIL.DOC", "at": 1798734249.8658512, "by": "timer", "in_box_at": "2026-12-31T08:23:24-08:00"}
+{"event": "added", "job": "XMAIL-DOC-a190de1c", "file": "2689621379434", "name": "XMAIL.pdf"}
+{"event": "added", "job": "XMAIL-DOC-a190de1c", "file": "2689616727797", "name": "XMAIL.DOC - note.txt"}
+{"event": "end", "job": "XMAIL-DOC-a190de1c", "file": "2689617013719", "name": "XMAIL.DOC", "outcome": "rescued", "seconds": 8.4, "dollars": 0.023, "copies": ["XMAIL.pdf"], "what_it_was": "This is a WordStar document from the early 1980s that explains a simple mail label system.", "why": ""}
