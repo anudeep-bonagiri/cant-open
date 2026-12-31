@@ -116,7 +116,7 @@ echo 'sprite-env: bridge request failed status=409 body={{"error":{{"code":"spri
     (tmp_path / "sprite-env").chmod(0o755)
     monkeypatch.setenv("PATH", f"{tmp_path}:{os.environ['PATH']}")
     slept = []
-    monkeypatch.setattr("agent.checkpoint.time.sleep", slept.append)
+    monkeypatch.setattr("agent.checkpoint.time.sleep", lambda s: s >= 1 and slept.append(s))      # Python itself waits a few milliseconds for a program to end
     assert SpriteCheckpoint("x").save("before: y") == "v9" and slept == [3, 5]
     monkeypatch.setenv("BUSY", "99")
     with pytest.raises(RuntimeError, match="in_progress"):

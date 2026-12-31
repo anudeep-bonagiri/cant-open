@@ -6,7 +6,7 @@ Can't Open is an agent that lives on a Fly.io Sprite. It's for the one person in
 
 ![A WordStar page opened as text, with wrong letters at the ends of words, next to the PDF the agent made from it](https://raw.githubusercontent.com/anudeep-bonagiri/cant-open/master/media/page.png)
 
-[See the recorded run](https://anudeepb.tech/hackathon/hack-mas) or [read the code](https://github.com/anudeep-bonagiri/cant-open).
+[Open it on the agent's own Sprite](https://cant-open-caqzn.sprites.app), [see the same run on another host](https://anudeepb.tech/hackathon/hack-mas) or [read the code](https://github.com/anudeep-bonagiri/cant-open).
 
 ## Inspiration
 
@@ -34,7 +34,7 @@ And since it's Hack-mas, it installed FluidSynth and turned a MIDI file of "We W
 
 - **The disk stays.** FFmpeg, Deark and the WordStar reader are still there for the next file.
 - **It sleeps and wakes.** A Sprites automation wakes it every minute for one look at the Box folder. After 10 quiet seconds it sleeps again. In the test, three files started 42, 43 and 46 seconds after they landed in Box.
-- **It has save points.** The agent takes a Sprite checkpoint before every install, so there's a clean state to go back to.
+- **It has save points.** The agent takes a Sprite checkpoint before every install, so there's a clean state to go back to. In a test on a copy of the Sprite, an install deleted a program, the agent went back, and the job still finished.
 - **It's a separate machine.** Strange files get opened there, and not on your laptop.
 
 ## What the Sprites connectors do
@@ -64,8 +64,8 @@ This matters here, because the agent opens files from strangers. My first real r
 - **Claude Opus 5.6, through the Claude API:** picks each command, searches the web for a tool, and looks at the finished copy
 - **FFmpeg, FluidSynth, Deark, Netpbm and ctrl-kd:** video, songs, pictures and WordStar pages. The agent found these itself. My code doesn't name them
 - **pypdfium2, Pillow, PyAV and the SCOWL word list:** open every copy again and check it
-- **Python, uv and pytest:** the agent and its 76 tests that run without a key
-- **HTML and JavaScript:** the page. Python's `http.server` serves it from the Sprite, and Vercel serves the recorded run
+- **Python, uv and pytest:** the agent and its 77 tests that run without a key
+- **HTML and JavaScript:** the page. Python's `http.server` serves it from the Sprite, as a user that can't reach the connectors. Vercel has a second copy
 
 **Algorithms and rules**
 
@@ -106,7 +106,7 @@ For the first and the last of these, I wrote the pass mark down before the run.
 
 ## Limits
 
-Every file so far is a public sample, and nobody outside the project has used it yet. Going back to a Sprite checkpoint hasn't been tested on a real job, because none has needed it. A tool it installs is trusted once it's installed. The biggest copy sent through Box is 5.3 MB, and the limit is 31 MB. It doesn't open files with a password. Nobody has listened to the song. The public page replays a recorded run. The Sprite serves the same page, but its address asks for a sign-in, and the Box folder is private.
+Every file so far is a public sample, and nobody outside the project has used it yet. No real file has needed to go back to a checkpoint yet, so that test had a scripted model. A tool it installs is trusted once it's installed. The biggest copy sent through Box is 5.3 MB, and the limit is 31 MB. It doesn't open files with a password. Nobody has listened to the song. The public page replays a recorded run, because the live Box folder is private.
 
 ## What's next
 

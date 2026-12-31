@@ -1,8 +1,8 @@
 # Can't Open
 
-The page, showing a recorded run: https://anudeepb.tech/hackathon/hack-mas
+The page, on the agent's own Fly.io Sprite: https://cant-open-caqzn.sprites.app
 
-The agent's own Fly.io Sprite serves the same page at https://cant-open-caqzn.sprites.app. That address asks for a Fly.io sign-in at the moment.
+The same recorded run on another host, for when the Sprite is off: https://anudeepb.tech/hackathon/hack-mas
 
 ![The page: a WordStar file from Box, the letters a laptop shows for it, and the PDF the agent made](media/page.png)
 
@@ -44,10 +44,10 @@ The longer story, with the tools, the rules and the tests: [docs/STORY.md](docs/
 |---|---|
 | The agent, its checks, notes, lessons and trace | Runs. On a clean Ubuntu 26.04 test machine it opened **18 of 20** old files of 10 kinds, said "I could not open this" for 2, and never called a bad copy good. Six second files of a kind took 4 to 12 seconds, against 156 to 618 for the first. Details and limits are in [docs/PROOF.md](docs/PROOF.md) |
 | Watching the Box folder by itself | Runs since December 31, 2026. A Sprites automation wakes the Sprite every minute and the agent looks at the folder. Three files put in through Box's website while the Sprite was asleep were started 42, 43 and 46 seconds later by the timer alone, and each came back with a copy and a note. The first run of this test failed and is written down too. The marks were set before both runs: "The timer" in [docs/PROOF.md](docs/PROOF.md), counted by `python3 checks/timer.py` |
-| Living on a Fly.io Sprite, with a checkpoint before each install | Runs, first on December 31, 2026. A checkpoint is taken before every install. The agent has not needed to go back to one by itself |
+| Living on a Fly.io Sprite, with a checkpoint before each install | Runs, first on December 31, 2026. A checkpoint is taken before every install. Going back to one and then finishing the job was tested on a copy of the Sprite, with a scripted model: `runs/restore1`. No real file has needed it yet |
 | Claude through a Sprites connector, with no key on the machine | Runs. Every file on the Sprite was done this way |
 | Box as the inbox and outbox, through a Sprites connector | Runs. The agent lists the folder, downloads the old file, uploads the copy and the note beside it, and keeps its own log in a second Box folder, where a restore cannot wipe it. No Box key is on the Sprite. `sh checks/core.sh` reads a finished job back from Box |
-| A page to watch it work | https://cant-open-caqzn.sprites.app is the Sprite's own address, and the page runs there as a service. It is read only: it shows every file the agent has worked on, with its steps and its copy, and you cannot drop a file there. It was public for a few minutes on December 31, 2026, was checked signed out then ([docs/PROOF.md](docs/PROOF.md)), and asks for a Fly.io sign-in now. A sleeping Sprite took 2.7 seconds to answer. https://anudeepb.tech/hackathon/hack-mas shows a recorded run: the four files that came in through Box on December 31, 2026 with nobody starting the agent. `uv run python -m agent page` shows that run on your own computer, at http://127.0.0.1:8080 |
+| A page to watch it work | https://cant-open-caqzn.sprites.app is the Sprite's own address, open to anyone since December 31, 2026. It shows a recorded run: the four files that came in through Box that day with nobody starting the agent, each with its steps and its copy. It also says when the agent last looked in Box, and that is live. It never shows a file that comes in now. https://anudeepb.tech/hackathon/hack-mas has the same run on another host, and `uv run python -m agent page` shows it on your own computer, at http://127.0.0.1:8080 |
 
 In the lab tests a plain folder stands in for Box, and an rsync copy stands in for a Sprite checkpoint. Their class names say so: `LocalFolderInbox`, `LocalFolderMemory`, `LocalFolderCheckpoint`.
 
@@ -98,14 +98,7 @@ What this does not stop: a tool the agent installs is trusted once it is install
 
 `uv run python -m agent page` serves it. Away from the Sprite it reads the recorded run in `runs/timer1/memory` and shows the files the timer brought in. `scripts/export_page.py` writes the same page as plain files, which is what anudeepb.tech serves.
 
-On the Sprite the page is the service named `http`, which is the one a Sprite's address leads to:
-
-```
-fly sprites services register -s cant-open http --port 8080 --cwd /opt/cant-open -e PORT=8080 -- /opt/cant-open/brain/bin/python -m agent page
-fly sprites config update cant-open --url-auth public
-```
-
-It reads the folder the agent writes its log and copies to, holds no key, and answers only GET. A tab nobody is looking at stops asking, so it does not keep the Sprite awake. For the "Before" card it reads the first bytes of the seven sample files from a folder only root can write, and shows one only when its SHA-256 is the one in the agent's log. A file that comes in later has that text in its log. The check from outside is in [docs/PROOF.md](docs/PROOF.md).
+On the Sprite, `sh scripts/sprite_page.sh on` starts it as the service named `http`, the one a Sprite's address leads to, and `public` opens that address to everyone. [agent/serve_page.sh](agent/serve_page.sh) gives it a user of its own that owns nothing. To that user the socket that leads to the connectors, the agent's log and every real file are empty folders. `sh scripts/sprite_page.sh check` asks for them from outside.
 
 ## The timer on your own Sprite
 
@@ -128,7 +121,7 @@ uv run python -m agent trace runs/full/wordstar/memory
 - [agent/prompt.py](agent/prompt.py) what the model is told, and its tools
 - [agent/hands.py](agent/hands.py) runs commands on the machine, with the rules above
 - [agent/check.py](agent/check.py) decides if a copy is good
-- [agent/inbox.py](agent/inbox.py), [agent/memory.py](agent/memory.py), [agent/checkpoint.py](agent/checkpoint.py), [agent/gateway.py](agent/gateway.py) the Box and Sprite parts, with the local stand-ins. Going back to a checkpoint is still marked untested
+- [agent/inbox.py](agent/inbox.py), [agent/memory.py](agent/memory.py), [agent/checkpoint.py](agent/checkpoint.py), [agent/gateway.py](agent/gateway.py) the Box and Sprite parts, with the local stand-ins. Going back to a checkpoint is tested by [tests/lab/restore_on_sprite.py](tests/lab/restore_on_sprite.py)
 - [agent/first.py](agent/first.py) the first thing to run on a real Sprite
 - [samples/SOURCES.md](samples/SOURCES.md) where every sample file came from, with its licence
 

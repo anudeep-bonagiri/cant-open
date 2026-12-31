@@ -38,7 +38,7 @@
   .proof { margin: 8px 0 0; max-width: 40em; font-size: 14px; line-height: 1.35; }
   .proof a { text-underline-offset: 2px; }
   @media (max-width: 499px) { #proof { display: none; } }      /* a phone's first screen stays under 60 words: both numbers are one scroll down, in #need */
-  .when { margin-top: 4px; color: var(--muted); font-weight: 500; }
+  .when { text-wrap: balance; margin-top: 4px; color: var(--muted); font-weight: 500; }
   .brand { margin: 0 0 6px; font-weight: 600; font-size: 15px; line-height: 1.2; }
   .status { margin: 12px 0 0; padding: 10px 12px; border: 3px solid var(--ink); background: var(--sheet); color: var(--dark); font-weight: 500; font-size: 15px; }
   .status button { margin-left: 8px; min-height: 36px; padding: 0 14px; border: 2px solid var(--dark); border-radius: 6px; background: none; font-weight: 600; }
@@ -172,7 +172,7 @@
     .head { padding: 16px 32px 0; text-align: center; }
     h1 { font-size: clamp(34px, 3.9vw, 50px); }
     .lead { font-size: 19px; max-width: none; }
-    .proof { font-size: 15px; margin-left: auto; margin-right: auto; }
+    .proof { font-size: 15px; max-width: none; margin-left: auto; margin-right: auto; }
     .acts { justify-content: center; }
     .status { display: inline-block; }
     .name { font-size: 16px; }
