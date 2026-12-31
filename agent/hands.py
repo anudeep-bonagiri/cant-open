@@ -48,6 +48,21 @@ def no_internet():
         raise OSError(ctypes.get_errno(), "could not cut the internet for this command")
 
 
+def hide_the_host():
+    """Gives this process its own empty network, and empty folders where the machine keeps its control sockets.
+
+    A Sprite answers on /.sprite/api.sock, which every user may open, and that socket leads to the connectors.
+    Cutting the internet does not cover it, because it is a local socket. Needs root. Stops the command if it fails.
+    """
+    libc = ctypes.CDLL(None, use_errno=True)
+    NEWNS, NEWIPC, NEWNET, REC, PRIVATE = 0x00020000, 0x08000000, 0x40000000, 0x4000, 0x40000
+    if libc.unshare(NEWNS | NEWIPC | NEWNET) or libc.mount(b"none", b"/", None, ctypes.c_ulong(REC | PRIVATE), None):
+        raise OSError(ctypes.get_errno(), "could not separate this command from the machine")
+    for d in ("/.sprite", "/.fly", "/run"):
+        if os.path.isdir(d) and libc.mount(b"tmpfs", d.encode(), b"tmpfs", ctypes.c_ulong(0), b"size=1m,mode=755"):
+            raise OSError(ctypes.get_errno(), "could not hide " + d)
+
+
 class Hands:
     def __init__(self, root="/", proot=None, snapshots=None, checker=None):
         self.root = os.path.realpath(root)
@@ -232,6 +247,8 @@ class Hands:
             os.chdir(home if not proot else "/")
             resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
             if mode == "work":
+                if LINUX and root == "/":       # on the test rig the root is a folder with no control sockets in it
+                    hide_the_host()
                 resource.setrlimit(resource.RLIMIT_FSIZE, (1000 * MB, 1000 * MB))
                 resource.setrlimit(resource.RLIMIT_CPU, (timeout * 4, timeout * 4 + 5))
                 resource.setrlimit(resource.RLIMIT_NOFILE, (1024, 1024))

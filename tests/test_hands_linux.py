@@ -47,6 +47,14 @@ def test_work_has_no_internet(case):
     assert case.run("exec 3<>/dev/tcp/1.1.1.1/80", "work", 20, ENV)["exit"] != 0
 
 
+def test_work_cannot_reach_the_machines_own_sockets(case):
+    """On a Sprite, /.sprite/api.sock leads to the connectors, and any user may open it. Found on the first real run."""
+    r = case.run("curl -sS -m 5 --unix-socket /.sprite/api.sock http://sprite.internal/v1/gateway/list", "work", 20, ENV)
+    assert r["exit"] != 0
+    r = case.run("find / -path /proc -prune -o -type s -perm -o+w -print 2>/dev/null; ls -A /.sprite /.fly /run 2>/dev/null | grep -v ':$' | grep .", "work", 60, ENV)
+    assert r["output"].strip() == ""
+
+
 def test_install_has_internet_but_not_the_file(case):
     r = case.run("id -u; exec 3<>/dev/tcp/archive.ubuntu.com/80 && echo online; ls /case 2>&1", "install", 30, ENV)
     assert r["output"].splitlines()[:2] == ["0", "online"] and "No such file" in r["output"]
@@ -85,6 +93,7 @@ def test_a_link_left_behind_cannot_be_used_to_read_other_files(case):
             case.get(p)
 
 
+@pytest.mark.skipif("--snapshots" not in (ARGV or ""), reason="local save points are only for the test rig; a Sprite has its own")
 def test_save_point_and_restore(m):
     m.new_case()
     m.call("snapshot", id="t1", wait=300)
