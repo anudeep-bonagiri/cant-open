@@ -31,7 +31,8 @@ class LocalFolderCheckpoint(Checkpoint):
 
 
 class SpriteCheckpoint(Checkpoint):
-    """Save runs on a Sprite since 2026-12-31. Restore is NOT TESTED YET on a real job: written from Fly's docs.
+    """Save and restore both run on a Sprite since 2026-12-31. The restore test had a scripted model (runs/restore1):
+    no real file has needed one yet.
 
     Save, from inside the Sprite: `sprite-env checkpoints create --comment ...`
       https://docs.fly.io/sprites/concepts/checkpoints.md (must run from a shell or a service, not the exec API)
@@ -39,7 +40,8 @@ class SpriteCheckpoint(Checkpoint):
       1. POST /v1/sprites/{name}/restore through a custom API connector that wraps https://api.sprites.dev,
          so the Sprites token stays out of the Sprite. Set restore_url to that connector's gateway address.
          https://docs.fly.io/sprites/api/2026-12-01/checkpoints/restore-a-checkpoint.md
-      2. `sprite-env checkpoints restore <id>`, which the docs show for Sprites 1 only.
+         NOT TESTED YET.
+      2. `sprite-env checkpoints restore <id>`. The docs show it for Sprites 1 only, and it works on ours. This is what runs.
          https://docs.fly.io/sprites/sprites-1/concepts/checkpoints.md
     """
 
@@ -74,7 +76,13 @@ class SpriteCheckpoint(Checkpoint):
         m = re.findall(r"\bv\d+\b", text)
         return m[-1] if m else None
 
+    @staticmethod
+    def short(id):
+        """Fly prints a long id when it saves (cp:...:v16) and refuses that same id when it goes back. It takes the last part, v16."""
+        return id.rsplit(":", 1)[-1]
+
     def restore(self, id):
+        id = self.short(id)
         if self.restore_url:
             q = urllib.request.Request(f"{self.restore_url}/v1/sprites/{self.name}/restore", json.dumps({"id": id}).encode(),
                                        {"Content-Type": "application/json", "Sprites-Api-Version": "2026-12-01"}, method="POST")

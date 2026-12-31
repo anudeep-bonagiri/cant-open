@@ -1,0 +1,19 @@
+{"n": 1, "at": "2026-12-31T18:38:27Z", "kind": "start", "name": "BREAKS.OLD", "bytes": 79, "at_s": 1798742307.2542078}
+{"n": 2, "at": "2026-12-31T18:38:27Z", "kind": "bytes", "sha256": "b5dde13890465b0bd201ea6f0e42cba272ff1b707470c1714961999bd2b3618a", "first": "1d 4f 4c 44 00 01 02 80 81 82 83 84 85 86 87 88 89 8a 8b 8c 8d 8e 8f 90 91 92 93 94 95 96 97 98"}
+{"n": 3, "at": "2026-12-31T18:38:28Z", "kind": "model", "dollars": 0.0, "seconds": 0.0}
+{"n": 4, "at": "2026-12-31T18:38:29Z", "kind": "save_point", "id": "cp:czItUW9kQnhvR0FqUVlXalZEdFVGTUl4WC1yb290ZnMteDVlcWRvczF0:v2", "seconds": 1.73}
+{"n": 5, "at": "2026-12-31T18:38:29Z", "kind": "command", "purpose": "install", "why": "A scripted step of the restore test.", "command": "echo good > /tools/good-install", "exit": 0, "seconds": 0.02, "output": "", "output_bytes": 0, "stopped": null}
+{"n": 6, "at": "2026-12-31T18:38:30Z", "kind": "model", "dollars": 0.0, "seconds": 0.0}
+{"n": 7, "at": "2026-12-31T18:38:31Z", "kind": "save_point", "id": "cp:czItUW9kQnhvR0FqUVlXalZEdFVGTUl4WC1yb290ZnMteDVlcWRvczF0:v3", "seconds": 1.27}
+{"n": 8, "at": "2026-12-31T18:38:31Z", "kind": "command", "purpose": "install", "why": "A scripted step of the restore test.", "command": "rm -f /usr/bin/od; echo bad > /tools/bad-install", "exit": 0, "seconds": 0.01, "output": "", "output_bytes": 0, "stopped": null}
+{"n": 9, "at": "2026-12-31T18:38:31Z", "kind": "model", "dollars": 0.0, "seconds": 0.0}
+{"n": 10, "at": "2026-12-31T18:38:31Z", "kind": "command", "purpose": "work", "why": "A scripted step of the restore test.", "command": "ls /tools /usr/bin/od", "exit": 2, "seconds": 0.01, "output": "ls: cannot access '/usr/bin/od': No such file or directory\n/tools:\nbad-install\ncargo\nck\nctrl-kd\ndeark\ngood-install\nruffle\nrustup\nv\nwsconvert\n", "output_bytes": 141, "stopped": null}
+{"n": 11, "at": "2026-12-31T18:38:31Z", "kind": "model", "dollars": 0.0, "seconds": 0.0}
+{"n": 12, "at": "2026-12-31T18:38:31Z", "kind": "restore", "why": "The install removed a program.", "id": "cp:czItUW9kQnhvR0FqUVlXalZEdFVGTUl4WC1yb290ZnMteDVlcWRvczF0:v3", "to_step": 7}
+{"n": 13, "at": "2026-12-31T18:38:51Z", "kind": "model", "dollars": 0.0, "seconds": 0.0}
+{"n": 14, "at": "2026-12-31T18:38:51Z", "kind": "command", "purpose": "work", "why": "A scripted step of the restore test.", "command": "ls /tools /usr/bin/od", "exit": 0, "seconds": 0.02, "output": "/usr/bin/od\n\n/tools:\ncargo\nck\nctrl-kd\ndeark\ngood-install\nruffle\nrustup\nv\nwsconvert\n", "output_bytes": 83, "stopped": null}
+{"n": 15, "at": "2026-12-31T18:38:52Z", "kind": "model", "dollars": 0.0, "seconds": 0.0}
+{"n": 16, "at": "2026-12-31T18:38:52Z", "kind": "recipe", "exit": 0, "seconds": 0.01, "output": "", "stopped": null}
+{"n": 17, "at": "2026-12-31T18:38:52Z", "kind": "check", "ok": true, "problems": [], "seconds": 0.19, "copies": [{"name": "copy.txt", "type": "text", "bytes": 227, "facts": {"letters": 173, "lines": 2}, "words": {"words": 53, "looked_up": 53, "known_share": 1.0, "odd_share": 0.0, "verdict": "good", "why": "100% of 53 plain words are in the word list"}}]}
+{"n": 18, "at": "2026-12-31T18:38:52Z", "kind": "look", "name": "copy.txt", "sees": "Scripted.", "verdict": "readable", "damage": "", "seconds": 0.0, "dollars": 0.0}
+{"n": 19, "at": "2026-12-31T18:38:54Z", "kind": "end", "outcome": "rescued", "copies": ["BREAKS.txt"], "seconds": 26.2, "dollars": 0, "note": "BREAKS.OLD\n\nWhat it was\nA made-up file for a test of going back.\n\nWhat I made\nBREAKS.txt\n\nWhat I saw when I looked at it\nScripted.\n\nWhat went wrong on the way\nThe second install removed a program, so I went back.\n\nHow long it took\n26 seconds\n\nYour original file was not changed.\n"}

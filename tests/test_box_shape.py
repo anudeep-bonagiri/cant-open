@@ -1,6 +1,6 @@
 """The Box and Sprite code against a small server written from their docs. This catches our own slips.
-It is NOT proof that either works against the real service: that has never been run."""
-import http.server, json, os, re, threading, urllib.error
+It is not proof that either works against the real service. Those runs are in docs/PROOF.md."""
+import http.server, json, os, re, subprocess, threading, urllib.error
 
 import pytest
 
@@ -154,3 +154,12 @@ def test_a_whole_job_leaves_in_box_what_checks_core_looks_for(box, tmp_path):
     assert len(box.download(files["letter.old - note.txt"]["id"]).split()) >= 8
     assert set(logs) <= set(os.listdir(tmp_path / "show"))           # the page's copy on the disk holds every list that is in Box
     assert Worker(m, Points(m), BoxInbox(box, "7"), BoxMemory(box, "9"), None).pending() == []      # a fresh start does nothing twice
+
+
+def test_going_back_uses_the_short_id(monkeypatch):
+    """Fly prints cp:...:v16 when it saves and answers invalid_checkpoint_id when it gets that back. Seen on a Sprite, 2026-12-31."""
+    ran = []
+    monkeypatch.setattr("subprocess.run", lambda a, **k: ran.append(a) or subprocess.CompletedProcess(a, 0, "", ""))
+    for id in ("cp:czItbWJC-_:v16", "v16"):
+        SpriteCheckpoint("x").restore(id)
+    assert ran == [["sprite-env", "checkpoints", "restore", "v16"]] * 2

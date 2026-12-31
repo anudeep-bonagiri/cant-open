@@ -383,3 +383,13 @@ And a command that touches a strange file still cannot reach the Sprite own sock
 ..                                                                       [100%]
 2 passed, 9 deselected in 2.71s
 ```
+
+That version was open for about three minutes and was then closed on purpose. It showed every file that lands in the Box folder to anyone, and it ran as a user that can reach the Sprite's own socket. What replaced it is below, "The page on the Sprite's own address".
+
+## Going back to a checkpoint, on a Sprite
+
+2026-12-31, 12:35 to 12:39 PM Central, on a copy of the Sprite made with `fly sprites fork` and removed afterwards. The worker, the checkpoint, the restore and the Box folders are real. The model is scripted, so this says the machinery works, and not that Claude would choose to go back. Logs in `runs/restore1`, the test is `tests/lab/restore_on_sprite.py`.
+
+- **The first try failed, and it was our bug.** Saving prints a long id, `cp:...:v1`. Fly answered `invalid_checkpoint_id` when the agent sent that same id back. It takes only the last part, `v1`. A real job that needed to go back would have broken off there. `SpriteCheckpoint.short` in `agent/checkpoint.py` fixes it.
+- **Then a whole job.** Step 5 installs something good. Step 8 is an install that deletes `/usr/bin/od` and leaves a bad file. Step 12 goes back. The Sprite restarted, which ended the agent. The next start found the open job in Box and went on at step 13: `od` was there again, the bad file was gone, the good one had stayed. The copy and the note went to Box. 26 seconds from start to end.
+- **Not tested:** the timer making that second start by itself after a restore. In this run a person made it. A restore on a file from a real job has still not been needed.
