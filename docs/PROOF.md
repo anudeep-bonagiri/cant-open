@@ -366,3 +366,20 @@ collecting ... collected 11 items / 10 deselected / 1 selected
 tests/test_hands_linux.py::test_work_cannot_reach_the_machines_own_sockets PASSED [100%]
 ====================== 1 passed, 10 deselected in 11.50s =======================
 ```
+
+## 2026-12-31 12:41 PASS command: `sh -c 'U=https://cant-open-caqzn.sprites.app; echo "Signed out, from a laptop:"; curl -sI $U/ | grep -i -E "^HTTP|^server"; curl -s $U/api/jobs | python3 -c "import json,sys; d=json.load(sys.stdin); print(\"recorded:\", d[\"recorded\"], \"| files:\", \", \".join(j[\"name\"] for j in d[\"jobs\"] if j.get(\"name\")))"; for p in /looks.jsonl /.env /in/XMAIL.DOC "/copies/XMAIL-DOC-a190de1c/..%2f..%2fjobs.jsonl"; do curl -s -o /dev/null -w "%{http_code} $p\n" "$U$p"; done; echo "And a command that touches a strange file still cannot reach the Sprite own sockets or any network:"; CANT_OPEN_MACHINE="fly sprites exec -o personal -s cant-open --no-port-forward -- sudo /opt/cant-open/venv/bin/python -I /opt/cant-open/agent/hands.py" .venv/bin/python -m pytest -q tests/test_hands_linux.py -k "own_sockets or no_internet" 2>&1 | tail -3'`
+Commit: 42b4ad2
+Exit 0 in 6 s
+```
+Signed out, from a laptop:
+HTTP/1.1 200 OK
+server: cant-open
+recorded: False | files: SAMPLE.WS, XMAIL.DOC, We_Wish_You_A_Merry_Christmas.mid, a11v.1092530.rm, PS.MR.SUN, QSO.DOC, NAMEADD.DOC
+404 /looks.jsonl
+404 /.env
+404 /in/XMAIL.DOC
+404 /copies/XMAIL-DOC-a190de1c/..%2f..%2fjobs.jsonl
+And a command that touches a strange file still cannot reach the Sprite own sockets or any network:
+..                                                                       [100%]
+2 passed, 9 deselected in 2.71s
+```
