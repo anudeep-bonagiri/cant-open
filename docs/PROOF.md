@@ -214,3 +214,20 @@ Exit 0 in 461 s
 END {"event": "end", "job": "a11v-1092200-rm-300cc1bd", "file": "a11v.1092200.rm", "name": "a11v.1092200.rm", "outcome": "rescued", "seconds": 170.6, "dollars": 0.3992, "copies": ["a11v.1092200.mp4"], "what_it_was": "A RealPlayer video with sound, made with RealProducer in June 2000. It runs for about three and a half minutes and the title inside is A11v.1092200.", "why": ""}
 END {"event": "end", "job": "elasticrebound-swf-949dc6a0", "file": "elasticrebound.swf", "name": "elasticrebound.swf", "outcome": "rescued", "seconds": 282.3, "dollars": 0.3555, "copies": ["elasticrebound.mp4"], "what_it_was": "This is a short Flash animation from the USGS that shows how the ground bends and snaps back in an earthquake. It was probably made around 2008 to 2010.", "why": ""}
 ```
+
+## 2026-12-31 01:00 PASS command: `fly sprites exec -o personal -s cant-open --timeout 19m -- sh -c 'cd /opt/cant-open && SPRITE_NAME=cant-open BOX_INBOX_FOLDER=(id) BOX_LOG_FOLDER=(id) BOX_API=/2.0 BOX_UPLOAD_API=/upload CANT_OPEN_FILE_CAP=0.5 brain/bin/python -m agent sprite'`
+Commit: 39cacec
+Exit 0 in 82 s
+```
+{"auto_idle":true,"idle_timeout_ms":30000,"keep_awake_until_ms":1798703735780,"max_keep_awake_ms":3600000}
+{'os': 'Ubuntu 26.04.1 LTS', 'machine': 'x86_64', 'cpus': 4, 'root': True, 'case': False}
+I am reading the file to see what kind of document it is.
+I am getting a tool that makes PDF pages and looking for a ready made reader.
+I am installing a free converter made for WordStar files.
+I am making a first copy and comparing every word with the original.
+I am fixing the page breaks so they fall where the writer put them.
+Done: NAMEADD.pdf
+I have seen this kind before: WordStar document from CP/M or early DOS.
+Done: QSO.pdf
+{"auto_idle":true,"idle_timeout_ms":30000,"keep_awake_until_ms":1798700572637,"max_keep_awake_ms":3600000}
+```
