@@ -343,3 +343,26 @@ PS.MR.SUN, the file the first run left half done, was picked up by the timer at 
 The last part of the mark: someone who had not seen this project was given the repo, the event page and the live page, and asked the same question again. They did not name the timer. They named that no family's own files have been through the agent yet, only public samples. That is true, and still open.
 
 After the test one small change went in (the agent asks Fly to stay awake before every file, not once), and one more file went through on that code: SAMPLE.WS, started by the timer, a PDF and a note in 7 seconds. `sh checks/core.sh` read it back from Box.
+
+## Every word of XMAIL.DOC
+
+2026-12-31, afternoon Central. `uv run pytest tests/test_recorded_copy.py` compares the PDF the timer run made with the old file, both in `runs/timer1`.
+
+- The page has 315 words. In 68 of them a program that opens the file as text shows a wrong letter, because WordStar set the top bit of that byte.
+- The PDF has the same 315 words in the same order. It adds a page number, 1, which the original does not have.
+- From Box's own times (`runs/timer1/box.json`): the file went in at 10:23:24 AM, the PDF was beside it 53 seconds later and the note 54.
+
+## 2026-12-31 12:19 PASS command: `sh -c 'CANT_OPEN_MACHINE="fly sprites exec -o personal -s cant-open --no-port-forward -- sudo /opt/cant-open/venv/bin/python -I /opt/cant-open/agent/hands.py" .venv/bin/python -m pytest -v tests/test_hands_linux.py -k "own_sockets"'`
+Commit: b7be644
+Exit 0 in 12 s
+```
+============================= test session starts ==============================
+platform darwin -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- (project)/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: (project)
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 11 items / 10 deselected / 1 selected
+tests/test_hands_linux.py::test_work_cannot_reach_the_machines_own_sockets PASSED [100%]
+====================== 1 passed, 10 deselected in 11.50s =======================
+```

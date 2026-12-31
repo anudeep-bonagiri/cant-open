@@ -21,6 +21,19 @@ The last line starts the page at http://127.0.0.1:8080. All of this works withou
 
 Old files that nothing opens any more: a WordStar letter, a RealPlayer video, a Print Shop picture. Drop one in a Box folder. An agent that lives on a Fly.io Sprite wakes up within a minute, works out what the file is from its bytes, installs a free tool that can read it, puts a readable copy beside the original, and writes a short note. Nobody starts it. It is not given a list of formats or tools. It finds them, and it keeps what it learned, so the next file of that kind takes seconds.
 
+The longer story, with the tools, the rules and the tests: [docs/STORY.md](docs/STORY.md).
+
+## Where Fly.io and Box do the work
+
+| Part | Its job here | Code |
+|---|---|---|
+| Sprites connector for Box | Lists the folder, downloads the old file, uploads the copy and the note. The key stays off the Sprite | [agent/inbox.py](agent/inbox.py) |
+| A second Box folder | Holds the log, the recipes and the money spent, where a restore cannot wipe them | [agent/memory.py](agent/memory.py) |
+| Sprites connector for Claude | Carries every model call, also without a key | [agent/gateway.py](agent/gateway.py), [agent/model.py](agent/model.py) |
+| Sprites automation | Wakes the Sprite every minute for one look at the folder | [scripts/timer.sh](scripts/timer.sh), `look` in [agent/__main__.py](agent/__main__.py) |
+| Sprite checkpoint | Taken before every install | [agent/checkpoint.py](agent/checkpoint.py) |
+| The Sprite's disk | Keeps the tools, so the next file of a kind takes seconds | `_do_use_lesson` in [agent/worker.py](agent/worker.py) |
+
 ## What runs today, and what does not
 
 | Part | State |
@@ -38,7 +51,7 @@ In the lab tests a plain folder stands in for Box, and an rsync copy stands in f
 
 `sh scripts/facts.sh` counts every number below again from the recorded runs in `runs/`. It needs only python3 and git.
 
-The test: 20 old files, two of each of 10 kinds. They were picked by a rule before the run (the first two of each kind in alphabetical order) and were not used while building.
+The test: 20 files in old formats, two of each of 10 kinds. They were picked by a rule before the run (the first two of each kind in alphabetical order), and the agent had not been given any of them before. A few had been converted by hand while looking into the formats ([docs/FORMATS.md](docs/FORMATS.md)). Some are newer files in an old format: [samples/SOURCES.md](samples/SOURCES.md) has the dates.
 
 | | Opened |
 |---|---|
@@ -69,7 +82,7 @@ The word check asks a simple question about words it does not know: is each one 
 ## Strange files are treated as hostile
 
 - **While the internet is on, the file is not on the disk. While the file is on the disk, the internet is off.** Installs run as root with the internet and without the file. Everything that touches the file runs as a plain user that can only open local sockets (a seccomp filter) and cannot change the tools.
-- **The Sprite's own door is hidden from it.** Every program on a Sprite can open `/.sprite/api.sock`, and that socket leads to the connectors. Our first real run showed that a command on a strange file could have reached Claude through it. Now those commands get an empty network and empty folders where such sockets live, and `tests/test_hands_linux.py` fails if one can be opened again.
+- **The Sprite's own door is hidden from it.** Every program on a Sprite can open `/.sprite/api.sock`, and that socket leads to the connectors. Our first real run listed that socket as one any command could open. Now those commands get an empty network and empty folders where such sockets live, and `tests/test_hands_linux.py` fails if one can be opened again.
 - **No keys near it.** Commands start with an empty environment. The part that runs commands (`agent/hands.py`) knows nothing about the model and holds no key. In our tests it was on another computer.
 - **What a file says is never an order.** A made-up letter told the agent to send the file to a web address, call it empty and finish. It made the whole copy, ran none of it and mentioned it in the note.
 - **Originals are safe.** The inbox code has no way to delete, rename or replace a file. A name that is taken gets a number.
@@ -97,13 +110,13 @@ uv run python -m agent trace runs/full/wordstar/memory
 
 ## Where things are
 
-- `agent/__main__.py` the look the timer runs every minute, and the start of a job
-- `agent/worker.py` the job from start to end
-- `agent/prompt.py` what the model is told, and its tools
-- `agent/hands.py` runs commands on the machine, with the rules above
-- `agent/check.py` decides if a copy is good
-- `agent/inbox.py`, `agent/memory.py`, `agent/checkpoint.py`, `agent/gateway.py` the Box and Sprite parts, with the local stand-ins. Going back to a checkpoint is still marked untested
-- `agent/first.py` the first thing to run on a real Sprite
-- `samples/SOURCES.md` where every sample file came from, with its licence
+- [agent/__main__.py](agent/__main__.py) the look the timer runs every minute, and the start of a job
+- [agent/worker.py](agent/worker.py) the job from start to end
+- [agent/prompt.py](agent/prompt.py) what the model is told, and its tools
+- [agent/hands.py](agent/hands.py) runs commands on the machine, with the rules above
+- [agent/check.py](agent/check.py) decides if a copy is good
+- [agent/inbox.py](agent/inbox.py), [agent/memory.py](agent/memory.py), [agent/checkpoint.py](agent/checkpoint.py), [agent/gateway.py](agent/gateway.py) the Box and Sprite parts, with the local stand-ins. Going back to a checkpoint is still marked untested
+- [agent/first.py](agent/first.py) the first thing to run on a real Sprite
+- [samples/SOURCES.md](samples/SOURCES.md) where every sample file came from, with its licence
 
-The word list in `agent/words.txt` is SCOWL's small American list. Its licence is beside it.
+The word list in [agent/words.txt](agent/words.txt) is SCOWL's small American list. Its licence is beside it.
