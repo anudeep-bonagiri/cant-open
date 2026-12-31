@@ -21,6 +21,8 @@ The last line starts the page at http://127.0.0.1:8080. All of this works withou
 
 Old files that nothing opens any more: a WordStar letter, a RealPlayer video, a Print Shop picture. Drop one in a Box folder. An agent that lives on a Fly.io Sprite wakes up within a minute, works out what the file is from its bytes, installs a free tool that can read it, puts a readable copy beside the original, and writes a short note. Nobody starts it. It is not given a list of formats or tools. It finds them, and it keeps what it learned, so the next file of that kind takes seconds.
 
+A lot of people typed in programs like these. WordStar had sold [650,000 copies by the fall of 1983](https://en.wikipedia.org/wiki/WordStar) (Wikipedia). That counts copies of one program, not families.
+
 The longer story, with the tools, the rules and the tests: [docs/STORY.md](docs/STORY.md).
 
 ## Where Fly.io and Box do the work
@@ -40,7 +42,7 @@ The longer story, with the tools, the rules and the tests: [docs/STORY.md](docs/
 |---|---|
 | The agent, its checks, notes, lessons and trace | Runs. On a clean Ubuntu 26.04 test machine it opened **18 of 20** old files of 10 kinds, said "I could not open this" for 2, and never called a bad copy good. Six second files of a kind took 4 to 12 seconds, against 156 to 618 for the first. Details and limits are in [docs/PROOF.md](docs/PROOF.md) |
 | Watching the Box folder by itself | Runs since December 31, 2026. A Sprites automation wakes the Sprite every minute and the agent looks at the folder. Three files put in through Box's website while the Sprite was asleep were started 42, 43 and 46 seconds later by the timer alone, and each came back with a copy and a note. The first run of this test failed and is written down too. The marks were set before both runs: "The timer" in [docs/PROOF.md](docs/PROOF.md), counted by `python3 checks/timer.py` |
-| Living on a Fly.io Sprite, with a checkpoint before each install | Runs, first on December 31, 2026. A checkpoint is taken before the first install of a job. The agent has not needed to go back to one by itself |
+| Living on a Fly.io Sprite, with a checkpoint before each install | Runs, first on December 31, 2026. A checkpoint is taken before every install. The agent has not needed to go back to one by itself |
 | Claude through a Sprites connector, with no key on the machine | Runs. Every file on the Sprite was done this way |
 | Box as the inbox and outbox, through a Sprites connector | Runs. The agent lists the folder, downloads the old file, uploads the copy and the note beside it, and keeps its own log in a second Box folder, where a restore cannot wipe it. No Box key is on the Sprite. `sh checks/core.sh` reads a finished job back from Box |
 | A page to watch it work | https://anudeepb.tech/hackathon/hack-mas shows a recorded run: the four files that came in through Box on December 31, 2026 with nobody starting the agent, each with its steps and its copy. `uv run python -m agent page` shows the same page on your own computer, at http://127.0.0.1:8080. The Sprite's own address is private |
@@ -120,3 +122,5 @@ uv run python -m agent trace runs/full/wordstar/memory
 - [samples/SOURCES.md](samples/SOURCES.md) where every sample file came from, with its licence
 
 The word list in [agent/words.txt](agent/words.txt) is SCOWL's small American list. Its licence is beside it.
+
+The code is under the MIT licence: [LICENSE](LICENSE). The sample files keep their own licences, listed in [samples/SOURCES.md](samples/SOURCES.md).
