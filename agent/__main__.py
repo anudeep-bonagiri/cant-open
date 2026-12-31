@@ -2,7 +2,8 @@
 
   python -m agent first             on a fresh Sprite: does every piece work here? (NOT TESTED YET)
   python -m agent box FILE...       once Box is connected: make the two Box folders, put these files in
-  python -m agent sprite            on a Sprite: look at the Box folder once and open what is new
+  python -m agent look              on a Sprite, every minute by its timer: is there a new file in Box? If so, start the next line
+  python -m agent sprite            on a Sprite: open every new file in the Box folder
   python -m agent page              the public page: every job, step by step (PORT, CANT_OPEN_SHOW)
   python -m agent trace FOLDER [JOB]  read a trace as plain text; without a job, list the jobs
 """
@@ -27,21 +28,18 @@ def show_trace(folder, job=None):
         print(f"{s['n']:>3} {sec}  {k:<6} " + (line() if line else ", ".join(f"{a}={b}" for a, b in s.items() if a not in ("n", "at", "kind", "seconds"))[:200]))
 
 
-def on_a_sprite():
-    """One look at the Box folder. First run on 2026-12-31, started by hand. The automation below is NOT SET UP YET. Everything outside this Sprite is reached through connectors, so there is no key to read here.
+SHOW = os.environ.get("CANT_OPEN_SHOW", "/opt/cant-open/show")
 
-    A Sprite sleeps after 30 seconds, and a running program does not keep it awake
-    (https://docs.fly.io/sprites/concepts/lifecycle.md). So this does not wait in a loop. A Sprites automation wakes the
-    Sprite and runs it every minute, and a job holds the Sprite awake until it is done. After a restore, which stops this
-    program, the next run finds the open job in Memory and goes on.
-    """
-    import fcntl, json, subprocess, time
+
+def the_job():
+    """The agent on a Sprite, with Box as its inbox. Everything outside this Sprite is reached through connectors, so there is no key to read here.
+    Returns None while another run holds the lock: one file is opened at a time."""
+    import fcntl
     from .checkpoint import SpriteCheckpoint
     from .gateway import connector
     from .inbox import Box, BoxInbox
     from .machine import on_this_computer
     from .memory import BoxMemory
-    from .model import Budget, Claude
     from .worker import Worker
     need = [k for k in ("SPRITE_NAME", "BOX_INBOX_FOLDER", "BOX_LOG_FOLDER") if not os.environ.get(k)]
     if need:
@@ -50,24 +48,57 @@ def on_a_sprite():
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError:
-        return print("still busy with an earlier file")
-    # Only the automation's own command sets this (scripts/timer.sh). A person who types the command is "hand".
-    at, by, show = time.time(), os.environ.get("CANT_OPEN_STARTED_BY") or "hand", os.environ.get("CANT_OPEN_SHOW", "/opt/cant-open/show")
+        return None
     box = Box(connector("box"), os.environ.get("BOX_API") or "/2.0", os.environ.get("BOX_UPLOAD_API"))
-    memory, inbox = BoxMemory(box, os.environ["BOX_LOG_FOLDER"], show), BoxInbox(box, os.environ["BOX_INBOX_FOLDER"])
-    w = Worker(on_this_computer(), SpriteCheckpoint(os.environ["SPRITE_NAME"], os.environ.get("SPRITES_RESTORE_URL")), inbox, memory, None, say=lambda t: print(t, flush=True), by=by)
-    new = [i.name for i in w.pending()]
-    with open(os.path.join(show, "looks.jsonl"), "a", encoding="utf-8") as f:      # on this disk only: a line every minute is too much for Box
-        f.write(json.dumps({"at": at, "by": by, "new": new}, ensure_ascii=False) + "\n")
+    w = Worker(on_this_computer(), SpriteCheckpoint(os.environ["SPRITE_NAME"], os.environ.get("SPRITES_RESTORE_URL")), BoxInbox(box, os.environ["BOX_INBOX_FOLDER"]),
+               BoxMemory(box, os.environ["BOX_LOG_FOLDER"], SHOW), None, say=lambda t: print(t, flush=True), by=os.environ.get("CANT_OPEN_STARTED_BY") or "hand")
+    w.lock = lock           # held as long as the worker is
+    return w
+
+
+def keep_awake(*how):
+    import subprocess
+    subprocess.run(["sprite-env", "keep-awake", *how], check=False, timeout=60, stdout=subprocess.DEVNULL)
+
+
+def look():
+    """What the timer runs every minute (scripts/timer.sh): one look at the Box folder. It opens nothing itself.
+
+    Fly counts a timer's command as an operation in progress and refuses a save point until it ends (409
+    sprite_operation_in_progress, 2026-12-31, runs/timer0). So a new file is given to a process of its own and this ends.
+    """
+    import json, subprocess, time
+    at, w = time.time(), the_job()
+    new = [i.name for i in w.pending()] if w else []
+    with open(os.path.join(SHOW, "looks.jsonl"), "a", encoding="utf-8") as f:      # on this disk only: a line every minute is too much for Box
+        f.write(json.dumps({"at": at, "by": os.environ.get("CANT_OPEN_STARTED_BY") or "hand", "new": new, **({} if w else {"busy": True})}, ensure_ascii=False) + "\n")
     if not new:
-        return print("nothing new")
-    awake = lambda *a: subprocess.run(["sprite-env", "keep-awake", *a], check=False, timeout=60)
-    awake("--for", "55m")
-    os.environ["ANTHROPIC_BASE_URL"], os.environ["ANTHROPIC_API_KEY"] = connector("claude"), "sprites"     # "sprites" is a placeholder, not a key
-    w.model = Claude(Budget(memory))
-    print(w.machine.connect(), flush=True)
-    w.once()
-    awake("--for", "1m")        # the docs show no way to end it from inside, so it is replaced by a short one
+        return print("nothing new" if w else "still busy with an earlier file")
+    keep_awake("--for", "55m")      # before this ends: a Sprite sleeps when nothing uses it, and a running program does not count
+    w.lock.close()
+    with open("/tmp/cant-open.log", "a") as log:
+        subprocess.Popen([sys.executable, "-m", "agent", "sprite"], stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
+    print("started the agent for " + ", ".join(new))
+
+
+def on_a_sprite():
+    """Opens every new file in the Box folder. Started by the timer's look, or by a person. After a restore, which stops
+    this program, the next look finds the open job in Memory and it goes on."""
+    w = the_job()
+    if not w:
+        return print("still busy with an earlier file")
+    try:
+        if not w.pending():
+            return print("nothing new")
+        from .gateway import connector
+        from .model import Budget, Claude
+        keep_awake("--for", "55m")
+        os.environ["ANTHROPIC_BASE_URL"], os.environ["ANTHROPIC_API_KEY"] = connector("claude"), "sprites"     # "sprites" is a placeholder, not a key
+        w.model = Claude(Budget(w.memory))
+        print(w.machine.connect(), flush=True)
+        w.once()
+    finally:
+        keep_awake("--release")
 
 
 if __name__ == "__main__":
@@ -78,6 +109,8 @@ if __name__ == "__main__":
     elif a[:1] == ["box"]:
         from .box_setup import main as box
         box(a[1:])
+    elif a[:1] == ["look"]:
+        look()
     elif a[:1] == ["sprite"]:
         on_a_sprite()
     elif a[:1] == ["page"]:

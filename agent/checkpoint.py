@@ -1,5 +1,5 @@
 """Save points: asked for before each install, so a broken install can be taken back."""
-import json, re, subprocess, urllib.error, urllib.request
+import json, re, subprocess, time, urllib.error, urllib.request
 
 
 class Checkpoint:
@@ -31,7 +31,7 @@ class LocalFolderCheckpoint(Checkpoint):
 
 
 class SpriteCheckpoint(Checkpoint):
-    """NOT TESTED YET: written from Fly's docs, never run on a Sprite.
+    """Save runs on a Sprite since 2026-12-31. Restore is NOT TESTED YET on a real job: written from Fly's docs.
 
     Save, from inside the Sprite: `sprite-env checkpoints create --comment ...`
       https://docs.fly.io/sprites/concepts/checkpoints.md (must run from a shell or a service, not the exec API)
@@ -47,7 +47,11 @@ class SpriteCheckpoint(Checkpoint):
         self.name, self.restore_url = sprite_name, restore_url
 
     def save(self, comment):
-        r = subprocess.run(["sprite-env", "checkpoints", "create", "--comment", comment[:200]], capture_output=True, text=True, timeout=300)
+        for wait in (3, 5, 8, 13, 21, 0):
+            r = subprocess.run(["sprite-env", "checkpoints", "create", "--comment", comment[:200]], capture_output=True, text=True, timeout=300)
+            if not (r.returncode and wait and "sprite_operation_in_progress" in r.stderr + r.stdout):
+                break
+            time.sleep(wait)        # the timer's look runs for a few seconds every minute, and Fly refuses a save point meanwhile
         if r.returncode:
             raise RuntimeError("the save point failed: " + (r.stderr or r.stdout)[-300:])
         id = self.find_id(r.stdout)

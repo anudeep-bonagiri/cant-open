@@ -106,6 +106,23 @@ def test_reading_the_id_of_a_save_point():
     assert f('{"type":"info"}\n{"type":"complete","id":"v3"}\n') == "v3" and f("Created checkpoint v12\n") == "v12" and f("done") is None
 
 
+def test_a_save_point_waits_for_the_timers_look_to_end(tmp_path, monkeypatch):
+    """Fly refuses one with 409 while a timer's command runs (runs/timer0). A stand-in for sprite-env that is busy twice."""
+    (tmp_path / "sprite-env").write_text(f"""#!/bin/sh
+echo x >> {tmp_path}/calls
+[ $(wc -l < {tmp_path}/calls) -gt ${{BUSY:-2}} ] && echo '{{"id":"v9"}}' && exit 0
+echo 'sprite-env: bridge request failed status=409 body={{"error":{{"code":"sprite_operation_in_progress"}}}}' >&2; exit 1
+""")
+    (tmp_path / "sprite-env").chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tmp_path}:{os.environ['PATH']}")
+    slept = []
+    monkeypatch.setattr("agent.checkpoint.time.sleep", slept.append)
+    assert SpriteCheckpoint("x").save("before: y") == "v9" and slept == [3, 5]
+    monkeypatch.setenv("BUSY", "99")
+    with pytest.raises(RuntimeError, match="in_progress"):
+        SpriteCheckpoint("x").save("before: y")
+
+
 def test_an_upload_to_an_address_the_connector_does_not_have_is_an_error(box):
     with pytest.raises(urllib.error.HTTPError, match="403"):
         Box(box.base, upload_api="/upload/api/2.0").upload("7", "new.txt", b"hello")
