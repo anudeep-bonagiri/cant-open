@@ -363,9 +363,9 @@ class Worker:
             name = stem + os.path.splitext(own)[1].lower() if len(copies) == 1 else own if own.lower().startswith(stem.lower()) else f"{stem} - {own}"
             names.append(self._add(name, data))
             self._keep("copies", names[-1], data)
-        for c in copies[:4]:
+        for c, name in list(zip(copies, names))[:4]:        # the picture goes by the name the person gets, which is where the page looks
             for p in c["previews"][:1]:
-                self._keep("previews", os.path.basename(c["path"]) + ".png", self.machine.get(p)[0])
+                self._keep("previews", name + ".png", self.machine.get(p)[0])
         return self._end("rescued", copies=names, seen=seen, what=words["what_it_was"], went_wrong=words["what_went_wrong"],
                          not_perfect=words["not_perfect"], installed=words["installed"])
 

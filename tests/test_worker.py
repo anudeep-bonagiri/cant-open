@@ -166,6 +166,9 @@ def test_a_recipe_that_makes_something_else_than_the_draft_is_sent_back_once(des
     end, = w.once()
     assert end["outcome"] == "rescued" and "with 3 pages, but the last draft you looked at had 2" in json.dumps(w.model.seen)
     assert "It has three pages now." in (w.box / "letter.old - note.txt").read_text()
+    # The page asks for the picture by the name the person gets (letter.pdf), not by the draft's name (x.pdf).
+    job = end["job"]
+    assert os.listdir(tmp_path / "memory" / "copies") == [f"{job}--letter.pdf"] and os.listdir(tmp_path / "memory" / "previews") == [f"{job}--letter.pdf.png"]
 
 
 def test_second_file_of_a_kind_uses_the_lesson(desk):
