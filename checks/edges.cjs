@@ -42,6 +42,20 @@ const body = page => page.evaluate(() => document.body.innerText.trim());
     if (doubled) no('the same lines after a second press', `"${doubled}" more often than before`);
     await page.close();
 
+    // 2b. The phone is turned, turned back, and the browser's own bar slides away: the disk that is out stands where it stands on a page opened at that size.
+    const sizes = [[390, 788], [844, 390], [390, 844], [1280, 800]];
+    const where = p => p.evaluate(() => { const r = document.querySelector('.disk[aria-pressed=true]').getBoundingClientRect(); return [r.left + scrollX + r.width / 2, r.top + scrollY + r.height / 2].map(Math.round); });
+    const open = async size => { const p = await phone(); await p.setViewportSize({ width: size[0], height: size[1] }); await p.goto(BASE + '/', { waitUntil: 'networkidle' }); await p.waitForTimeout(3000); return p; };
+    const fresh = await Promise.all(sizes.map(async z => { const p = await open(z), at = await where(p); await p.close(); return at; }));
+    page = await open([390, 844]);
+    for (const [n, [width, height]] of sizes.entries()) {
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(1600);
+      const now = await where(page), far = Math.hypot(now[0] - fresh[n][0], now[1] - fresh[n][1]);
+      if (far > 12) no(`the disk at ${fresh[n]} when the screen becomes ${width}x${height}, as on a page opened at that size`, `it is at ${now}`);
+    }
+    await page.close();
+
     // 3. A wrong address is a page with a way home, not raw data.
     page = await phone();
     await page.goto(BASE + '/no-such-page', { waitUntil: 'domcontentloaded' });
@@ -72,7 +86,7 @@ const body = page => page.evaluate(() => document.body.innerText.trim());
     if (await again.isVisible().catch(() => false)) await again.tap();
     await page.getByText(jobs[0].name, { exact: true }).first().waitFor({ state: 'visible', timeout: 20000 }).catch(() => no(`${jobs[0].name} back on the screen within 20 s of the agent answering again`, 'it did not come back'));
 
-    console.log(`PASS edges: at 390 px, ${screen.words} words and the button "${main[0].text}" on the first screen, ${screen.wide} px wide; a second press added nothing; a wrong address leads home; an empty log points to Box; with the agent down it said "${says.slice(0, 70)}" and came back`);
+    console.log(`PASS edges: at 390 px, ${screen.words} words and the button "${main[0].text}" on the first screen, ${screen.wide} px wide; a second press added nothing; turning the phone left the disk in its place; a wrong address leads home; an empty log points to Box; with the agent down it said "${says.slice(0, 70)}" and came back`);
   } finally {
     await browser.close();
   }

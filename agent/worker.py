@@ -3,7 +3,7 @@ import hashlib, json, os, re, time
 
 from .machine import HandsError, MachineLost
 from .memory import Trace
-from .model import CapReached, ModelStopped
+from .model import CapReached, DayCapReached, ModelStopped
 from .prompt import RULES, TOOLS, bad_input
 
 CASE, OUT = "/case", "/case/out"
@@ -55,12 +55,21 @@ class Worker:
         return [i for i in self.inbox.list() if i.id not in skip and not i.name.endswith(NOTE_END)]
 
     def once(self):
-        """One look at the inbox. A job that breaks off stays open and is picked up again at the next look."""
+        """One look at the inbox. A job that breaks off stays open and is picked up again at the next look.
+        When today's money is used, the files that are left wait for tomorrow and get no note."""
         ends = []
         for i in self.pending():
+            if not self.model.budget.open_today():
+                self.say("Today's money is used. The files that are left wait for tomorrow.")
+                break
             try:
                 self.before_each()
                 ends.append(self.handle(i))
+            except DayCapReached as e:
+                self.memory.append("jobs", {"event": "waits", "job": job_id(i), "file": i.id, "why": str(e), "at": time.time()})
+                self.memory.flush()
+                self.say(f"{i.name}: {e}, I go on tomorrow.")
+                break
             except Exception as e:
                 self.memory.append("jobs", {"event": "broke_off", "job": job_id(i), "file": i.id, "why": f"{type(e).__name__}: {str(e)[:300]}", "at": time.time()})
                 self.memory.flush()
@@ -89,9 +98,11 @@ class Worker:
 
     def _job(self, item, job, trace):
         steps = trace.steps()
-        started = next(s["at_s"] for s in steps if s["kind"] == "start")
-        self.job, self.item, self.trace, self.started = job, item, trace, started
-        starts = sum(r["event"] == "start" and r["file"] == item.id for r in self.memory.read("jobs"))
+        self.job, self.item, self.trace = job, item, trace
+        log = [r["event"] for r in self.memory.read("jobs") if r["file"] == item.id]
+        starts = log.count("start") - log.count("waits")        # waiting for tomorrow's money is not a try that failed
+        # The time a job took is the time spent on it: this start, and the steps of any start before it. Not a night in between.
+        self.began, self.earlier = time.time(), sum(s.get("seconds", 0) for s in steps)
         if starts > self.limits.tries + self.limits.restores:
             return self._end("cannot_open", why=f"I started on this {starts - 1} times and was cut off each time, so I stopped.")
         original = self.inbox.fetch(item)
@@ -111,6 +122,8 @@ class Worker:
                 return self._end("already_opens", why=f"This file already opens as it is ({already['type']}), so I left it alone.")
         try:
             return self._think(original, steps)
+        except DayCapReached:
+            raise
         except CapReached as e:
             return self._end("cannot_open", why=f"I stopped before I had a copy I trust: {e}.")
         except ModelStopped as e:
@@ -362,6 +375,8 @@ class Worker:
 
     def _rescued(self, copies, seen, words):
         names, stem = [], os.path.splitext(self.item.name)[0]
+        if any(os.path.splitext(i.name)[0].lower() == stem.lower() for i in self.inbox.list() if i.id != self.item.id):
+            stem = self.item.name       # SMITH.MOM and SMITH.DAD: the ending is what tells them apart, so the copy keeps it
         for c in copies:
             data, _ = self.machine.get(c["path"])
             own = os.path.basename(c["path"])
@@ -388,7 +403,7 @@ class Worker:
         return new.name
 
     def _end(self, outcome, why="", what="", installed="", went_wrong="", not_perfect="", copies=(), seen=()):
-        seconds = round(time.time() - self.started, 1)
+        seconds = round(self.earlier + time.time() - self.began, 1)
         n = [self.item.name, ""]
         if what:
             n += ["What it was", what, ""]

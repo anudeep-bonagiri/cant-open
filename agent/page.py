@@ -5,7 +5,7 @@
   GET /api/jobs/JOB?after=N      the steps of one job, for showing it while it runs
   GET /copies/JOB/NAME, /previews/JOB/NAME      a finished copy, and its picture
 """
-import hashlib, json, mimetypes, os, re, time, urllib.parse
+import calendar, functools, hashlib, json, mimetypes, os, re, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 SITE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "site")
@@ -81,6 +81,16 @@ def lesson_that_worked(steps, outcome):
     return steps[last], outcome == "rescued" and len(ran) == 1 and not ran[0].get("exit") and not any(s["kind"] in AGENT_WENT_ON for s in after)
 
 
+def in_box(names):
+    """What Box itself said was in the folder after the recorded run, for one job: the old file, its copies and the note."""
+    try:
+        with open(os.path.join(SHOW, "..", "box.json"), encoding="utf-8") as f:
+            there = {i["name"]: i["created_at"] for i in json.load(f)}
+    except (OSError, ValueError):
+        return []
+    return [{"name": n, "at": there[n]} for n in names if n in there]
+
+
 def jobs():
     out = {}
     for r in read("jobs"):
@@ -95,11 +105,25 @@ def jobs():
     for j in out.values():
         t = read("trace-" + j["job"])
         first = next((s for s in t if s["kind"] == "bytes"), {})
+        if is_recorded():
+            j["in_box"] = in_box([j.get("name"), *j.get("copies", []), f"{j.get('name')} - note.txt"])
+            if j["tries"] > 1 and t and t[-1]["kind"] == "end":        # the log of that day counts from the first start, with the waits
+                j["seconds"] = round(calendar.timegm(time.strptime(t[-1]["at"], "%Y-%m-%dT%H:%M:%SZ")) - j["at"])
         used, worked = lesson_that_worked(t, j.get("outcome"))
         j.update(first_bytes=first.get("first", ""), as_text=as_text(j.get("name"), first.get("sha256", "")) or first.get("text", ""), bytes=next((s["bytes"] for s in t if s["kind"] == "start"), None),
                  lesson=used["learnt_from"] if worked else None, tried_lesson=used["learnt_from"] if used and not worked and j["state"] == "done" else None,
                  kind=(lessons.get(used["id"] if worked else j["job"]) or {}).get("kind", ""))
     return sorted(out.values(), key=lambda j: -j.get("at", 0))
+
+
+@functools.lru_cache(1)
+def recorded_jobs():
+    return frozenset(j["job"] for j in jobs())
+
+
+def may_show(job):
+    """The log of the recorded run also holds two files that are not on the page. Their addresses are not answered either."""
+    return bool(JOB.fullmatch(job)) and (not is_recorded() or job in recorded_jobs())
 
 
 def step(s):
@@ -168,11 +192,11 @@ class Page(BaseHTTPRequestHandler):
             if parts == ["api", "jobs"]:
                 look = last_look() if LOOKS else None
                 return self.send(200, {"jobs": jobs(), "recorded": is_recorded(), **({"seconds_since_look": max(0, round(time.time() - look))} if look else {})})
-            if parts[:2] == ["api", "jobs"] and len(parts) == 3 and JOB.fullmatch(parts[2]):
+            if parts[:2] == ["api", "jobs"] and len(parts) == 3 and may_show(parts[2]):
                 after = urllib.parse.parse_qs(u.query).get("after", ["0"])[0]
-                steps = [step(s) for s in read("trace-" + parts[2]) if s["n"] > (int(after) if after.isdigit() else 0)]
+                steps = [step(s) for s in read("trace-" + parts[2]) if s["n"] > (int(after) if re.fullmatch(r"[0-9]{1,9}", after) else 0)]
                 return self.send(200, {"steps": steps})
-            if parts[0] in ("copies", "previews") and len(parts) == 3 and JOB.fullmatch(parts[1]):
+            if parts[0] in ("copies", "previews") and len(parts) == 3 and may_show(parts[1]):
                 if "/" in parts[2]:
                     return self.not_here()
                 return self.file(os.path.join(SHOW, parts[0]), f"{parts[1]}--{parts[2]}", True)

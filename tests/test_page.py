@@ -1,5 +1,5 @@
 """The public page: what it shows, and what it must not hand out."""
-import http.client, json, os, threading
+import http.client, json, os, threading, urllib.parse
 from http.server import ThreadingHTTPServer
 
 import pytest
@@ -131,3 +131,24 @@ def test_the_exported_page_gives_the_same_answers(get, tmp_path, monkeypatch):
 def test_the_export_never_reads_a_live_folder(get, tmp_path):
     from scripts.export_page import export
     assert "LETTER.DOC" not in [j["name"] for j in export(str(tmp_path / "out"))]            # SHOW was the made-up live folder
+
+
+def test_an_odd_number_in_the_address_is_answered(get):
+    for n in ("\u00b2", "-1", "", "9" * 400, "x"):
+        code, _, body = get(f"/api/jobs/{get.job}?after={urllib.parse.quote(n)}")
+        assert code == 200 and "steps" in json.loads(body)
+
+
+def test_a_recorded_run_answers_only_for_the_files_it_lists(get, monkeypatch):
+    monkeypatch.setattr(page, "SHOW", page.RECORDED)
+    listed = {j["job"] for j in json.loads(get("/api/jobs")[2])["jobs"]}
+    others = {r["job"] for r in page.read("jobs")} - listed
+    assert others and all(get(f"/api/jobs/{j}")[0] == 404 for j in others) and all(get(f"/api/jobs/{j}")[0] == 200 for j in listed)
+    assert get("/copies/NAMEADD-DOC-201b8f46/NAMEADD.pdf")[0] == 404 and get("/copies/XMAIL-DOC-a190de1c/XMAIL.pdf")[0] == 200
+
+
+def test_the_time_of_a_job_that_was_started_again(get, monkeypatch):
+    """PS.MR.SUN: two starts that broke off, then one that took 66 seconds. The time shown is that start's."""
+    monkeypatch.setattr(page, "SHOW", page.RECORDED)
+    j = next(j for j in json.loads(get("/api/jobs")[2])["jobs"] if j["name"] == "PS.MR.SUN")
+    assert (j["tries"], j["seconds"]) == (3, 66) and [b["name"] for b in j["in_box"]] == ["PS.MR.SUN", "PS.MR.png", "PS.MR.SUN - note.txt"]

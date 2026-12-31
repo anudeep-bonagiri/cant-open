@@ -11,7 +11,7 @@ cd "$(dirname "$0")/.."
 ORG="${FLY_ORG:-personal}"; NAME="${SPRITE_NAME:-cant-open}"
 case "${1:-}" in
 on)
-  COPYFILE_DISABLE=1 tar czf - --no-xattrs --exclude __pycache__ agent/__init__.py agent/page.py agent/serve_page.sh agent/site runs/timer1/memory runs/timer1/in \
+  COPYFILE_DISABLE=1 tar czf - --no-xattrs --exclude __pycache__ agent/__init__.py agent/page.py agent/serve_page.sh agent/site runs/timer1/memory runs/timer1/in runs/timer1/box.json \
     | fly sprites exec -o "$ORG" -s "$NAME" --stdin --timeout 120s -- sh -c '
       set -e; T=$(mktemp -d); tar xzf - -C "$T"; sudo rm -rf /opt/cant-open-page; sudo mkdir /opt/cant-open-page; sudo cp -r "$T/agent" "$T/runs" /opt/cant-open-page/
       sudo chown -R root:root /opt/cant-open-page; sudo chmod -R a+rX,go-w /opt/cant-open-page; rm -r "$T"; echo copied'

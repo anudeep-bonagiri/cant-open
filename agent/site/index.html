@@ -191,9 +191,9 @@
 <main class="scene" id="scene">
   <header class="head">
     <p class="brand">Can't Open</p>
-    <h1>Dead family files come back as PDFs and MP4s</h1>
+    <h1>Dead old files come back as PDFs and MP4s</h1>
     <p class="lead">Drop one in Box. A copy you can read lands beside it.</p>
-    <p class="proof" id="proof" hidden><a href="https://github.com/anudeep-bonagiri/cant-open/blob/master/docs/PROOF.md">20 files in old formats: LibreOffice made 0 readable, this agent 18.</a></p>
+    <p class="proof" id="proof" hidden><a href="https://github.com/anudeep-bonagiri/cant-open/blob/master/docs/PROOF.md">Of 20 files in formats LibreOffice can't read, this agent opened 18.</a></p>
     <p class="proof when" id="where" hidden></p>
     <p class="acts"><button class="go" id="go" type="button" hidden>Pull a disk</button><button class="what" id="what" type="button" aria-label="The steps the agent took">The steps</button></p>
     <p class="status" id="status" role="status" hidden></p>
@@ -233,7 +233,7 @@
   </div>
 </main>
 <p class="record" id="record" hidden></p>
-<p class="record" id="need" hidden>WordStar alone had sold 650,000 copies by the fall of 1983 (<a href="https://en.wikipedia.org/wiki/WordStar">Wikipedia</a>). Of 20 files in old formats, LibreOffice made 0 readable and this agent 18. That test ran on a separate computer, before the agent moved to its Sprite.</p>
+<p class="record" id="need" hidden>WordStar alone had sold 650,000 copies by the fall of 1983 (<a href="https://en.wikipedia.org/wiki/WordStar">Wikipedia</a>). The test: 20 files in ten old formats, picked because LibreOffice can't read them. LibreOffice opened 0 and this agent 18, on a separate computer, before the agent moved to its Sprite.</p>
 <article class="sheet" id="sheet" hidden></article>
 <section class="all" id="all" hidden></section>
 <p class="foot">The agent lives on a Fly.io Sprite. Claude picks each step and is reached through a Sprites connector, so no key sits on the machine that opens strange files. In the list of steps, lines in dark type are the agent's own words. <a href="https://github.com/anudeep-bonagiri/cant-open">The code and every recorded run</a></p>
@@ -441,6 +441,7 @@ function box() {
     S.set(j.job, s);
     return b;
   }));
+  for (const s of S.values()) paint(s);        // new disks stand where the old ones stood, so what is measured is the real place
   measure();
   next();
   // Alive on arrival: one disk stands halfway out, and then comes out by itself (see load). With nothing to show it stays there and shifts now and then.
@@ -659,10 +660,13 @@ async function show(id, byItself) {
   if (j.by === 'timer' && j.in_box_at && j.at) {
     // The wait is to the first start. A job that broke off was picked up again by a later look, and that is said and not counted as waiting.
     const waited = secs(Math.round((j.first_at || j.at) - Date.parse(j.in_box_at) / 1000)), nth = ['', '', 'second', 'third', 'fourth'][j.tries] || `${j.tries}th`;
-    const how = j.tries > 1
+    const how = j.tries > 1 && recorded && j.state === 'done'
+      ? `The timer first started the agent ${waited} later. ${j.tries === 2 ? 'That start' : 'The first ' + (j.tries === 3 ? 'two' : j.tries - 1) + ' starts'} broke off on a mistake in the agent's code. The code was fixed, and the timer's ${nth} start did the job in ${secs(j.seconds)}. The note counts from the first start.`
+      : j.tries > 1
       ? `The timer first started the agent ${waited} later. That run broke off${j.tries === 2 ? '' : j.tries === 3 ? ' twice' : ` ${j.tries - 1} times`}, and the ${nth} start ${j.state === 'done' ? 'finished the job' : 'is running now'}.`
       : `The timer woke the Sprite and the agent started ${waited} later.`;
-    parts.push(el('p', 'file', `Put in Box at ${clock(Date.parse(j.in_box_at) / 1000)}. ${how} Nobody started it.`));
+    parts.push(el('p', 'file', `Put in Box at ${clock(Date.parse(j.in_box_at) / 1000)}. ${how}${j.tries > 1 ? '' : ' Nobody started it.'}`));
+    if ((j.in_box || []).length > 1) parts.push(el('p', 'file', `In the Box folder afterwards: ${j.in_box.map(b => `${b.name}, ${clock(Date.parse(b.at) / 1000).replace(' Central', '')}`).join('; ')}.`));
   }
 
   if (j.state !== 'done') parts.push(el('h2', '', 'The agent is working on this file now'), el('p', '', 'Its steps appear below as it takes them.'));

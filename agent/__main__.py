@@ -74,6 +74,9 @@ def look():
         f.write(json.dumps({"at": at, "by": os.environ.get("CANT_OPEN_STARTED_BY") or "hand", "new": new, **({} if w else {"busy": True})}, ensure_ascii=False) + "\n")
     if not new:
         return print("nothing new" if w else "still busy with an earlier file")
+    from .model import Budget
+    if not Budget(w.memory).open_today():
+        return print(f"today's money is used, so {len(new)} files wait for tomorrow")
     keep_awake("--for", "55m")      # before this ends: a Sprite sleeps when nothing uses it, and a running program does not count
     w.lock.close()
     with open("/tmp/cant-open.log", "a") as log:

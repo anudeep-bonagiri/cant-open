@@ -1,6 +1,6 @@
 """The agent's own logic, with a scripted stand-in for the model and a temporary folder standing in for the machine.
 Nothing here is a result: it tests the rules around the model, not whether files can be opened."""
-import hashlib, json, os, shutil, subprocess
+import hashlib, json, os, shutil, subprocess, time
 from types import SimpleNamespace as NS
 
 import pytest
@@ -9,7 +9,7 @@ from agent import check
 from agent.checkpoint import Checkpoint
 from agent.inbox import LocalFolderInbox
 from agent.memory import LocalFolderMemory
-from agent.model import Budget, CapReached, Claude, cost
+from agent.model import Budget, CapReached, Claude, DayCapReached, cost
 from agent.worker import Limits, Worker, safe_name
 
 GOOD = "dear family, " + "we are all well and the snow is deep and the dog is asleep by the fire " * 3
@@ -218,10 +218,11 @@ def test_a_job_that_keeps_breaking_off_ends_with_an_honest_no(desk):
 
 def test_a_name_that_is_taken_is_never_replaced(desk):
     w = desk([finish(f'echo "{GOOD}" > "$OUT/x.txt"')])
-    (w.box / "letter.txt").write_text(GOOD)                     # opens as it is, and is somebody's
+    for n in ("letter.txt", "letter.old.txt"):                  # open as they are, and are somebody's
+        (w.box / n).write_text(GOOD)
     ends = {e["name"]: e for e in w.once()}
-    assert ends["letter.old"]["copies"] == ["letter (2).txt"] and ends["letter.txt"]["outcome"] == "already_opens"
-    assert (w.box / "letter.txt").read_text() == GOOD
+    assert ends["letter.old"]["copies"] == ["letter.old (2).txt"] and ends["letter.txt"]["outcome"] == ends["letter.old.txt"]["outcome"] == "already_opens"
+    assert (w.box / "letter.txt").read_text() == (w.box / "letter.old.txt").read_text() == GOOD
 
 
 def test_off_limits_places_are_refused(desk):
@@ -278,3 +279,37 @@ def test_caps_stop_the_next_call(tmp_path):
 def test_a_model_without_a_known_price_is_refused(tmp_path):
     with pytest.raises(ValueError):
         Claude(Budget(LocalFolderMemory(str(tmp_path))), model="claude-something-new", client=NS())
+
+
+def test_when_todays_money_is_used_the_other_files_wait_for_tomorrow(desk):
+    """A box of old disks is more than one day's money. A file the agent never really tried must not get "I could not open this"."""
+    w = desk([])
+    (w.box / "second.old").write_bytes(ODD + b"2")
+    w.model.budget.per_day = 0.02
+    w.memory.append("spend", {"day": time.strftime("%Y-%m-%d", time.gmtime()), "job": "earlier", "dollars": 0.02, "what": "step"})
+    assert w.once() == [] and not w.memory.read("jobs") and len(w.pending()) == 2 and sorted(os.listdir(w.box)) == ["letter.old", "second.old"]
+    w.model.budget.per_day = 5                                                  # the next day
+    w.model.calls = [finish(f'echo "{GOOD}" > "$OUT/x.txt"')] * 2
+    assert [e["outcome"] for e in w.once()] == ["rescued", "rescued"] and w.pending() == []
+
+
+def test_a_job_cut_off_by_the_days_money_goes_on_the_next_day(desk):
+    w = desk([])
+
+    def used_up(*a, **k):
+        raise DayCapReached("today's money is used")
+    step, w.model.step = w.model.step, used_up
+    for _ in range(8):                                                          # more looks than the number of starts that ends a job
+        assert w.once() == []
+    assert [i.name for i in w.pending()] == ["letter.old"]
+    w.model.step, w.model.calls = step, [finish(f'echo "{GOOD}" > "$OUT/x.txt"')]
+    assert w.once()[0]["outcome"] == "rescued"
+
+
+def test_files_that_differ_only_in_their_ending_keep_it(desk):
+    """On an old disk the ending is often part of the name: SMITH.MOM and SMITH.DAD are two letters."""
+    w = desk([finish(f'echo "{GOOD}" > "$OUT/x.txt"')] * 3)
+    os.remove(w.box / "letter.old")
+    for n in ("SMITH.MOM", "SMITH.DAD", "XMAIL.DOC"):
+        (w.box / n).write_bytes(ODD + n.encode())
+    assert sorted(c for e in w.once() for c in e["copies"]) == ["SMITH.DAD.txt", "SMITH.MOM.txt", "XMAIL.txt"]

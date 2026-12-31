@@ -16,6 +16,10 @@ class CapReached(Exception):
     pass
 
 
+class DayCapReached(CapReached):
+    """Today's money is used. Says nothing about the file: it waits, and the agent goes on with it tomorrow."""
+
+
 class ModelStopped(Exception):
     """The model gave no usable answer. Says nothing about the file."""
 
@@ -34,6 +38,10 @@ class Budget:
 
     def left(self, job):
         return min(self.per_file - self.spent(job), self.per_day - self.spent())
+
+    def open_today(self):
+        """Is there enough of today's money left to start on a file? Below a third of one file's cap it would only be cut off."""
+        return self.per_day - self.spent() >= self.per_file / 3
 
     def add(self, job, dollars, what):
         self.memory.append("spend", {"day": time.strftime("%Y-%m-%d", time.gmtime()), "job": job, "dollars": round(dollars, 6), "what": what})
@@ -78,8 +86,10 @@ class Claude:
     def _call(self, job, what, max_tokens, **kw):
         room = self.budget.left(job)
         most = int(room / (PRICES[self.model][1] / 1e6))       # so even a full answer stays under the cap
+        if most < 1500 and self.budget.per_day - self.budget.spent() <= self.budget.per_file - self.budget.spent(job):
+            raise DayCapReached(f"today's money is used (${self.budget.per_day:.2f} a day)")
         if most < 1500:
-            raise CapReached(f"the spending cap was reached (${self.budget.per_file:.2f} a file, ${self.budget.per_day:.2f} a day)")
+            raise CapReached(f"the spending cap was reached (${self.budget.per_file:.2f} a file)")
         t0 = time.monotonic()
         r = self.client.beta.messages.create(model=self.model, max_tokens=min(max_tokens, most), betas=[FALLBACK_BETA],
                                              fallbacks="default", cache_control={"type": "ephemeral"}, **kw)
