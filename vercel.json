@@ -1,0 +1,43 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "python3 scripts/export_page.py _out/hackathon/hack-mas https://anudeepb.tech/hackathon/hack-mas && cp _out/hackathon/hack-mas/404.html _out/404.html",
+  "outputDirectory": "_out",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/hackathon/hack-mas",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/hackathon/hack-mas/api/jobs",
+      "destination": "/hackathon/hack-mas/api/jobs.json"
+    },
+    {
+      "source": "/hackathon/hack-mas/api/jobs/:job",
+      "destination": "/hackathon/hack-mas/api/jobs/:job.json"
+    }
+  ]
+}
