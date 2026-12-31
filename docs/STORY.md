@@ -70,7 +70,7 @@ This matters here, because the agent opens files from strangers. My first real r
 **Algorithms and rules**
 
 - **File signature detection:** the first 192 bytes and the last 48 go to the model, because a name like `.DOC` can be wrong (`_first_message` in `agent/worker.py`)
-- **Edit distance of one, against a word list:** a page passes when 90% of its plain words are in SCOWL. If 5 or more longer words are missing, and 60% of them turn real when you add one letter, the copy is refused. That's for pages that lost letters, like "fortun" and "disgrac". When it can't tell, the look below decides (`judge_words` in `agent/check.py`)
+- **Edit distance of one, against a word list:** a page passes when 90% of its plain words are in SCOWL. If 5 or more longer words are missing, and 60% of them turn real when you add one letter, or 70% are one changed letter away, the copy is refused. That's for pages that lost letters, like "fortun" and "disgrac". It's also refused when over 2% of the characters are control codes. When it can't tell, the look below decides (`judge_words` in `agent/check.py`)
 - **Histogram test for blank pages:** if under 0.05% of a page differs from its most common shade, it's blank (`ink` in `agent/check.py`)
 - **RMS loudness:** sound quieter than -60 dB counts as silent (`loudness` in `agent/check.py`)
 - **Blind second look:** a separate Claude call has to answer readable, damaged or unsure. Only readable goes through (`look` in `agent/model.py`)
@@ -101,7 +101,7 @@ For the first and the last of these, I wrote the pass mark down before the run.
 
 ## What I learned
 
-- **Let the agent keep the recipe, not only the tool.** That's why the second WordStar file takes seconds. A recipe is kept only after its copy passed every check.
+- **Let the agent keep the recipe, not only the tool.** `use_lesson` in `agent/worker.py` reruns it, which is why the second WordStar file takes seconds. A recipe is kept only after its copy passed every check.
 - **Test it the way a person would use it.** It worked while I started it by hand. Dropping a file in Box and walking away is what found the checkpoint problem.
 
 ## Limits
