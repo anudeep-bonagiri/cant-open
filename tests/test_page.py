@@ -66,3 +66,23 @@ def test_a_strangers_page_is_shown_as_text(get):
 @pytest.mark.parametrize("path", ["/copies/{j}/..%2f..%2f..%2fsecret.txt", "/copies/{j}/link.txt", "/copies/..%2f/secret.txt", "/%2e%2e/%2e%2e/page.py", "/..%2fpage.py", "/api/jobs/..%2f..%2fsecret", "/api/nope"])
 def test_nothing_outside_the_folder(get, path):
     assert get(path.format(j=get.job))[0] == 404
+
+
+@pytest.mark.parametrize("after, outcome, worked", [
+    ([("recipe", 0), ("check", None), ("look", None)], "rescued", True),
+    ([("recipe", 1), ("command", 0), ("recipe", 0)], "rescued", False),      # the kept recipe failed, another tool did it
+    ([("recipe", 0), ("command", 0), ("recipe", 0)], "rescued", False),      # it ran, its copy was not good enough
+    ([("recipe", 1), ("recipe", 0)], "rescued", False),                      # a new recipe straight after the failed one
+    ([("recipe", 1)], "cannot_open", False),
+    ([("recipe", 0)], "cannot_open", False),
+    ([], "rescued", False)])
+def test_a_kept_recipe_gets_credit_only_when_it_made_the_copy(after, outcome, worked):
+    steps = [{"kind": "start"}, {"kind": "lesson", "id": "a", "learnt_from": "FIRST.DOC"}] + [{"kind": k, **({} if e is None else {"exit": e})} for k, e in after]
+    used, ok = page.lesson_that_worked(steps, outcome)
+    assert (used["learnt_from"], ok) == ("FIRST.DOC", worked)
+
+
+def test_only_the_last_kept_recipe_counts():
+    steps = [{"kind": "lesson", "learnt_from": "A"}, {"kind": "recipe", "exit": 1}, {"kind": "lesson", "learnt_from": "B"}, {"kind": "recipe", "exit": 0}]
+    assert page.lesson_that_worked(steps, "rescued") == (steps[2], True)
+    assert page.lesson_that_worked([{"kind": "command"}], "rescued") == (None, False)

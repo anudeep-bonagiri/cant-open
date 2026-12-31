@@ -427,7 +427,7 @@ function stepLine(s, j) {
   else if (s.kind === 'command') {
     li.append(el('span', 'own', s.why || 'Ran a command.'));
     if (s.exit) li.append(el('span', 'bad', ` That did not work (exit ${s.exit}).`));
-    if (s.purpose === 'install') ours(' This installed something on the Sprite.');
+    if (s.purpose === 'install') ours(s.exit ? ' It was meant to install something.' : ' The agent ran this to install something on the Sprite.');
     const d = el('details');
     d.append(el('summary', '', 'The command it ran'), el('pre', '', '$ ' + (s.command || '') + (s.output ? '\n\n' + (s.output.length >= 400 ? '...' : '') + s.output : '')));
     li.append(d);
@@ -539,6 +539,12 @@ async function show(id) {
     const box = el('div', 'learnt'), p = el('p');
     p.append('It had seen this kind of file before. It used what it learnt from ', first ? link(first) : j.lesson,
       `, so this one took ${secs(j.seconds)}.`, first && first.seconds != null ? ` ${first.name} took ${secs(first.seconds)}, because the agent had to find a tool first. The tool stayed on the Sprite.` : '');
+    box.append(stone(), p);
+    parts.push(box);
+  } else if (j.tried_lesson) {
+    const from = jobs.find(x => x.name === j.tried_lesson), box = el('div', 'learnt'), p = el('p');
+    p.append('It first tried what it had learnt from ', from ? link(from) : j.tried_lesson,
+      j.outcome === 'rescued' ? '. That did not work for this file, so it looked for another way.' : '. That did not work for this file.');
     box.append(stone(), p);
     parts.push(box);
   } else if (later.length && j.outcome === 'rescued') {
