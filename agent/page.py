@@ -48,6 +48,22 @@ def read(stream):
         return []
 
 
+AGENT_WENT_ON = {"command", "web", "refused_copy", "restore", "save_point"}   # after a kept recipe, these mean it was not enough
+
+
+def lesson_that_worked(steps, outcome):
+    """The kept recipe this job tried last, and whether it made the copy a person gets.
+
+    It did only when the job was rescued by that very recipe: it ran once, without an error, and the agent did
+    nothing else afterwards. If it failed and the agent then found another way, or gave up, it gets no credit."""
+    last = max((i for i, s in enumerate(steps) if s["kind"] == "lesson"), default=None)
+    if last is None:
+        return None, False
+    after = steps[last + 1:]
+    ran = [s for s in after if s["kind"] == "recipe"]
+    return steps[last], outcome == "rescued" and len(ran) == 1 and not ran[0].get("exit") and not any(s["kind"] in AGENT_WENT_ON for s in after)
+
+
 def jobs():
     out = {}
     for r in read("jobs"):
@@ -60,9 +76,10 @@ def jobs():
     for j in out.values():
         t = read("trace-" + j["job"])
         first = next((s for s in t if s["kind"] == "bytes"), {})
-        used = next((s for s in t if s["kind"] == "lesson"), None)
+        used, worked = lesson_that_worked(t, j.get("outcome"))
         j.update(first_bytes=first.get("first", ""), as_text=as_text(j.get("name")), bytes=next((s["bytes"] for s in t if s["kind"] == "start"), None),
-                 lesson=used and used["learnt_from"], kind=(lessons.get(used["id"] if used else j["job"]) or {}).get("kind", ""))
+                 lesson=used["learnt_from"] if worked else None, tried_lesson=used["learnt_from"] if used and not worked and j["state"] == "done" else None,
+                 kind=(lessons.get(used["id"] if worked else j["job"]) or {}).get("kind", ""))
     return sorted(out.values(), key=lambda j: -j.get("at", 0))
 
 
