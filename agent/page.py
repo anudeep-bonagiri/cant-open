@@ -108,8 +108,11 @@ class Page(BaseHTTPRequestHandler):
                 return self.send(200, {"steps": steps})
             if parts[0] in ("copies", "previews") and len(parts) == 3 and JOB.fullmatch(parts[1]):
                 return self.file(os.path.join(SHOW, parts[0]), f"{parts[1]}--{parts[2]}", True) if "/" not in parts[2] else self.send(404, {"error": "not here"})
-            if len(parts) == 1:
+            if len(parts) == 1 and os.path.isfile(os.path.join(SITE, parts[0])):
                 return self.file(SITE, parts[0], False)
+            if len(parts) == 1:           # a wrong address gets a page with a way home, not raw data
+                with open(os.path.join(SITE, "404.html"), "rb") as f:
+                    return self.send(404, f.read(), "text/html; charset=utf-8")
             self.send(404, {"error": "not here"})
         except (BrokenPipeError, ConnectionResetError):
             pass
