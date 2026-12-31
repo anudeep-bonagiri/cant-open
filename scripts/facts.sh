@@ -66,7 +66,10 @@ def save_points(memory):
 sprite = ends("runs/sprite1/try/memory/jobs.jsonl")
 box = ends("runs/box1/memory/jobs.jsonl")
 tested = {r["name"] for r in after}
-developed = {r["name"] for path in glob.glob("runs/dev*/results.jsonl") for r in lines(path)}
+# The development runs are not in git. docs/PROOF.md names their files, in a line written before the test.
+import re
+listed = next(l for l in open("docs/PROOF.md", encoding="utf-8") if "Development used other files" in l)
+developed = set(re.findall(r"[\w.-]+\.\w+|\b[A-Z]{4,}\b", listed.split("Development used other files", 1)[1]))
 sprite_pairs = []
 for where, memory, rows in (("a folder on the Sprite", "runs/sprite1/try/memory", sprite), ("Box", "runs/box1/memory", box)):
     a, b = rows[0], rows[1]
@@ -95,7 +98,7 @@ for p in sprite_pairs:
           f"Save points v{p['save_points'][0]} to v{p['save_points'][-1]}.")
 late = sprite_pairs[1]
 print(f"  The limits: this is one kind, WordStar, not {len(sprite_pairs)} separate tests. "
-      f"{late['second']} {'was' if late['second_used_in_development'] else 'was not'} used in development (runs/dev*). "
+      f"{late['second']} {'is' if late['second_used_in_development'] else 'is not'} on the list of files used in development and {'is' if late['second'] in tested else 'is not'} one of the 20 (docs/PROOF.md). "
       f"The Box run began {minutes_between} minutes after the folder run ended, on the same Sprite with the same disk (the save point numbers carry on), "
       f"so its first time is not a clean first time: tools and package files from the folder run were still there. Its own notes were new, so it still had to work the kind out.")
 print(f"  Files on the Sprite from the folder: {len(sprite)}, {sum(r['outcome'] == 'rescued' for r in sprite)} opened. From Box: {len(box)}, {sum(r['outcome'] == 'rescued' for r in box)} opened, the same two WordStar files again.")
