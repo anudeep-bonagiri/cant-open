@@ -135,8 +135,8 @@ class Page(BaseHTTPRequestHandler):
             self.wfile.write(body)
 
     def not_here(self):
-        """A wrong address gets a page with a way home. Only the data addresses under /api answer with data."""
-        if self.path.startswith("/api/"):
+        """A wrong address gets a page with a way home. Under /api a program gets data, and a person's browser still gets the page."""
+        if self.path.startswith("/api/") and "text/html" not in self.headers.get("Accept", ""):
             return self.send(404, {"error": "not here"})
         with open(os.path.join(SITE, "404.html"), "rb") as f:
             self.send(404, f.read(), "text/html; charset=utf-8")

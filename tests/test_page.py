@@ -82,6 +82,8 @@ def test_a_wrong_address_is_a_page_with_a_way_home(get, path):
 def test_a_wrong_data_address_answers_with_data(get):
     code, h, body = get("/api/nope")
     assert code == 404 and json.loads(body) == {"error": "not here"}
+    code, h, body = get("/api/nope", Accept="text/html,application/xhtml+xml")            # someone typed it into a browser
+    assert code == 404 and h["Content-Type"].startswith("text/html") and b'<a href="/">' in body
 
 
 @pytest.mark.parametrize("after, outcome, worked", [
