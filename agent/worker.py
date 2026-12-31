@@ -104,7 +104,8 @@ class Worker:
         self.machine.new_case()
         self.machine.put(self.path, original)
         if not any(s["kind"] == "bytes" for s in steps):
-            trace.add("bytes", sha256=hashlib.sha256(original).hexdigest(), first=original[:32].hex(" "))
+            from .page import text_of      # what a laptop shows for the file today, kept so the page can show it beside the copy
+            trace.add("bytes", sha256=hashlib.sha256(original).hexdigest(), first=original[:32].hex(" "), text=text_of(original))
             already = self.machine.check([self.path]).get("copies", [{}])[0]
             if already.get("ok") and (already["type"] != "text" or (already.get("words") or {}).get("verdict") == "good"):
                 return self._end("already_opens", why=f"This file already opens as it is ({already['type']}), so I left it alone.")

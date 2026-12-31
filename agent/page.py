@@ -5,7 +5,7 @@
   GET /api/jobs/JOB?after=N      the steps of one job, for showing it while it runs
   GET /copies/JOB/NAME, /previews/JOB/NAME      a finished copy, and its picture
 """
-import json, mimetypes, os, re, urllib.parse
+import hashlib, json, mimetypes, os, re, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 SITE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "site")
@@ -25,14 +25,23 @@ SAFE = {".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg", ".
 JOB = re.compile(r"[A-Za-z0-9._-]{1,120}")
 
 
-def as_text(name):
-    """The start of the old file as a laptop shows it today: the same bytes read as plain text. Only when the old file sits beside the log, as it does in the recorded run."""
+def text_of(raw):
+    """The start of an old file as a laptop shows it today: the same bytes read as plain text, with nothing that cannot be printed."""
+    raw = raw[:4096].lstrip(b" \r\n\t")[:360]
+    return " ".join("".join(c if c.isprintable() else " " for c in raw.decode("cp1252", "replace")).split())
+
+
+def as_text(name, sha256=""):
+    """That text for one job's old file, when the file sits beside the log, as it does in the recorded run.
+    A file whose bytes are not the ones the agent wrote down for the job is not shown."""
     path = os.path.join(SHOW, "..", "in", os.path.basename(name or "-"))
     if not os.path.isfile(path) or os.path.islink(path):
         return ""
     with open(path, "rb") as f:
-        raw = f.read(4096).lstrip(b" \r\n\t")[:360]
-    return " ".join("".join(c if c.isprintable() else " " for c in raw.decode("cp1252", "replace")).split())
+        raw = f.read(32 * 1024 * 1024)
+    if len(sha256) == 64 and hashlib.sha256(raw).hexdigest() != sha256:
+        return ""
+    return text_of(raw)
 
 
 def read(stream):
@@ -64,7 +73,7 @@ def jobs():
     for r in read("jobs"):
         j = out.setdefault(r["job"], {"job": r["job"], "state": "working"})
         if r["event"] == "start":
-            j.update(name=r["name"], at=r["at"], by=r.get("by", ""), in_box_at=r.get("in_box_at", ""), tries=j.get("tries", 0) + 1, state="working")
+            j.update(name=r["name"], at=r["at"], first_at=j.get("first_at", r["at"]), by=r.get("by", ""), in_box_at=r.get("in_box_at", ""), tries=j.get("tries", 0) + 1, state="working")
         elif r["event"] == "end":
             j.update({k: r[k] for k in ("name", "outcome", "seconds", "copies", "what_it_was", "why")}, state="done")
     if is_recorded():       # the same log also holds two files from earlier that day, when a person started the agent
@@ -74,7 +83,7 @@ def jobs():
         t = read("trace-" + j["job"])
         first = next((s for s in t if s["kind"] == "bytes"), {})
         used, worked = lesson_that_worked(t, j.get("outcome"))
-        j.update(first_bytes=first.get("first", ""), as_text=as_text(j.get("name")), bytes=next((s["bytes"] for s in t if s["kind"] == "start"), None),
+        j.update(first_bytes=first.get("first", ""), as_text=as_text(j.get("name"), first.get("sha256", "")) or first.get("text", ""), bytes=next((s["bytes"] for s in t if s["kind"] == "start"), None),
                  lesson=used["learnt_from"] if worked else None, tried_lesson=used["learnt_from"] if used and not worked and j["state"] == "done" else None,
                  kind=(lessons.get(used["id"] if worked else j["job"]) or {}).get("kind", ""))
     return sorted(out.values(), key=lambda j: -j.get("at", 0))
@@ -163,6 +172,7 @@ class Page(BaseHTTPRequestHandler):
 
 
 def main():
-    port = int(os.environ.get("PORT", "8080"))
-    print(f"the page is on port {port}", flush=True)
-    ThreadingHTTPServer(("0.0.0.0", port), Page).serve_forever()
+    # On your own computer only this computer can open it. On the Sprite, PORT is set and Fly's front door has to reach it.
+    host, port = ("0.0.0.0" if os.environ.get("PORT") else "127.0.0.1"), int(os.environ.get("PORT", "8080"))
+    print(f"the page is on http://{host}:{port}", flush=True)
+    ThreadingHTTPServer((host, port), Page).serve_forever()
