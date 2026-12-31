@@ -104,7 +104,22 @@ print(f"  The limits: this is one kind, WordStar, not {len(sprite_pairs)} separa
       f"The Box run began {minutes_between} minutes after the folder run ended, on the same Sprite with the same disk (the save point numbers carry on), "
       f"so its first time is not a clean first time: tools and package files from the folder run were still there. Its own notes were new, so it still had to work the kind out.")
 print(f"  Files on the Sprite from the folder: {len(sprite)}, {sum(r['outcome'] == 'rescued' for r in sprite)} opened. From Box: {len(box)}, {sum(r['outcome'] == 'rescued' for r in box)} opened, the same two WordStar files again.")
+# From Box with nobody starting the agent (docs/PROOF.md, "The timer"). The seconds are from the last start of a job to its end.
+import calendar, datetime, time
+timer_files, memory = [], "runs/timer1/memory"
+rows = lines(f"{memory}/jobs.jsonl")
+for e in (r for r in rows if r["event"] == "end"):
+    s = [r for r in rows if r["event"] == "start" and r["job"] == e["job"]]
+    if s[0].get("by") != "timer":
+        continue
+    over = calendar.timegm(time.strptime([t for t in lines(f"{memory}/trace-{e['job']}.jsonl") if t["kind"] == "end"][-1]["at"], "%Y-%m-%dT%H:%M:%SZ"))
+    timer_files.append({"file": e["name"], "outcome": e["outcome"], "copies": e["copies"], "starts": len(s), "seconds": e["seconds"] if len(s) == 1 else round(over - s[-1]["at"]),
+                        "waited": round(s[0]["at"] - datetime.datetime.fromisoformat(s[0]["in_box_at"]).timestamp()), "kept_recipe": kept(memory, e["job"])})
+print(f"From Box, started by the timer and nobody else: {len(timer_files)} files, {sum(t['outcome'] == 'rescued' for t in timer_files)} opened (python3 checks/timer.py counts the test itself).")
+for t in timer_files:
+    print(f"  {t['file']}: started {t['waited']} s after Box had it, {t['seconds']} s{' (kept recipe)' if t['kept_recipe'] else ''}{'' if t['starts'] == 1 else ', on start number ' + str(t['starts'])}")
 print(json.dumps({
+    "timer_files": timer_files,
     "files": len(after), "kinds": len(kinds),
     "opened_before_libreoffice": opened, "libreoffice_made_a_pdf": made, "libreoffice_passed_checker": passed, "libreoffice_looked_at": looked, "before_tool": before[0]["tool"], "before_where": before[0]["where"],
     "opened_after": rescued, "lesson_pairs": len(pairs),

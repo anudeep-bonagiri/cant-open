@@ -50,10 +50,9 @@ def test_the_page_and_whether_the_run_is_a_recorded_one(get, monkeypatch):
     code, h, body = get("/")
     assert code == 200 and h["Content-Type"].startswith("text/html") and b"<button" in body
     d = json.loads(get("/api/jobs")[2])
-    assert d["recorded"] is False and d["also_box"] == []
+    assert d["recorded"] is False
     monkeypatch.setattr(page, "SHOW", page.RECORDED)
     d = json.loads(get("/api/jobs")[2])
-    assert d["also_box"] == ["NAMEADD.DOC", "QSO.DOC"]            # the two the Box run's own log says it opened
     assert d["recorded"] is True and all(os.path.isfile(os.path.join(page.RECORDED, "copies", f"{j['job']}--{c}")) for j in d["jobs"] for c in j["copies"])
 
 
@@ -106,18 +105,14 @@ def test_only_the_last_kept_recipe_counts():
     assert page.lesson_that_worked([{"kind": "command"}], "rescued") == (None, False)
 
 
-def test_a_file_recorded_again_shows_its_later_run_and_the_page_says_so(get, monkeypatch):
+def test_the_recorded_page_shows_only_files_the_timer_brought_in(get, monkeypatch):
     monkeypatch.setattr(page, "SHOW", page.RECORDED)
-    d = json.loads(get("/api/jobs")[2])
-    by = {j["name"]: j for j in d["jobs"]}
-    later = {r["name"]: r for r in page.read_one(page.AGAIN, "jobs") if r["event"] == "end"}
-    assert d["opened_again"] == sorted(later) and len(by) == 4
-    for name, r in later.items():
-        assert by[name]["seconds"] == r["seconds"] and by[name]["what_it_was"] == r["what_it_was"]
-        steps = json.loads(get("/api/jobs/" + r["job"])[2])["steps"]
-        assert len(steps) == len(page.read_one(page.AGAIN, "trace-" + r["job"]))
-        with open(os.path.join(page.AGAIN, "copies", f"{r['job']}--{r['copies'][0]}"), "rb") as f:
-            assert get(f"/copies/{r['job']}/{r['copies'][0]}")[2] == f.read()
+    rows = page.read("jobs")
+    by_hand = {r["job"] for r in rows if r["event"] == "start" and r.get("by") != "timer"}
+    shown = json.loads(get("/api/jobs")[2])["jobs"]
+    assert by_hand and shown and not by_hand & {j["job"] for j in shown}
+    assert all(j["by"] == "timer" and j["in_box_at"] and j["as_text"] is not None for j in shown)
+    assert {j["job"] for j in shown} == {r["job"] for r in rows if r["event"] == "start"} - by_hand
 
 
 def test_the_exported_page_gives_the_same_answers(get, tmp_path, monkeypatch):
@@ -125,7 +120,7 @@ def test_the_exported_page_gives_the_same_answers(get, tmp_path, monkeypatch):
     monkeypatch.setattr(page, "SHOW", page.RECORDED)
     out = tmp_path / "out"
     rows = export(str(out), "https://example.test/x/")
-    assert len(rows) == 4 and json.loads((out / "api/jobs.json").read_text()) == json.loads(get("/api/jobs")[2])
+    assert rows and json.loads((out / "api/jobs.json").read_text()) == json.loads(get("/api/jobs")[2])
     for j in rows:
         assert json.loads((out / f"api/jobs/{j['job']}.json").read_text()) == json.loads(get(f"/api/jobs/{j['job']}")[2])
         for path in [f"copies/{j['job']}/{c}" for c in j["copies"]] + [f"previews/{j['job']}/{c}.png" for c in j["copies"]]:

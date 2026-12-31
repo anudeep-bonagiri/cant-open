@@ -233,11 +233,12 @@
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const secs = s => s == null ? '' : s < 90 ? `${Math.round(s * 10) / 10} s` : `${Math.floor(s / 60)} min ${Math.round(s % 60)} s`;
+const clock = at => new Date(at * 1000).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', timeZone: 'America/Chicago' }) + ' Central';
 const day = at => new Date(at * 1000).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/Chicago' });
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const VIDEO = /\.(mp4|webm)$/i, SOUND = /\.(wav|mp3|m4a|ogg|flac)$/i;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-let jobs = [], recorded = false, also = [], again = [], out = null, turn = 0, drawn = '', timer = 0, opened = false, owed = null;
+let jobs = [], recorded = false, out = null, turn = 0, drawn = '', timer = 0, opened = false, owed = null;
 const HOME = location.pathname.replace(/\/(index\.html)?$/, '');      // the page also lives under a longer path, so every address starts from its own
 const ask = url => fetch(HOME + url, { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined });   // an agent that never answers counts as not answering
 const DOWN = 'The agent is not answering. This page asks again by itself.';
@@ -291,8 +292,6 @@ async function load() {
   }
   say('');
   recorded = !!d.recorded;
-  also = d.also_box || [];
-  again = d.opened_again || [];
   jobs = d.jobs.filter(j => j.name).sort((a, b) => (a.at || 0) - (b.at || 0));
   $('where').hidden = !jobs.length;
   const now = JSON.stringify(jobs);
@@ -393,9 +392,9 @@ function box() {
     return;
   }
   const n = jobs.length === 1 ? '1 file' : jobs.length + ' files';
-  where.textContent = recorded ? `Recorded ${day(jobs[0].at)}, from a folder. Not live.` : `Live from Box: ${n}.`;
+  where.textContent = recorded ? `Recorded ${day(jobs[0].at)}, from Box.` : `Live from Box: ${n}.`;
   $('record').textContent = recorded
-    ? `Recorded ${day(jobs[0].at)}: a Fly.io Sprite opened these ${n} from a folder.${also.length ? ` ${also.length === 2 ? 'Two' : also.length} also went through Box.` : ' None of them came through Box.'}${again.length ? ` ${again.length === 2 ? 'Two were' : again.length === 1 ? 'One was' : again.length + ' were'} opened again later that day. The later run is shown. Tools from earlier runs were still on the Sprite for it.` : ''}`
+    ? `Recorded ${day(jobs[0].at)}: ${jobs.length === 1 ? 'this file was' : `these ${n} were`} put in a Box folder one at a time. Each time a timer woke the sleeping Fly.io Sprite, and the agent found the file and opened it. Nobody started it.`
     : '';
   const css = getComputedStyle(document.documentElement), dw = parseFloat(css.getPropertyValue('--dw')), gap = parseFloat(css.getPropertyValue('--gap'));
   const cols = clamp(Math.floor((innerWidth - 28 + gap) / (dw + gap)), 1, Math.min(jobs.length, 6));
@@ -638,6 +637,7 @@ async function show(id, byItself) {
   const head = el('p', 'file');
   head.append(el('b', '', j.name), j.bytes != null ? `, ${Number(j.bytes).toLocaleString('en-US')} bytes` : '', j.at ? `. Came in on ${day(j.at)}.` : '');
   parts.push(head);
+  if (j.by === 'timer' && j.in_box_at && j.at) parts.push(el('p', 'file', `Put in Box at ${clock(Date.parse(j.in_box_at) / 1000)}. The timer woke the Sprite and the agent started ${secs(Math.round(j.at - Date.parse(j.in_box_at) / 1000))} later. Nobody started it.${j.tries > 1 ? ` It broke off ${j.tries === 2 ? 'once' : j.tries - 1 + ' times'} before that.` : ''}`));
 
   if (j.state !== 'done') parts.push(el('h2', '', 'The agent is working on this file now'), el('p', '', 'Its steps appear below as it takes them.'));
   else {
@@ -649,12 +649,11 @@ async function show(id, byItself) {
   const first = j.lesson && jobs.find(x => x.name === j.lesson && !x.lesson && (x.at || 0) <= (j.at || 0));
   const later = jobs.filter(x => x.lesson === j.name && !j.lesson && (x.at || 0) > (j.at || 0));
   const link = x => { const b = el('button', 'linkish', x.name); b.type = 'button'; b.onclick = () => { show(x.job); $('scene').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); }; return b; };
-  const warm = x => again.includes(x.name) ? ' Tools from earlier runs were still on the Sprite, so that is not a clean first time.' : '';
   const stone = () => { const p = pebble.cloneNode(true); p.removeAttribute('id'); p.setAttribute('class', ''); p.removeAttribute('style'); p.setAttribute('aria-hidden', 'true'); return p; };
   if (j.lesson) {
     const box = el('div', 'learnt'), p = el('p');
     p.append('It had seen this kind of file before. It used what it learnt from ', first ? link(first) : j.lesson,
-      `, so this one took ${secs(j.seconds)}.`, first && first.seconds != null ? ` ${first.name} took ${secs(first.seconds)}, because the agent had to find a tool first. The tool stayed on the Sprite.${warm(first)}` : '');
+      `, so this one took ${secs(j.seconds)}.`, first && first.seconds != null ? ` ${first.name} took ${secs(first.seconds)}, because the agent had to find a tool first. The tool stayed on the Sprite.` : '');
     box.append(stone(), p);
     parts.push(box);
   } else if (j.tried_lesson) {
@@ -665,7 +664,7 @@ async function show(id, byItself) {
     parts.push(box);
   } else if (later.length && j.outcome === 'rescued') {
     const box = el('div', 'learnt'), p = el('p');
-    p.append(`This was the first file of its kind, so the agent had to find a tool: ${secs(j.seconds)}. It kept the tool. Next came `, link(later[0]), `, which took ${secs(later[0].seconds)}.${warm(j)}`);
+    p.append(`This was the first file of its kind, so the agent had to find a tool: ${secs(j.seconds)}. It kept the tool. Next came `, link(later[0]), `, which took ${secs(later[0].seconds)}.`);
     box.append(stone(), p);
     parts.push(box);
   }

@@ -17,7 +17,7 @@ const log = (n, two) => (two ? TWO : NAMES).slice(0, n).flatMap((name, i) => ({ 
   await Promise.all([[1, 390, 844], [4, 390, 844], [8, 390, 844], [14, 390, 844], [8, 390, 667], [8, 360, 740], [8, 1280, 800], [8, 390, 844, 1], [14, 390, 844, 1]].map(async ([n, w, h, two]) => {
     const page = await browser.newPage({ viewport: { width: w, height: h }, isMobile: w < 500, hasTouch: w < 500 });
     const jobs = log(n, two);
-    await page.route(/\/api\/jobs$/, r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ jobs, recorded: false, also_box: [], opened_again: [] }) }));
+    await page.route(/\/api\/jobs$/, r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ jobs, recorded: false }) }));
     await page.route(/\/api\/jobs\/./, r => r.fulfill({ contentType: 'application/json', body: '{"steps": [{"n": 1, "kind": "command", "why": "Reading.", "command": "ls", "exit": 0}]}' }));
     await page.goto(BASE + '/');
     await page.locator('.page.in').waitFor();

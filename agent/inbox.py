@@ -123,7 +123,7 @@ class Box:
 
 
 class BoxInbox(Inbox):
-    """One Box folder. First run against Box on 2026-12-31 (docs/PROOF.md), started by hand: the timer is not set up yet. Box is not asked to call us."""
+    """One Box folder. First run against Box on 2026-12-31 (docs/PROOF.md). Box is not asked to call us: a timer on the Sprite looks every minute (scripts/timer.sh)."""
 
     def __init__(self, box, folder_id):
         self.box, self.folder_id = box, folder_id

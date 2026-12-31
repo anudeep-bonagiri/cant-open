@@ -20,16 +20,15 @@ def export(out, address=""):
         with open(os.path.join(out, path), "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False)
 
-    write("api/jobs.json", {"jobs": rows, "recorded": True, "also_box": page.also_box(), "opened_again": page.opened_again()})
+    write("api/jobs.json", {"jobs": rows, "recorded": True})
     for j in rows:
         write(f"api/jobs/{j['job']}.json", {"steps": [page.step(s) for s in page.read("trace-" + j["job"])]})
         for kind, names in (("copies", j["copies"]), ("previews", [c + ".png" for c in j["copies"]])):
             for name in names:
                 if os.path.splitext(name)[1].lower() not in page.SAFE:
                     raise SystemExit(f"{name} is not a kind the page may show as itself")
-                source = next(p for p in (os.path.join(d, kind, f"{j['job']}--{name}") for d in page.shows()) if os.path.isfile(p))
                 os.makedirs(os.path.join(out, kind, j["job"]), exist_ok=True)
-                shutil.copyfile(source, os.path.join(out, kind, j["job"], name))
+                shutil.copyfile(os.path.join(page.SHOW, kind, f"{j['job']}--{name}"), os.path.join(out, kind, j["job"], name))
     for name in sorted(os.listdir(page.SITE)):
         source = os.path.join(page.SITE, name)
         if not name.endswith(".html"):

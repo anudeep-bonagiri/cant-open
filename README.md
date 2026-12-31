@@ -2,17 +2,18 @@
 
 Live page, showing a recorded run: https://anudeepb.tech/hackathon/hack-mas
 
-Old files that nothing opens any more: a WordStar letter, an Outlook Express mail folder, a Flash cartoon. Can't Open is an agent that takes one, works out what it is from its bytes, installs a free tool that can read it, puts a readable copy beside the original, and writes a short note. It is not given a list of formats or tools. It finds them, and it keeps what it learned, so the next file of that kind takes seconds.
+Old files that nothing opens any more: a WordStar letter, a RealPlayer video, a Print Shop picture. Drop one in a Box folder. An agent that lives on a Fly.io Sprite wakes up within a minute, works out what the file is from its bytes, installs a free tool that can read it, puts a readable copy beside the original, and writes a short note. Nobody starts it. It is not given a list of formats or tools. It finds them, and it keeps what it learned, so the next file of that kind takes seconds.
 
 ## What runs today, and what does not
 
 | Part | State |
 |---|---|
 | The agent, its checks, notes, lessons and trace | Runs. On a clean Ubuntu 26.04 test machine it opened **18 of 20** old files of 10 kinds, said "I could not open this" for 2, and never called a bad copy good. Six second files of a kind took 4 to 12 seconds, against 156 to 618 for the first. Details and limits are in [docs/PROOF.md](docs/PROOF.md) |
-| Living on a Fly.io Sprite, with a checkpoint before each install | Runs, first on December 31, 2026. Four real files, all four opened: two WordStar documents (58.5 s, then 5.1 s with the tool it had kept), an Apollo 11 RealVideo clip (171 s) and a USGS Flash cartoon (282 s). The agent has not needed to go back to a checkpoint by itself |
-| Claude through a Sprites connector, with no key on the machine | Runs. All four files above were done this way |
-| Box as the inbox and outbox, through a Sprites connector | Runs, first on December 31, 2026. Two WordStar files from `samples/wordstar` were put in a Box folder. The agent on the Sprite read them through the Box connector and put a PDF and a note beside each (63.6 s, then 5.5 s, on a Sprite that still held tools from the earlier run). Its log and traces are files in a second Box folder, with a copy in `runs/box1`. No Box key is on the Sprite. `sh checks/core.sh` reads it back from Box. The agent was started by hand for this run: the timer that looks at the folder every minute is not set up yet. The other two files above came from a plain folder on the Sprite |
-| A page to watch it work | Online with a recorded run: https://anudeepb.tech/hackathon/hack-mas. The Sprite's own address is private, so nothing there is live. `uv run python -m agent page` shows the same page on your own computer: the four files the agent opened on the Sprite on December 31, 2026, each with its steps and its readable copy, at http://127.0.0.1:8080. The page says it is a recorded run. Those four files came from a folder on the Sprite, not from Box |
+| Watching the Box folder by itself | Runs since December 31, 2026. A Sprites automation wakes the Sprite every minute and the agent looks at the folder. Three files put in through Box's website while the Sprite was asleep were started 42, 43 and 46 seconds later by the timer alone, and each came back with a copy and a note. The first run of this test failed and is written down too. The marks were set before both runs: "The timer" in [docs/PROOF.md](docs/PROOF.md), counted by `python3 checks/timer.py` |
+| Living on a Fly.io Sprite, with a checkpoint before each install | Runs, first on December 31, 2026. A checkpoint is taken before the first install of a job. The agent has not needed to go back to one by itself |
+| Claude through a Sprites connector, with no key on the machine | Runs. Every file on the Sprite was done this way |
+| Box as the inbox and outbox, through a Sprites connector | Runs. The agent lists the folder, downloads the old file, uploads the copy and the note beside it, and keeps its own log in a second Box folder, where a restore cannot wipe it. No Box key is on the Sprite. `sh checks/core.sh` reads a finished job back from Box |
+| A page to watch it work | https://anudeepb.tech/hackathon/hack-mas shows a recorded run: the four files that came in through Box on December 31, 2026 with nobody starting the agent, each with its steps and its copy. `uv run python -m agent page` shows the same page on your own computer, at http://127.0.0.1:8080. The Sprite's own address is private |
 
 In the lab tests a plain folder stands in for Box, and an rsync copy stands in for a Sprite checkpoint. Their class names say so: `LocalFolderInbox`, `LocalFolderMemory`, `LocalFolderCheckpoint`.
 
@@ -31,13 +32,14 @@ The test: 20 old files, two of each of 10 kinds. They were picked by a rule befo
 - **The closest call.** `APPLEWORKS.TEST`: its sentences can be read among rows of stray codes. A kinder judge would count it, which would make the before 1 of 20.
 - **After.** One run, December 26, 2026, in `runs/full`. The 2 it did not open are both Flash films, and its notes say so. This run was not on the Sprite.
 - **Kept tools.** For 6 of the 10 kinds, the second file ran from the recipe kept after the first, with no other command: 4.0 to 11.9 seconds, against 155.9 to 618.2 for the first.
-- **On the Sprite.** Two pairs, and they are the same two WordStar files both times, so this is one kind tested twice, not two tests. From a folder on the Sprite: 58.5 s for the first, then 5.1 s for the second with the kept recipe. From Box, 28 minutes later: 63.6 s, then 5.5 s with the kept recipe. The 63.6 s is not a clean first time. The Sprite still held the tools and package files from the folder run. Only the agent's notes were new. The second file, `QSO.DOC`, was used while building. The first, `NAMEADD.DOC`, is one of the 20. Six jobs in all on the Sprite, all six opened: four from the folder and the same two WordStar files again from Box. The logs are in `runs/sprite1` and `runs/box1`. `sh scripts/boxlog.sh` copies the Box log out of Box again.
+- **On the Sprite, from Box, by itself.** Four files that had never been through Box. PS.MR.SUN (Print Shop picture, 1980s) broke off twice in the failed first run, was picked up again by the timer and took 66 seconds that time. a11v.1092530.rm (Apollo 11 RealVideo): 168.4 s. We_Wish_You_A_Merry_Christmas.mid: 46.6 s. XMAIL.DOC (WordStar): 8.4 s with the recipe kept from an earlier file. The logs are in `runs/timer0` and `runs/timer1`. The Sprite still held tools from earlier runs, so these are not clean first times.
+- **On the Sprite, started by hand, earlier that day.** Two pairs, and they are the same two WordStar files both times, so this is one kind tested twice. From a folder on the Sprite: 58.5 s for the first, then 5.1 s for the second with the kept recipe. From Box, 28 minutes later: 63.6 s, then 5.5 s. The folder run also opened an Apollo 11 RealVideo clip (171 s) and a USGS Flash cartoon (282 s). The logs are in `runs/sprite1` and `runs/box1`.
 
 What these numbers are not: the test is small, one run each, and nobody outside the project has checked the copies. The before was on a Mac and the after on Ubuntu. We have not counted how many of the 20 Box can preview by itself.
 
 ## How a file gets opened
 
-1. **A file lands in the inbox.** If it already opens and passes the checks, it is left alone.
+1. **A file lands in the Box folder.** The timer's look finds it within a minute and starts the agent as a process of its own, because Fly refuses a checkpoint while a timer's command runs. If the file already opens and passes the checks, it is left alone.
 2. **Claude drives.** Claude Opus 5.6, through the Claude Messages API, has a few tools: run a command, look at a file's bytes, look at a finished copy, search the web and read a page, go back to a save point, hand in.
 3. **A save point comes before every install.** If an install breaks the computer, the agent can go back.
 4. **It hands in a recipe, not a file.** The recipe is a short script. Our code runs it in an empty folder, and what it makes is the copy you get. So a recipe that is kept has worked at least once.
@@ -67,7 +69,11 @@ uv sync
 uv run python -m agent page
 ```
 
-Open http://127.0.0.1:8080. `scripts/export_page.py` writes the same page as plain files, which is what the address above serves. Away from the Sprite the page reads the recorded run in `runs/sprite1/try/memory`. It needs no key. The first note for `NAMEADD.DOC` said two pages and its PDF had three. So the two WordStar files were opened again on the same Sprite later that day with the current agent (`runs/sprite2`): 51.3 s, then 4.5 s with the kept recipe, and the note and the PDF both say two pages. The page shows that later run for those two files and says so. The 51.3 s is not a clean first time: the tools from the morning were still on the disk.
+Open http://127.0.0.1:8080. `scripts/export_page.py` writes the same page as plain files, which is what the address above serves. Away from the Sprite the page reads the recorded run in `runs/timer1/memory` and shows the files the timer brought in. It needs no key.
+
+## The timer on your own Sprite
+
+`agent/sprite_setup.sh` has the steps for a new Sprite. Then put the two Box folder ids in `.env.local` and run `sh scripts/timer.sh on`. `off` pauses it, `show` prints Fly's own record of the last look, and `log DIR` copies a run out. Each look takes about 4 seconds, and after 10 quiet seconds the Sprite sleeps again.
 
 ## Run the tests
 
@@ -86,6 +92,7 @@ uv run python -m agent trace runs/full/wordstar/memory
 
 ## Where things are
 
+- `agent/__main__.py` the look the timer runs every minute, and the start of a job
 - `agent/worker.py` the job from start to end
 - `agent/prompt.py` what the model is told, and its tools
 - `agent/hands.py` runs commands on the machine, with the rules above
