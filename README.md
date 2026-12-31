@@ -2,6 +2,23 @@
 
 Live page, showing a recorded run: https://anudeepb.tech/hackathon/hack-mas
 
+![The page: a WordStar file from Box, the letters a laptop shows for it, and the PDF the agent made](media/page.png)
+
+## Run it
+
+You need git and [uv](https://docs.astral.sh/uv/getting-started/installation/). uv fetches Python by itself. Tested with Python 3.13 and uv 0.9 on macOS.
+
+```
+git clone https://github.com/anudeep-bonagiri/cant-open && cd cant-open
+uv sync
+uv run pytest
+uv run python -m agent page
+```
+
+The last line starts the page at http://127.0.0.1:8080. All of this works without a key: the tests use a scripted stand-in for the model, and the page shows a recorded run. Opening a new file needs your own Sprite with the Claude and Box connectors: see "The timer on your own Sprite".
+
+## What it does
+
 Old files that nothing opens any more: a WordStar letter, a RealPlayer video, a Print Shop picture. Drop one in a Box folder. An agent that lives on a Fly.io Sprite wakes up within a minute, works out what the file is from its bytes, installs a free tool that can read it, puts a readable copy beside the original, and writes a short note. Nobody starts it. It is not given a list of formats or tools. It finds them, and it keeps what it learned, so the next file of that kind takes seconds.
 
 ## What runs today, and what does not
@@ -60,29 +77,17 @@ The word check asks a simple question about words it does not know: is each one 
 
 What this does not stop: a tool the agent installs is trusted once it is installed, and on a Sprite an install command runs as root, so blocking it from the connector gateway is only a text rule for now. A Sprite network policy should back it up.
 
-## See the page
+## The page
 
-You need git and [uv](https://docs.astral.sh/uv/getting-started/installation/). uv fetches the right Python by itself.
-
-```
-uv sync
-uv run python -m agent page
-```
-
-Open http://127.0.0.1:8080. `scripts/export_page.py` writes the same page as plain files, which is what the address above serves. Away from the Sprite the page reads the recorded run in `runs/timer1/memory` and shows the files the timer brought in. It needs no key.
+`uv run python -m agent page` serves it. Away from the Sprite it reads the recorded run in `runs/timer1/memory` and shows the files the timer brought in. `scripts/export_page.py` writes the same page as plain files, which is what the live address serves.
 
 ## The timer on your own Sprite
 
 `agent/sprite_setup.sh` has the steps for a new Sprite. Then put the two Box folder ids in `.env.local` and run `sh scripts/timer.sh on`. `off` pauses it, `show` prints Fly's own record of the last look, and `log DIR` copies a run out. Each look takes about 4 seconds, and after 10 quiet seconds the Sprite sleeps again.
 
-## Run the tests
+## The tests
 
-```
-uv sync
-uv run pytest
-```
-
-These test the checker and the agent's rules with a scripted stand-in for the model. They need no key. The Box code is tested here against a small stand-in server written from Box's docs. The proof that it works with Box is the recorded run in [docs/PROOF.md](docs/PROOF.md). The tests for the machine itself are skipped unless `CANT_OPEN_MACHINE` holds the command that starts `agent/hands.py` on a Linux machine as root. [tests/lab](tests/lab) has the setup we used and `run.py`, which gives the agent real files and needs `ANTHROPIC_API_KEY` in `.env.local`.
+`uv run pytest` tests the checker and the agent's rules with a scripted stand-in for the model. It needs no key. The Box code is tested here against a small stand-in server written from Box's docs. The proof that it works with Box is the recorded run in [docs/PROOF.md](docs/PROOF.md). The tests for the machine itself are skipped unless `CANT_OPEN_MACHINE` holds the command that starts `agent/hands.py` on a Linux machine as root. [tests/lab](tests/lab) has the setup we used and `run.py`, which gives the agent real files and needs `ANTHROPIC_API_KEY` in `.env.local`.
 
 To read what the agent did, step by step:
 
