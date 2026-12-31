@@ -298,7 +298,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 // Only the Sprite's own address knows when the agent last looked in Box. The copy of this page on another host says nothing here.
 let look_at = 0;
 const ago = s => s < 90 ? `${Math.max(1, Math.round(s))} seconds` : s < 5400 ? `${Math.round(s / 60)} minutes` : s < 129600 ? `${Math.round(s / 3600)} hours` : `${Math.round(s / 86400)} days`;
-// It counts up every second and asks again when a new look is due, so a visitor sees it jump back. After half an hour, or in a tab nobody looks at, it stops asking.
+// It counts up every second and asks again when a new look is due, so a visitor sees it jump back. After 60 asks, or in a tab nobody looks at, it stops asking.
 let asked = 0, beat = 0;
 function tell() {
   const live = $('live'), age = Date.now() / 1000 - look_at;
@@ -473,7 +473,7 @@ function box() {
   const n = jobs.length === 1 ? '1 file' : jobs.length + ' files';
   $('replay').textContent = recorded ? `A replay${innerWidth >= 500 ? ` of ${jobs.length} real jobs from ${day(jobs[0].at)}` : look_at ? '' : ` of ${day(jobs[0].at)}`}.` : `Live from Box: ${n}.`;
   $('record').textContent = recorded
-    ? `This page replays ${jobs.length === 1 ? 'one real job' : `${jobs.length} real jobs`} of ${day(jobs[0].at)}. The ${n} went into a Box folder one at a time, while the Sprite was asleep. Each time the timer woke it, and the agent found the file and opened it. Nobody started it. You can't put a file in from here, because the folder is private. The plain names on the disks are ours, with the real file name under each.`
+    ? `This page replays ${jobs.length === 1 ? 'one real job' : `${jobs.length} real jobs`} of ${day(jobs[0].at)}. The ${n} went into a Box folder one at a time, while the Sprite was asleep. Each time the timer woke it, and the agent found the file and opened it. Nobody started it. You can't put a file in from here, because the folder is private. The plain names on the disks are ours, with the real file name ${innerWidth < 500 ? 'of each in the list at the end' : 'under each'}.`
     : '';
   const css = getComputedStyle(document.documentElement), dw = parseFloat(css.getPropertyValue('--dw')), gap = parseFloat(css.getPropertyValue('--gap'));
   const cols = clamp(Math.floor((innerWidth - 28 + gap) / (dw + gap)), 1, Math.min(jobs.length, 6));
@@ -698,7 +698,7 @@ async function show(id, byItself) {
       const start = j.from ? `#t=${j.from}` : '', button = el('button', 'open'), name = film ? 'the film' : 'the song';
       button.type = 'button';
       plays.preload = film && !calm.matches ? 'auto' : 'none';
-      if (film) { plays.muted = plays.loop = plays.playsInline = true; plays.autoplay = !calm.matches; plays.disablePictureInPicture = true; if (pics[0]) plays.poster = pics[0].src; plays.setAttribute('aria-label', copy); }
+      if (film) { plays.muted = plays.loop = plays.playsInline = true; plays.autoplay = !calm.matches; plays.disablePictureInPicture = true; if (pics[0]) plays.poster = pics[0].src; if (j.focus) plays.style.objectPosition = j.focus; plays.setAttribute('aria-label', copy); }
       plays.src = href(copy) + start;
       let heard = false;
       const tellButton = () => button.replaceChildren(label(heard && !plays.paused ? 'Pause' : `Play ${name}${film ? ' with sound' : ''}`));
