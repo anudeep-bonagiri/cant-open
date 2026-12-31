@@ -2,6 +2,7 @@
 
   python -m agent first             on a fresh Sprite: does every piece work here? (NOT TESTED YET)
   python -m agent sprite            on a Sprite: look at the Box folder once and open what is new (NOT TESTED YET)
+  python -m agent page              the public page: every job, step by step (PORT, CANT_OPEN_SHOW)
   python -m agent trace FOLDER [JOB]  read a trace as plain text; without a job, list the jobs
 """
 import os, sys
@@ -50,7 +51,7 @@ def on_a_sprite():
     except BlockingIOError:
         return print("still busy with an earlier file")
     box = Box(connector("box"), os.environ.get("BOX_API", "/2.0"), os.environ.get("BOX_UPLOAD_API", "/api/2.0"))
-    memory, inbox = BoxMemory(box, os.environ["BOX_LOG_FOLDER"]), BoxInbox(box, os.environ["BOX_INBOX_FOLDER"])
+    memory, inbox = BoxMemory(box, os.environ["BOX_LOG_FOLDER"], os.environ.get("CANT_OPEN_SHOW", "/opt/cant-open/show")), BoxInbox(box, os.environ["BOX_INBOX_FOLDER"])
     w = Worker(on_this_computer(), SpriteCheckpoint(os.environ["SPRITE_NAME"], os.environ.get("SPRITES_RESTORE_URL")), inbox, memory, None, say=lambda t: print(t, flush=True))
     if not w.pending():
         return print("nothing new")
@@ -70,6 +71,9 @@ if __name__ == "__main__":
         first(a[1:])
     elif a[:1] == ["sprite"]:
         on_a_sprite()
+    elif a[:1] == ["page"]:
+        from .page import main as page
+        page()
     elif a[:1] == ["trace"] and len(a) in (2, 3):
         show_trace(*a[1:])
     else:

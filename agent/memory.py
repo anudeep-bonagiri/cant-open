@@ -59,8 +59,12 @@ class BoxMemory(Memory):
     among the things it forwards, so the log is a file and not a comment.
     """
 
-    def __init__(self, box, folder_id):
-        self.box, self.folder_id = box, folder_id
+    def __init__(self, box, folder_id, folder=None):
+        """folder is a copy on this computer that the page reads, so it can show a job while it runs. Box stays the
+        real one: a restore wipes the copy, and the next start writes it again from Box as lists are read."""
+        self.box, self.folder_id, self.folder = box, folder_id, folder
+        if folder:
+            os.makedirs(folder, exist_ok=True)
         self.ids = {i["name"]: i["id"] for i in box.list_folder(folder_id) if i["type"] == "file"}
         self.data, self.dirty = {}, set()
 
@@ -69,10 +73,17 @@ class BoxMemory(Memory):
         if stream not in self.data:
             raw = self.box.download(self.ids[name]) if name in self.ids else b""
             self.data[stream] = [json.loads(l) for l in raw.decode("utf-8").splitlines() if l.strip()]
+            self._mirror(stream, "w", self.data[stream])
         return self.data[stream]
+
+    def _mirror(self, stream, mode, records):
+        if self.folder:
+            with open(os.path.join(self.folder, _safe(stream) + ".jsonl"), mode, encoding="utf-8") as f:
+                f.writelines(json.dumps(r, ensure_ascii=False) + "\n" for r in records)
 
     def append(self, stream, record):
         self._load(stream).append(record)
+        self._mirror(stream, "a", [record])
         self.dirty.add(stream)
 
     def read(self, stream):

@@ -362,19 +362,20 @@ class Worker:
             own = os.path.basename(c["path"])
             name = stem + os.path.splitext(own)[1].lower() if len(copies) == 1 else own if own.lower().startswith(stem.lower()) else f"{stem} - {own}"
             names.append(self._add(name, data))
+            self._keep("copies", names[-1], data)
         for c in copies[:4]:
             for p in c["previews"][:1]:
-                self._keep_preview(os.path.basename(c["path"]), self.machine.get(p)[0])
+                self._keep("previews", os.path.basename(c["path"]) + ".png", self.machine.get(p)[0])
         return self._end("rescued", copies=names, seen=seen, what=words["what_it_was"], went_wrong=words["what_went_wrong"],
                          not_perfect=words["not_perfect"], installed=words["installed"])
 
-    def _keep_preview(self, name, png):
-        """For the page later. Local tests keep the picture next to the trace; the Box version leaves it out."""
+    def _keep(self, kind, name, data):
+        """For the page. A copy and its picture stay on this computer next to the trace."""
         folder = getattr(self.memory, "folder", None)
         if folder:
-            os.makedirs(os.path.join(folder, "previews"), exist_ok=True)
-            with open(os.path.join(folder, "previews", f"{self.job}--{safe_name(name)}.png"), "wb") as f:
-                f.write(png)
+            os.makedirs(os.path.join(folder, kind), exist_ok=True)
+            with open(os.path.join(folder, kind, f"{self.job}--{safe_name(name)}"), "wb") as f:
+                f.write(data)
 
     def _add(self, name, data):
         new = self.inbox.put_beside(self.item, safe_name(name), data)

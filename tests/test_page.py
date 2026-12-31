@@ -1,0 +1,59 @@
+"""The public page: what it shows, and what it must not hand out."""
+import http.client, json, os, threading
+from http.server import ThreadingHTTPServer
+
+import pytest
+
+from agent import page
+
+
+@pytest.fixture
+def get(tmp_path, monkeypatch):
+    show = tmp_path / "show"
+    (show / "copies").mkdir(parents=True)
+    (tmp_path / "secret.txt").write_text("no")
+    job = "LETTER-DOC-1234abcd"
+    (show / "jobs.jsonl").write_text("\n".join(json.dumps(r) for r in [
+        {"event": "start", "job": job, "file": "1", "name": "LETTER.DOC", "at": 5.0},
+        {"event": "end", "job": job, "file": "1", "name": "LETTER.DOC", "outcome": "rescued", "seconds": 58.5, "dollars": 0.28, "copies": ["LETTER.pdf"], "what_it_was": "A letter.", "why": ""}]) + "\n")
+    (show / f"trace-{job}.jsonl").write_text("\n".join(json.dumps(r) for r in [
+        {"n": 1, "at": "x", "kind": "start", "name": "LETTER.DOC", "bytes": 6016, "at_s": 1}, {"n": 2, "at": "x", "kind": "bytes", "sha256": "0", "first": "1d 7d"},
+        {"n": 3, "at": "x", "kind": "command", "why": "Reading.", "command": "ls", "purpose": "work", "exit": 0, "output": "y" * 900, "seconds": 0.1}]) + "\n{\"n\": 4, \"half")
+    (show / "copies" / f"{job}--LETTER.pdf").write_bytes(b"%PDF-0123456789")
+    (show / "copies" / f"{job}--evil.html").write_text("<script>alert(1)</script>")
+    os.symlink(tmp_path / "secret.txt", show / "copies" / f"{job}--link.txt")
+    monkeypatch.setattr(page, "SHOW", str(show))
+    s = ThreadingHTTPServer(("127.0.0.1", 0), page.Page)
+    threading.Thread(target=s.serve_forever, daemon=True).start()
+
+    def ask(path, **headers):
+        c = http.client.HTTPConnection(*s.server_address, timeout=5)
+        c.request("GET", path, headers=headers)
+        r = c.getresponse()
+        return r.status, r.headers, r.read()
+    ask.job = job
+    yield ask
+    s.shutdown()
+
+
+def test_jobs_and_steps(get):
+    j, = json.loads(get("/api/jobs")[2])["jobs"]
+    assert (j["name"], j["state"], j["seconds"], j["first_bytes"], j["bytes"]) == ("LETTER.DOC", "done", 58.5, "1d 7d", 6016) and "dollars" not in j
+    steps = json.loads(get(f"/api/jobs/{get.job}?after=1")[2])["steps"]
+    assert [s["n"] for s in steps] == [2, 3] and len(steps[1]["output"]) == 400
+
+
+def test_a_copy_and_a_part_of_it(get):
+    assert get(f"/copies/{get.job}/LETTER.pdf")[2] == b"%PDF-0123456789"
+    code, h, body = get(f"/copies/{get.job}/LETTER.pdf", Range="bytes=5-8")
+    assert (code, body, h["Content-Range"]) == (206, b"0123", "bytes 5-8/15")
+
+
+def test_a_strangers_page_is_shown_as_text(get):
+    code, h, _ = get(f"/copies/{get.job}/evil.html")
+    assert code == 200 and h["Content-Type"].startswith("text/plain") and h["X-Content-Type-Options"] == "nosniff"
+
+
+@pytest.mark.parametrize("path", ["/copies/{j}/..%2f..%2f..%2fsecret.txt", "/copies/{j}/link.txt", "/copies/..%2f/secret.txt", "/%2e%2e/%2e%2e/page.py", "/..%2fpage.py", "/api/jobs/..%2f..%2fsecret", "/api/nope"])
+def test_nothing_outside_the_folder(get, path):
+    assert get(path.format(j=get.job))[0] == 404

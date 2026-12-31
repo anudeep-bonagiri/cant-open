@@ -1,0 +1,121 @@
+"""The public page. It only reads what the agent wrote down: it holds no key and has no way to reach Box or Claude.
+
+  GET /                          the page (agent/site/)
+  GET /api/jobs                  every file it has worked on, newest first
+  GET /api/jobs/JOB?after=N      the steps of one job, for showing it while it runs
+  GET /copies/JOB/NAME, /previews/JOB/NAME      a finished copy, and its picture
+"""
+import json, mimetypes, os, re, urllib.parse
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+SHOW = os.environ.get("CANT_OPEN_SHOW", "/opt/cant-open/show")
+SITE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "site")
+# A copy is made from a stranger's file, so only these are ever shown as themselves. The rest is sent as plain text.
+SAFE = {".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg", ".gif": "image/gif", ".mp4": "video/mp4", ".webm": "video/webm",
+        ".wav": "audio/wav", ".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".ogg": "audio/ogg", ".flac": "audio/flac"}
+JOB = re.compile(r"[A-Za-z0-9._-]{1,120}")
+
+
+def read(stream):
+    try:
+        with open(os.path.join(SHOW, stream + ".jsonl"), encoding="utf-8") as f:
+            return [json.loads(l) for l in f if l.endswith("\n")]        # a half-written last line waits for the next look
+    except FileNotFoundError:
+        return []
+
+
+def jobs():
+    out = {}
+    for r in read("jobs"):
+        j = out.setdefault(r["job"], {"job": r["job"], "state": "working"})
+        if r["event"] == "start":
+            j.update(name=r["name"], at=r["at"], state="working")
+        elif r["event"] == "end":
+            j.update({k: r[k] for k in ("name", "outcome", "seconds", "copies", "what_it_was", "why")}, state="done")
+    lessons = {l["id"]: l for l in read("lessons")}
+    for j in out.values():
+        t = read("trace-" + j["job"])
+        first = next((s for s in t if s["kind"] == "bytes"), {})
+        used = next((s for s in t if s["kind"] == "lesson"), None)
+        j.update(first_bytes=first.get("first", ""), bytes=next((s["bytes"] for s in t if s["kind"] == "start"), None),
+                 lesson=used and used["learnt_from"], kind=(lessons.get(used["id"] if used else j["job"]) or {}).get("kind", ""))
+    return sorted(out.values(), key=lambda j: -j.get("at", 0))
+
+
+def step(s):
+    """What the page shows of a step: everything the agent said and did, without long outputs."""
+    keep = {k: s[k] for k in ("n", "at", "kind", "seconds", "why", "command", "purpose", "exit", "tool", "asked", "ok", "problems", "name", "sees",
+                              "verdict", "damage", "outcome", "copies", "note", "draft", "copy", "learnt_from") if k in s}
+    if s.get("output"):
+        keep["output"] = s["output"][-400:]
+    if s["kind"] == "check":
+        keep.pop("copies", None)
+    return keep
+
+
+class Page(BaseHTTPRequestHandler):
+    server_version, sys_version, protocol_version = "cant-open", "", "HTTP/1.1"
+
+    def log_message(self, *a):
+        pass
+
+    def send(self, code, body, kind="application/json; charset=utf-8", extra=None):
+        body = body if isinstance(body, bytes) else json.dumps(body, ensure_ascii=False).encode()
+        self.send_response(code)
+        for k, v in {"Content-Type": kind, "Content-Length": str(len(body)), "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer",
+                     "Cache-Control": "no-cache", **(extra or {})}.items():
+            self.send_header(k, v)
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
+
+    def file(self, folder, name, stranger):
+        """One plain file directly inside one folder. A name with a slash never gets here as a path."""
+        path = os.path.join(folder, os.path.basename(name))
+        if name != os.path.basename(name) or name.startswith(".") or os.path.islink(path) or not os.path.isfile(path):
+            return self.send(404, {"error": "not here"})
+        ext = os.path.splitext(name)[1].lower()
+        if stranger:
+            kind, extra = SAFE.get(ext, "text/plain; charset=utf-8"), {"Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; media-src 'self'; img-src 'self'"}
+        else:
+            kind = mimetypes.guess_type(name)[0] or "application/octet-stream"
+            kind, extra = kind + ("; charset=utf-8" if kind.startswith("text/") else ""), {"Cache-Control": "max-age=300"}
+        size, code = os.path.getsize(path), 200
+        lo, hi = 0, size - 1
+        m = re.fullmatch(r"bytes=(\d*)-(\d*)", self.headers.get("Range", ""))
+        if m and any(m.groups()) and size:              # Safari plays no video without this
+            lo, hi = (int(m[1]), min(int(m[2] or hi), hi)) if m[1] else (max(0, size - int(m[2])), hi)
+            if lo > hi:
+                return self.send(416, {"error": "out of range"}, extra={"Content-Range": f"bytes */{size}"})
+            code, extra["Content-Range"] = 206, f"bytes {lo}-{hi}/{size}"
+        with open(path, "rb") as f:
+            f.seek(lo)
+            self.send(code, f.read(hi - lo + 1), kind, {"Accept-Ranges": "bytes", **extra})
+
+    def do_GET(self):
+        u = urllib.parse.urlsplit(self.path)
+        parts = [urllib.parse.unquote(p) for p in u.path.split("/")[1:]]
+        try:
+            if parts in ([""], ["index.html"]):
+                return self.file(SITE, "index.html", False)
+            if parts == ["api", "jobs"]:
+                return self.send(200, {"jobs": jobs()})
+            if parts[:2] == ["api", "jobs"] and len(parts) == 3 and JOB.fullmatch(parts[2]):
+                after = urllib.parse.parse_qs(u.query).get("after", ["0"])[0]
+                steps = [step(s) for s in read("trace-" + parts[2]) if s["n"] > (int(after) if after.isdigit() else 0)]
+                return self.send(200, {"steps": steps})
+            if parts[0] in ("copies", "previews") and len(parts) == 3 and JOB.fullmatch(parts[1]):
+                return self.file(os.path.join(SHOW, parts[0]), f"{parts[1]}--{parts[2]}", True) if "/" not in parts[2] else self.send(404, {"error": "not here"})
+            if len(parts) == 1:
+                return self.file(SITE, parts[0], False)
+            self.send(404, {"error": "not here"})
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
+    do_HEAD = do_GET
+
+
+def main():
+    port = int(os.environ.get("PORT", "8080"))
+    print(f"the page is on port {port}", flush=True)
+    ThreadingHTTPServer(("0.0.0.0", port), Page).serve_forever()
