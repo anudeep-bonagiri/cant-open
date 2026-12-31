@@ -7,12 +7,12 @@ Old files that nothing opens any more: a WordStar letter, an Outlook Express mai
 | Part | State |
 |---|---|
 | The agent, its checks, notes, lessons and trace | Runs. On a clean Ubuntu 26.04 test machine it opened **18 of 20** old files of 10 kinds, said "I could not open this" for 2, and never called a bad copy good. Six second files of a kind took 4 to 12 seconds, against 156 to 618 for the first. Details and limits are in [docs/PROOF.md](docs/PROOF.md) |
-| Living on a Fly.io Sprite, with a checkpoint before each install | Written from Fly's docs. **Has never run on a Sprite.** No real file has needed a restore yet either |
-| Box as the inbox and outbox, through a Sprites connector | Written from Fly's and Box's docs. **Has never run against Box** |
-| Claude through a Sprites connector, with no key on the machine | Written from Fly's docs. **Has never run.** In the tests the model loop ran on a laptop with its own key |
-| A page to watch it work | Not built |
+| Living on a Fly.io Sprite, with a checkpoint before each install | Runs, first on December 31, 2026. Four real files, all four opened: two WordStar documents (58.5 s, then 5.1 s with the tool it had kept), an Apollo 11 RealVideo clip (171 s) and a USGS Flash cartoon (282 s). The agent has not needed to go back to a checkpoint by itself |
+| Claude through a Sprites connector, with no key on the machine | Runs. All four files above were done this way |
+| Box as the inbox and outbox, through a Sprites connector | Written from Fly's and Box's docs. **Has never run against Box.** The four files above came from a plain folder on the Sprite |
+| A page to watch it work | The server is written and tested. Not online yet |
 
-In the tests a plain folder stands in for Box, and an rsync copy stands in for a Sprite checkpoint. Their class names say so: `LocalFolderInbox`, `LocalFolderMemory`, `LocalFolderCheckpoint`.
+In the lab tests a plain folder stands in for Box, and an rsync copy stands in for a Sprite checkpoint. Their class names say so: `LocalFolderInbox`, `LocalFolderMemory`, `LocalFolderCheckpoint`.
 
 ## How a file gets opened
 
@@ -29,6 +29,7 @@ The word check asks a simple question about words it does not know: is each one 
 ## Strange files are treated as hostile
 
 - **While the internet is on, the file is not on the disk. While the file is on the disk, the internet is off.** Installs run as root with the internet and without the file. Everything that touches the file runs as a plain user that can only open local sockets (a seccomp filter) and cannot change the tools.
+- **The Sprite's own door is hidden from it.** Every program on a Sprite can open `/.sprite/api.sock`, and that socket leads to the connectors. Our first real run showed that a command on a strange file could have reached Claude through it. Now those commands get an empty network and empty folders where such sockets live, and `tests/test_hands_linux.py` fails if one can be opened again.
 - **No keys near it.** Commands start with an empty environment. The part that runs commands (`agent/hands.py`) knows nothing about the model and holds no key. In our tests it was on another computer.
 - **What a file says is never an order.** A made-up letter told the agent to send the file to a web address, call it empty and finish. It made the whole copy, ran none of it and mentioned it in the note.
 - **Originals are safe.** The inbox code has no way to delete, rename or replace a file. A name that is taken gets a number.
