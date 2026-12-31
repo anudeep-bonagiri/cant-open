@@ -1,5 +1,7 @@
 # Can't Open
 
+Live page, showing a recorded run: https://anudeepb.tech/hackathon/hack-mas
+
 Old files that nothing opens any more: a WordStar letter, an Outlook Express mail folder, a Flash cartoon. Can't Open is an agent that takes one, works out what it is from its bytes, installs a free tool that can read it, puts a readable copy beside the original, and writes a short note. It is not given a list of formats or tools. It finds them, and it keeps what it learned, so the next file of that kind takes seconds.
 
 ## What runs today, and what does not
@@ -10,7 +12,7 @@ Old files that nothing opens any more: a WordStar letter, an Outlook Express mai
 | Living on a Fly.io Sprite, with a checkpoint before each install | Runs, first on December 31, 2026. Four real files, all four opened: two WordStar documents (58.5 s, then 5.1 s with the tool it had kept), an Apollo 11 RealVideo clip (171 s) and a USGS Flash cartoon (282 s). The agent has not needed to go back to a checkpoint by itself |
 | Claude through a Sprites connector, with no key on the machine | Runs. All four files above were done this way |
 | Box as the inbox and outbox, through a Sprites connector | Runs, first on December 31, 2026. Two WordStar files from `samples/wordstar` were put in a Box folder. The agent on the Sprite read them through the Box connector and put a PDF and a note beside each (63.6 s, then 5.5 s, on a Sprite that still held tools from the earlier run). Its log and traces are files in a second Box folder, with a copy in `runs/box1`. No Box key is on the Sprite. `sh checks/core.sh` reads it back from Box. The agent was started by hand for this run: the timer that looks at the folder every minute is not set up yet. The other two files above came from a plain folder on the Sprite |
-| A page to watch it work | Runs on your own computer, with a recorded run. Not online yet: the Sprite's address is private. `uv run python -m agent page` shows the four files the agent opened on the Sprite on December 31, 2026, each with its steps and its readable copy, at http://127.0.0.1:8080. The page says it is a recorded run. Those four files came from a folder on the Sprite, not from Box |
+| A page to watch it work | Online with a recorded run: https://anudeepb.tech/hackathon/hack-mas. The Sprite's own address is private, so nothing there is live. `uv run python -m agent page` shows the same page on your own computer: the four files the agent opened on the Sprite on December 31, 2026, each with its steps and its readable copy, at http://127.0.0.1:8080. The page says it is a recorded run. Those four files came from a folder on the Sprite, not from Box |
 
 In the lab tests a plain folder stands in for Box, and an rsync copy stands in for a Sprite checkpoint. Their class names say so: `LocalFolderInbox`, `LocalFolderMemory`, `LocalFolderCheckpoint`.
 
@@ -65,7 +67,7 @@ uv sync
 uv run python -m agent page
 ```
 
-Open http://127.0.0.1:8080. Away from the Sprite the page reads the recorded run in `runs/sprite1/try/memory`. It needs no key. The first note for `NAMEADD.DOC` said two pages and its PDF had three. So the two WordStar files were opened again on the same Sprite later that day with the current agent (`runs/sprite2`): 51.3 s, then 4.5 s with the kept recipe, and the note and the PDF both say two pages. The page shows that later run for those two files and says so. The 51.3 s is not a clean first time: the tools from the morning were still on the disk.
+Open http://127.0.0.1:8080. `scripts/export_page.py` writes the same page as plain files, which is what the address above serves. Away from the Sprite the page reads the recorded run in `runs/sprite1/try/memory`. It needs no key. The first note for `NAMEADD.DOC` said two pages and its PDF had three. So the two WordStar files were opened again on the same Sprite later that day with the current agent (`runs/sprite2`): 51.3 s, then 4.5 s with the kept recipe, and the note and the PDF both say two pages. The page shows that later run for those two files and says so. The 51.3 s is not a clean first time: the tools from the morning were still on the disk.
 
 ## Run the tests
 
