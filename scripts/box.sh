@@ -1,6 +1,6 @@
 #!/bin/sh
 # From this computer, once Box is approved for the Sprite: put two old WordStar files in Box and let the agent
-# on the Sprite open them. NOT TESTED YET past the first step: Box has never been connected.
+# on the Sprite open them.
 #   sh scripts/box.sh           all of it
 #   sh scripts/box.sh code      only copy agent/ to the Sprite
 # Box is only ever called from the Sprite, through its connector. No Box key is on this computer either.
@@ -17,7 +17,7 @@ if [ "${1:-}" != code ]; then
 fi
 
 echo "2. Copying agent/ and two WordStar files to the Sprite"
-COPYFILE_DISABLE=1 tar czf - --exclude __pycache__ agent -C samples/wordstar NAMEADD.DOC QSO.DOC | on_sprite --stdin --timeout 120s -- sh -c '
+COPYFILE_DISABLE=1 tar czf - --no-xattrs --exclude __pycache__ agent -C samples/wordstar NAMEADD.DOC QSO.DOC | on_sprite --stdin --timeout 120s -- sh -c '
   set -e; T=$(mktemp -d); tar xzf - -C "$T"; rm -rf /tmp/cant-open-samples; mkdir /tmp/cant-open-samples
   mv "$T/NAMEADD.DOC" "$T/QSO.DOC" /tmp/cant-open-samples/
   sudo rm -rf /opt/cant-open/agent; sudo cp -r "$T/agent" /opt/cant-open/agent; sudo chown -R root:root /opt/cant-open/agent
