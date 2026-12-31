@@ -63,7 +63,7 @@ uv sync
 uv run python -m agent page
 ```
 
-Open http://127.0.0.1:8080. Away from the Sprite the page reads the recorded run in `runs/sprite1/try/memory`. It needs no key.
+Open http://127.0.0.1:8080. Away from the Sprite the page reads the recorded run in `runs/sprite1/try/memory`. It needs no key. The first note for `NAMEADD.DOC` said two pages and its PDF had three. So the two WordStar files were opened again on the same Sprite later that day with the current agent (`runs/sprite2`): 51.3 s, then 4.5 s with the kept recipe, and the note and the PDF both say two pages. The page shows that later run for those two files and says so. The 51.3 s is not a clean first time: the tools from the morning were still on the disk.
 
 ## Run the tests
 
