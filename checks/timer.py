@@ -12,7 +12,7 @@ mark in docs/PROOF.md ("The timer"), which was committed before the run.
 import datetime, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FILES = ["PS.MR.SUN", "We_Wish_You_A_Merry_Christmas.mid", "XMAIL.DOC"]
+FILES = ["a11v.1092530.rm", "We_Wish_You_A_Merry_Christmas.mid", "XMAIL.DOC"]
 ASLEEP, SOON, READABLE, LOOKS, GAP = {"suspended", "warm", "cold"}, 120, 2, 60, 180
 
 

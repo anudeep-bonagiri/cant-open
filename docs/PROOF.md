@@ -313,3 +313,13 @@ From the first upload to the third note nobody runs a command on the Sprite. Bef
 5. **Once.** In the next 60 looks no file is started again, and no two looks are more than 180 seconds apart.
 
 One run, reported as it comes. `python3 checks/timer.py` counts it from `runs/timer1`. If it fails, the agent stays a thing a person starts, and the page and the README must say so. If it passes, someone who has not seen this project is asked again what is most wrong with it, and must not name this.
+
+### The timer, first run: failed
+
+2026-12-31, 10:07 to 10:13 AM Central. Logs in `runs/timer0`. The timer woke the Sprite every minute and found PS.MR.SUN 49 seconds after Box had it. Then the job broke off at its first save point, was started again a minute later, and broke off at the same place. No copy, no note. Mark 5 was already missed (started twice), so the run was stopped there and the other two files never went in.
+
+**Why:** Fly counts a timer's command as an operation in progress for as long as it runs, and refuses a save point during one: `409 sprite_operation_in_progress`. Every earlier run was started by a person with `fly sprites exec`, which does not count as one, so this had never shown.
+
+**The change:** the timer's command only looks. When there is a new file it starts the agent as a process of its own and ends, so the save points work again.
+
+**The second run has the same five marks.** Two things differ, both decided before it: the first file is `samples/realmedia/a11v.1092530.rm`, never given to the agent, because PS.MR.SUN is now half done and will be picked up again by itself; and it is logged in `runs/timer1`.
