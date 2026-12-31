@@ -15,7 +15,7 @@
   /* --ink is the words and the drawn lines. --dark is the black of a disk and of words on a pale sheet, and stays dark at night. */
   :root { --paper: #E4E8EC; --ink: #20242B; --dark: #20242B; --red: #D9401A; --card: #B9C1CB; --metal: #8C95A1; --slate: #4A5160; --muted: #4A5160; --sheet: #F7F8FA; --rule: #B9C1CB;
           --lid: #CDD3DA; --lidtop: #B9C1CB; --wall: #4A5160; --wallside: #8C95A1; --walltop: #5C6473; --disk: #20242B; --diskedge: #3a404b;
-          --dw: 168px; --dh: calc(var(--dw) * 1.04); --peek: 74px; --gap: 12px; --pw: calc(100vw - 28px - var(--dw) - var(--gap)); --ph: 230px; --cols: 2; }
+          --dw: 168px; --dh: calc(var(--dw) * 1.04); --peek: 74px; --gap: 12px; --pw: calc(100vw - 28px - var(--dw) - var(--gap)); --ph: calc(var(--dh) + 108px); --cols: 2; }
   @media (prefers-color-scheme: dark) {
     :root { --paper: #14181F; --ink: #E6E9EE; --card: #39414F; --metal: #586172; --muted: #AEB6C2; --sheet: #EEF0F3; --rule: #39414F;
             --lid: #262D38; --lidtop: #313948; --wall: #3F4756; --wallside: #525B6B; --walltop: #4B5465; --disk: #0C0F14; --diskedge: #6A7383; }
@@ -34,6 +34,10 @@
   .head { padding: 10px 18px 0; }
   h1 { font-size: clamp(26px, 7.5vw, 50px); line-height: 1.04; letter-spacing: -0.03em; font-weight: 600; margin: 0 0 8px; text-wrap: balance; }
   .lead { font-size: 17px; line-height: 1.35; margin: 0; max-width: 21em; }
+  /* The two numbers, and whether this is a recording, sit under the headline where a first look lands. */
+  .proof { margin: 8px 0 0; max-width: 40em; font-size: 14px; line-height: 1.35; }
+  .proof a { text-underline-offset: 2px; }
+  .when { margin-top: 4px; color: var(--muted); font-weight: 500; }
   .brand { margin: 0 0 6px; font-weight: 600; font-size: 15px; line-height: 1.2; }
   .status { margin: 12px 0 0; padding: 10px 12px; border: 3px solid var(--ink); background: var(--sheet); color: var(--dark); font-weight: 500; font-size: 15px; }
   .status button { margin-left: 8px; min-height: 36px; padding: 0 14px; border: 2px solid var(--dark); border-radius: 6px; background: none; font-weight: 600; }
@@ -66,6 +70,7 @@
   .page.in ~ * { visibility: visible; }
   /* Red marks the readable copy and nothing else. */
   .page.copy { border-color: var(--red); border-top-width: 14px; }
+  .page .tag { flex: none; margin: 0; padding: 2px 6px; background: var(--dark); color: var(--sheet); font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .page .pic { display: block; flex: 1; min-height: 0; background: #fff; overflow: hidden; }
   .page .pic.film { background: var(--dark); }
   .page .cap { flex: none; margin: 10px 12px; padding: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
@@ -109,8 +114,6 @@
   .front::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 12px; background: var(--metal); border-bottom: 3px solid var(--ink); }
   .front.thud { animation: thud .18s ease-out; }
   @keyframes thud { 40% { transform: translateY(3px); } }
-  /* The label stuck on the front of the box says what is in it. */
-  .plate { display: inline-block; margin: 0; max-width: 34em; padding: 9px 11px; background: var(--sheet); border: 2px solid var(--dark); font-size: 15px; line-height: 1.35; color: var(--dark); }
   .pebble { position: absolute; right: 8px; bottom: 6px; width: 98px; height: 98px; pointer-events: none; overflow: visible; }
   .pebble #eyes { translate: var(--ex, 0px) var(--ey, 0px); transition: translate .18s ease-out; transform-box: fill-box; transform-origin: center; animation: blink 5.2s infinite; }
   @keyframes blink { 0%, 95%, 100% { scale: 1 1; } 97.5% { scale: 1 .1; } }
@@ -167,6 +170,7 @@
     .head { padding: 16px 32px 0; text-align: center; }
     h1 { font-size: clamp(34px, 3.9vw, 50px); }
     .lead { font-size: 19px; max-width: none; }
+    .proof { font-size: 15px; margin-left: auto; margin-right: auto; }
     .acts { justify-content: center; }
     .status { display: inline-block; }
     .name { font-size: 16px; }
@@ -174,7 +178,6 @@
     .raw div::before { font-size: 13px; line-height: 17px; padding: 6px 8px; }
     .open { font-size: 16px; }
     .front { min-height: 104px; padding: 26px 220px 14px 32px; text-align: center; }
-    .plate { text-align: left; }
     .pebble { right: 40px; width: 132px; height: 132px; bottom: 4px; }
     .sheet, .foot, .record, .all { padding-left: 32px; padding-right: 32px; }
     .page .kind { display: -webkit-box; }
@@ -188,6 +191,8 @@
     <p class="brand">Can't Open</p>
     <h1>Dead family files come back as PDFs and MP4s</h1>
     <p class="lead">Drop one in Box. A copy you can read lands beside it.</p>
+    <p class="proof" id="proof" hidden>WordStar alone sold 650,000 copies by fall 1983 (<a href="https://en.wikipedia.org/wiki/WordStar">Wikipedia</a>). <a href="https://github.com/anudeep-bonagiri/cant-open/blob/master/docs/PROOF.md">Of 20 files in old formats, LibreOffice made 0 readable and this agent 18, on a test computer.</a></p>
+    <p class="proof when" id="where" hidden></p>
     <p class="acts"><button class="go" id="go" type="button" hidden>Pull a disk</button><button class="what" id="what" type="button" aria-label="The steps the agent took">The steps</button></p>
     <p class="status" id="status" role="status" hidden></p>
   </header>
@@ -202,7 +207,7 @@
     </svg>
     <div class="pose" id="pose">
       <div class="slot" id="slot"></div>
-      <figure class="raw" id="raw"><figcaption>Opened as text</figcaption><div id="junk" role="img"></div></figure>
+      <figure class="raw" id="raw"><figcaption>Before: opened as text</figcaption><div id="junk" role="img"></div></figure>
       <div class="page" id="page" aria-live="polite"></div>
     </div>
   </div>
@@ -221,7 +226,6 @@
       <div class="disks" id="disks"></div>
     </div>
     <div class="front" id="front">
-      <p class="plate" id="where" hidden></p>
       <svg class="pebble" id="pebble" viewBox="0 0 240 240" role="img" aria-label="Pebble the sea otter, who keeps one stone and uses it again"><ellipse cx="178" cy="202" rx="36" ry="12" transform="rotate(-20 178 202)" fill="#20242B"/><ellipse cx="96" cy="216" rx="17" ry="9" fill="#20242B"/><ellipse cx="144" cy="216" rx="17" ry="9" fill="#20242B"/><ellipse cx="120" cy="150" rx="52" ry="66" fill="#4A5160"/><ellipse cx="120" cy="162" rx="34" ry="46" fill="#E4E8EC"/><circle cx="88" cy="42" r="10" fill="#4A5160"/><circle cx="152" cy="42" r="10" fill="#4A5160"/><circle cx="120" cy="72" r="40" fill="#4A5160"/><ellipse cx="120" cy="88" rx="22" ry="16" fill="#E4E8EC"/><ellipse cx="120" cy="79" rx="7" ry="5" fill="#20242B"/><g id="eyes"><circle cx="103" cy="64" r="9" fill="#E4E8EC"/><circle cx="137" cy="64" r="9" fill="#E4E8EC"/><circle cx="105" cy="65" r="4.5" fill="#20242B"/><circle cx="139" cy="65" r="4.5" fill="#20242B"/></g><g id="mouth"><path d="M111 91 Q120 100 129 91" fill="none" stroke="#20242B" stroke-width="3" stroke-linecap="round"/></g><ellipse cx="116" cy="166" rx="22" ry="15" fill="#B9C1CB" stroke="#20242B" stroke-width="4"/><path d="M96 166 L136 166" stroke="#20242B" stroke-width="3"/><path d="M76 138 Q70 160 96 170" fill="none" stroke="#4A5160" stroke-width="16" stroke-linecap="round"/><g id="limb"><path d="M162 134 Q184 122 190 96" fill="none" stroke="#4A5160" stroke-width="16" stroke-linecap="round"/><polygon points="176,84 190,66 210,72 214,90 198,100 180,96" fill="#8C95A1" stroke="#20242B" stroke-width="3"/></g></svg>
     </div>
   </div>
@@ -288,7 +292,7 @@ async function load() {
   } catch (e) {
     say(DOWN, true);
     if (!recorded) $('where').hidden = true;      // nothing is live while the agent does not answer
-    timer = setTimeout(load, 4000);
+    timer = setTimeout(again, 4000);
     return;
   }
   say('');
@@ -306,8 +310,11 @@ async function load() {
     const done = jobs.filter(rescued), pick = recorded ? done.find(j => /\.pdf$/i.test(j.copies[0])) || done[0] : done[done.length - 1];
     if (pick) { opened = true; setTimeout(() => { if (!out && !touched) show(pick.job, true); }, calm.matches ? 0 : 250); }
   }
-  if (!recorded) timer = setTimeout(load, 5000);
+  if (!recorded) timer = setTimeout(again, 5000);
 }
+// A tab nobody is looking at asks nothing, so it does not keep the Sprite awake.
+function again() { if (!document.hidden) load(); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && (!recorded || !$('status').hidden)) load(); });
 
 /* ---- The disks: each one is a small body on a spring. Only what moves is redrawn. ---- */
 const S = new Map();          // job -> where its disk is: x, y, turn, speeds, and whether it rests, peeks or is out
@@ -380,6 +387,7 @@ function first_touch() {
 function box() {
   const where = $('where'), disks = $('disks');
   $('go').hidden = !jobs.length;
+  $('proof').hidden = !jobs.length;        // an empty box keeps its first screen for the one note that says where files go
   where.hidden = !jobs.length;
   $('record').hidden = !jobs.length || !recorded;
   if (!jobs.length) $('all').hidden = true;
@@ -393,7 +401,7 @@ function box() {
     return;
   }
   const n = jobs.length === 1 ? '1 file' : jobs.length + ' files';
-  where.textContent = recorded ? `Recorded ${day(jobs[0].at)}, from Box.` : `Live from Box: ${n}.`;
+  where.textContent = (recorded ? `Recorded ${day(jobs[0].at)}, from Box.` : `Live, served by the agent's own Fly.io Sprite: ${n} from Box.`) + ' You cannot drop a file here.';
   $('record').textContent = recorded
     ? `Recorded ${day(jobs[0].at)}: ${jobs.length === 1 ? 'this file was' : `these ${n} were`} put in a Box folder one at a time. Each time a timer woke the sleeping Fly.io Sprite, and the agent found the file and opened it. Nobody started it.`
     : '';
@@ -490,10 +498,11 @@ let sized = 0;
 addEventListener('resize', () => { clearTimeout(sized); sized = setTimeout(() => { if (jobs.length) box(); }, 120); });
 
 function next() {
-  // The button always names the disk it will pull.
+  // The button says what it does and names the file it will show.
   if (!jobs.length) return;
   const j = jobs[(jobs.findIndex(x => x.job === out) + 1) % jobs.length];
-  $('go').textContent = `Pull ${short.get(j.job)}`;
+  $('go').textContent = `Next file: ${short.get(j.job)}`;
+  $('go').setAttribute('aria-label', `Show the next file, ${j.name}, and the copy the agent made`);
 }
 
 let pressed = 0;
@@ -609,6 +618,7 @@ async function show(id, byItself) {
   // The page that slides out beside the disk. It is red only when it is a copy that can be read.
   const copy = rescued(j) && j.copies[0], leaf = [];
   if (copy) {
+    leaf.push(el('p', 'tag', "After: the agent's copy"));
     if (pics[0]) { const a = el('a', 'pic' + (VIDEO.test(copy) ? ' film' : /\.pdf$/i.test(copy) ? ' doc' : '')); a.href = href(copy); a.target = '_blank'; a.rel = 'noopener noreferrer'; a.append(pics[0].cloneNode()); leaf.push(a); }
     else leaf.push(el('p', 'cap', cut(copy, page.clientWidth - 28, 14, 2)));
     if (VIDEO.test(copy) && pics[0] && j.kind) leaf.push(el('p', 'cap kind', j.kind));
@@ -638,7 +648,14 @@ async function show(id, byItself) {
   const head = el('p', 'file');
   head.append(el('b', '', j.name), j.bytes != null ? `, ${Number(j.bytes).toLocaleString('en-US')} bytes` : '', j.at ? `. Came in on ${day(j.at)}.` : '');
   parts.push(head);
-  if (j.by === 'timer' && j.in_box_at && j.at) parts.push(el('p', 'file', `Put in Box at ${clock(Date.parse(j.in_box_at) / 1000)}. The timer woke the Sprite and the agent started ${secs(Math.round(j.at - Date.parse(j.in_box_at) / 1000))} later. Nobody started it.${j.tries > 1 ? ` It broke off ${j.tries === 2 ? 'once' : j.tries - 1 + ' times'} before that.` : ''}`));
+  if (j.by === 'timer' && j.in_box_at && j.at) {
+    // The wait is to the first start. A job that broke off was picked up again by a later look, and that is said and not counted as waiting.
+    const waited = secs(Math.round((j.first_at || j.at) - Date.parse(j.in_box_at) / 1000)), nth = ['', '', 'second', 'third', 'fourth'][j.tries] || `${j.tries}th`;
+    const how = j.tries > 1
+      ? `The timer first started the agent ${waited} later. That run broke off${j.tries === 2 ? '' : j.tries === 3 ? ' twice' : ` ${j.tries - 1} times`}, and the ${nth} start ${j.state === 'done' ? 'finished the job' : 'is running now'}.`
+      : `The timer woke the Sprite and the agent started ${waited} later.`;
+    parts.push(el('p', 'file', `Put in Box at ${clock(Date.parse(j.in_box_at) / 1000)}. ${how} Nobody started it.`));
+  }
 
   if (j.state !== 'done') parts.push(el('h2', '', 'The agent is working on this file now'), el('p', '', 'Its steps appear below as it takes them.'));
   else {

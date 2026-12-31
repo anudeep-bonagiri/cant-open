@@ -15,7 +15,8 @@ const body = page => page.evaluate(() => document.body.innerText.trim());
     const first = await page.goto(BASE + '/', { waitUntil: 'networkidle' });
     if (first.status() !== 200 || !/html/.test(first.headers()['content-type'] || '')) no('the page at ' + BASE + '/', `HTTP ${first.status()} ${first.headers()['content-type']}`);
 
-    // 1. The first phone screen: nothing off the side, at most 60 words, one main button.
+    // 1. The first phone screen: nothing off the side, at most 110 words, one main button.
+    // It was 60 until the judge review of 2026-12-31 asked for the two numbers, the recording line and the Before and After labels up here.
     const screen = await page.evaluate(() => {
       const words = [], seen = el => { const r = el.getBoundingClientRect(), s = getComputedStyle(el); return r.width > 0 && r.height > 0 && r.top < innerHeight && r.bottom > 0 && s.visibility !== 'hidden' && +s.opacity > 0; };
       const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -24,7 +25,7 @@ const body = page => page.evaluate(() => document.body.innerText.trim());
       return { wide: document.scrollingElement.scrollWidth, words: words.length, buttons };
     });
     if (screen.wide > 390) no('nothing wider than the 390 px phone screen', screen.wide + ' px');
-    if (screen.words < 5 || screen.words > 60) no('5 to 60 words on the first phone screen', screen.words + ' words');
+    if (screen.words < 5 || screen.words > 110) no('5 to 110 words on the first phone screen', screen.words + ' words');
     const main = screen.buttons.filter(b => b.h >= 44);
     if (!main.length) no('a main button at least 44 px tall on the first phone screen', JSON.stringify(screen.buttons).slice(0, 160));
 
