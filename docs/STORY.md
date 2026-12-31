@@ -4,7 +4,7 @@
 
 ![Box's own preview of PS.MR.SUN says the file type is unsupported. Next to it, Box shows PS.MR.png, the agent's copy: a sun wearing sunglasses](https://raw.githubusercontent.com/anudeep-bonagiri/cant-open/master/docs/media/box-before-after.png)
 
-**I took 20 files in ten old formats that LibreOffice can't read. On a test computer, my agent opened 18.** [Here is every file and what became of it](https://github.com/anudeep-bonagiri/cant-open/blob/master/docs/PROOF.md). One was a clip of Neil Armstrong on the ladder to the Moon, saved for RealPlayer. LibreOffice made it a 5,120 page PDF of junk. It was never meant for video, and that's the trouble: every old format needs its own tool.
+**I took 20 files in ten old formats that LibreOffice can't read. Box's own preview couldn't show one of them. On a test computer, my agent opened 18, and Box shows 17 of its copies.** [Here is every file and what became of it](https://github.com/anudeep-bonagiri/cant-open/blob/master/docs/PROOF.md). One was a clip of Neil Armstrong on the ladder to the Moon, saved for RealPlayer. LibreOffice made it a 5,120 page PDF of junk. It was never meant for video, and that's the trouble: every old format needs its own tool.
 
 [Open it on the agent's own Sprite](https://cant-open-caqzn.sprites.app), [see the same run on another host](https://anudeepb.tech/hackathon/hack-mas) or [read the code](https://github.com/anudeep-bonagiri/cant-open).
 
@@ -45,7 +45,7 @@ And since it's Hack-mas, it installed FluidSynth and turned a MIDI file of "We W
 
 The agent uses two, and there's no key on the Sprite for either.
 
-- **Box** is the only way in and out. Through the connector the agent lists the folder, downloads the old file, and uploads the copy and the note. A second Box folder holds its log and its recipes, so going back to a checkpoint can't wipe what it knows. Box's own preview could show none of the four old files that came in this way, and it shows three of the four copies. The fourth is an MP4, and Box says my account can't preview those. The code is in [`agent/inbox.py`](https://github.com/anudeep-bonagiri/cant-open/blob/master/agent/inbox.py) and [`agent/memory.py`](https://github.com/anudeep-bonagiri/cant-open/blob/master/agent/memory.py).
+- **Box** is the only way in and out. Through the connector the agent lists the folder, downloads the old file, and uploads the copy and the note. A second Box folder holds its log and its recipes, so going back to a checkpoint can't wipe what it knows. Box can keep an old file, but it can't show it: its own preview showed 0 of my 20 test files, and 17 of the agent's 18 copies. The one it didn't show is an MP4, and Box says my account can't preview those. The code is in [`agent/inbox.py`](https://github.com/anudeep-bonagiri/cant-open/blob/master/agent/inbox.py) and [`agent/memory.py`](https://github.com/anudeep-bonagiri/cant-open/blob/master/agent/memory.py).
 - **Claude** is the part that decides. It gets the first and last bytes of a file, what the tools print, and pictures of the copy. Every call to the Claude API goes through the gateway address that [`agent/gateway.py`](https://github.com/anudeep-bonagiri/cant-open/blob/master/agent/gateway.py) asks the Sprite for.
 
 This matters here, because the agent opens files from strangers. My first real run listed a socket on the Sprite that any command could open, and that socket leads to the connectors. Now commands that touch a file get an empty network and never see that socket. The test for it passes on the Sprite.

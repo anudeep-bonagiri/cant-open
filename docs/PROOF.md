@@ -66,6 +66,12 @@ So Box could show 0 of the 4 before and 3 of the 4 copies after. One account, lo
 
 The rule, written before looking: the 20 old files and the agent's 18 copies go into a Box folder of their own. Each one is opened once in Box's own preview. A file counts as **shown** only when a person could use what is on the screen: the words are right, the picture is there, or the sound or film plays. A message, a blank page or wrong letters count as **not shown**. A preview that fails is loaded a second time before it is counted.
 
+**Box showed 0 of the 20 old files, and 17 of the agent's 18 copies.** December 31, 2026, about 2 PM Central, one Box account, looked at by us. Each answer is in [`runs/box-preview/results.jsonl`](../runs/box-preview/results.jsonl).
+
+- 16 old files: "the file type is unsupported". Two WordStar files: "This preview didn't load." Two Flash films: "Flash is not enabled on your browser."
+- The one copy it did not show is the MP4 of the Moon clip: "your account is unable to preview this file type".
+- The ten kinds were picked because LibreOffice can't read them. Nobody had looked at Box when they were picked.
+
 ## What this does not show
 
 The files are public samples, not a family's own. Nobody outside the project has checked the copies. The 20 files ran on a test computer, not on the Sprite. Going back to a checkpoint worked on a copy of the Sprite with a scripted model, and no real file has needed it.
@@ -340,8 +346,7 @@ Limits, said plainly:
 - The plain checker alone would have said 12 of 20. It cannot tell unknown words from bytes printed as letters, and answers "cannot tell" so that the look decides. The agent's own copies go through the same two steps.
 - The closest call is `APPLEWORKS.TEST`: its sentences can be read among the codes, and the checker found 98% of its plain words in the word list. A kinder judge would make the before 1 of 20.
 - One run. The look is a model, so a second run could word things differently. Nobody outside the project has looked at these PDFs.
-- This says nothing about Box preview. Of these 20 that has not been counted.
-- Four other files were looked at in Box's own preview: "What Box itself shows", at the top.
+- The same 20 files in Box's own preview: "What Box itself shows", at the top.
 
 ## 2026-12-31 09:19 PASS command: `fly sprites exec -o personal -s cant-open --timeout 14m -- sh -c 'cd /opt/cant-open && brain/bin/python on_sprite.py try2'`
 Commit: 02484c5

@@ -16,7 +16,7 @@ Old files that nothing opens any more: a WordStar letter, a RealPlayer video, a 
 
 A lot of people typed in programs like these. WordStar had sold [650,000 copies by the fall of 1983](https://en.wikipedia.org/wiki/WordStar) (Wikipedia). That counts copies of one program, not families.
 
-Box's own preview shows none of the four old files on that page, and three of the four copies. The fourth is an MP4, which Box says this account can't preview ([docs/PROOF.md](docs/PROOF.md)).
+Box keeps files like these but can't show them. Its own preview showed **0 of 20** old test files and **17 of the agent's 18 copies** ([docs/PROOF.md](docs/PROOF.md)).
 
 ## Run it
 
@@ -66,6 +66,11 @@ The test: 20 files in old formats, two of each of 10 kinds. The kinds were picke
 | Before: LibreOffice 26.8.4.1 as installed, on macOS 27.3.1, asked for a PDF of each file | **0 of 20** |
 | After: the agent, on a clean Ubuntu 26.04 test machine | **18 of 20** |
 
+| | Shown in Box's own preview |
+|---|---|
+| The 20 old files | **0 of 20** |
+| The agent's 18 copies | **17 of 18** |
+
 - **Before.** LibreOffice made a PDF from 16 of the 20. The same plain checker the agent uses passed 12 of them, because it cannot tell unknown words from bytes printed as letters. Those 12 then got the same fresh look by Claude Opus 5.6 that the agent's copies get. It called all 12 damaged: bytes printed as text, or WordStar words with the last letter wrong. Run of December 31, 2026, in `runs/baseline`, made by `tests/lab/baseline.py`.
 - **The closest call.** `APPLEWORKS.TEST`: its sentences can be read among rows of stray codes. A kinder judge would count it, which would make the before 1 of 20.
 - **After.** One run, December 26, 2026, in `runs/full`. The 2 it did not open are both Flash films, and its notes say so. This run was not on the Sprite.
@@ -73,7 +78,7 @@ The test: 20 files in old formats, two of each of 10 kinds. The kinds were picke
 - **On the Sprite, from Box, by itself.** Four files that had never been through Box. PS.MR.SUN (a picture from The Print Shop, a 1980s program) broke off twice in the failed first run. After a fix to the code the timer started it a third time, and that start took 66 seconds. a11v.1092530.rm (Apollo 11 RealVideo): 168.4 s. We_Wish_You_A_Merry_Christmas.mid: 46.6 s. XMAIL.DOC (WordStar): 8.4 s with the recipe kept from an earlier file. The logs are in `runs/timer0` and `runs/timer1`. The Sprite still held tools from earlier runs, so these are not clean first times.
 - **On the Sprite, started by hand, earlier that day.** Two pairs, and they are the same two WordStar files both times, so this is one kind tested twice. From a folder on the Sprite: 58.5 s for the first, then 5.1 s for the second with the kept recipe. From Box, 28 minutes later: 63.6 s, then 5.5 s. The folder run also opened an Apollo 11 RealVideo clip (171 s) and a USGS Flash cartoon (282 s). The logs are in `runs/sprite1` and `runs/box1`.
 
-What these numbers are not: the test is small, one run each, and nobody outside the project has checked the copies. The before was on a Mac and the after on Ubuntu. We have not counted how many of the 20 Box can preview by itself, only the four on the page.
+What these numbers are not: the test is small, one run each, and nobody outside the project has checked the copies. The before was on a Mac and the after on Ubuntu. The Box count is one account, looked at once, by us. The copy it did not show is an MP4, which Box says this account can't preview.
 
 ## How a file gets opened
 

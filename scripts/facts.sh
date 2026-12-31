@@ -118,8 +118,13 @@ for e in (r for r in rows if r["event"] == "end"):
 print(f"From Box, started by the timer and nobody else: {len(timer_files)} files, {sum(t['outcome'] == 'rescued' for t in timer_files)} opened (python3 checks/timer.py counts the test itself).")
 for t in timer_files:
     print(f"  {t['file']}: started {t['waited']} s after Box had it, {t['seconds']} s{' (kept recipe)' if t['kept_recipe'] else ''}{'' if t['starts'] == 1 else ', on start number ' + str(t['starts'])}")
+# Box's own preview of the same 20 files and of the agent's copies, opened one by one by a person (docs/PROOF.md, "The 20 test files in Box's preview").
+seen = lines("runs/box-preview/results.jsonl")
+assert sorted(r["file"] for r in seen if r["which"] == "old") == sorted(r["name"] for r in after) and sorted(r["file"] for r in seen if r["which"] == "copy") == sorted(c for r in after for c in r["copies"]), "not the same files"
+box_old, box_copies = [r["shown"] for r in seen if r["which"] == "old"], [r["shown"] for r in seen if r["which"] == "copy"]
+print(f"Box's own preview: it showed {sum(box_old)} of the {len(box_old)} old files and {sum(box_copies)} of the agent's {len(box_copies)} copies.")
 print(json.dumps({
-    "timer_files": timer_files,
+    "box_showed_old": sum(box_old), "box_showed_copies": sum(box_copies), "box_copies": len(box_copies), "timer_files": timer_files,
     "files": len(after), "kinds": len(kinds),
     "opened_before_libreoffice": opened, "libreoffice_made_a_pdf": made, "libreoffice_passed_checker": passed, "libreoffice_looked_at": looked, "before_tool": before[0]["tool"], "before_where": before[0]["where"],
     "opened_after": rescued, "lesson_pairs": len(pairs),
