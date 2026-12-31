@@ -1,0 +1,115 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [7 0 R 9 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Oblique /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier-BoldOblique /Encoding /WinAnsiEncoding >>
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 4371 >>
+stream
+BT /F1 12 Tf 0 Ts 291.6 60.0 Td (1) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 744.0 Td (                         QSO LOG PROGRAM) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 732.0 Td (                     By J. Schrabal, Nov.79) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 708.0 Td (     I found the basic "Labels" program of H. Kee to be so simply ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 696.0 Td (written that it is easier to rewrite them to any particular  need ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 684.0 Td (rather  than bother with complex data base  programs,  postmaster ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 672.0 Td (and  others  available.  I  used  Hank's  idea  for  address  and ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 660.0 Td (telephone  book  for my wife,  notes on members of  our  S100/CPM ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 648.0 Td (users group, yachtclub saling events and many others. ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 624.0 Td (     Then I wanted to modify it for simple memo on my contacts by ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 612.0 Td (amateur radio  over 2 meter Metroplex repeater for local contacts ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 600.0 Td (and separate file for 2 m link to 10 meter repeater over which  I ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 588.0 Td (contacted  many  of the US continental states stations and 29  DX ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 576.0 Td (foreign stations.) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 552.0 Td (     Simply,  I wanted to sort domestic and foreign calls just as ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 540.0 Td (printed and sorted in the Callbook.) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 516.0 Td (     My program tests the 2nd letter and if it is number then  it ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 504.0 Td (inserts  a  spacebar.  Being  confused with the  new  FCC's  call ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 492.0 Td (assignement,  while  sorting,  the  program treats all the  first ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 480.0 Td (letters of US calls as 'W' and then by number and  call.   Result ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 468.0 Td (is sorted file by country, region and call. ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 444.0 Td (                          How it works) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 420.0 Td (     You must first create a file.  It could be just single entry ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 408.0 Td (but must end with END line just as in enclosed sample file.) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 384.0 Td (     When  entry is made,  it is being reprinted \(with space  bar ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 372.0 Td (after single letter country sign\). If correct operater enters "Y" ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 360.0 Td (or entry is ignored otherwise.) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 348.0 Td (     When  "END" is entered,  all entry is then sorted by country ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 336.0 Td (\(US calls all together regardless of sign\),  then by region,  and ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 324.0 Td (then by sign, and stored in temporary workfile..) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 312.0 Td (     Then the workfile is merged with the file you  specify.  The ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 300.0 Td (new  file  must have different name.  I usually note the date  of ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 288.0 Td (last  entry \(for example QSODX.205 for Feb.2\) while the old  file ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 276.0 Td (is preserved as an entry.) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 252.0 Td (     Nice feature is that you can have several files, for example ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 240.0 Td (for repeater contacts, 10 meter - link contacts, DX contacts,etc.) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 216.0 Td (                          Modifications) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 192.0 Td (     Program can be easily reworked so that each entry has  field ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 180.0 Td (you like for your operation.  Not all fields have to be displayed ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 168.0 Td (for  quick  reference,  and  it it easy to create a  program  for ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 156.0 Td (specific  purpose,  for example listing of stations due for  QSL-) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 144.0 Td (card.) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 120.0 Td (     While  written  in C-basic the program will run  on  E-basic ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 108.0 Td (after simple modification. Just REName all the programs listed in ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 96.0 Td (QSO.BAS under '%INCLUDE' from *.BAS to *.LIB, then use EDitor and ) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> >> /Contents 10 0 R >>
+endobj
+10 0 obj
+<< /Length 1452 >>
+stream
+BT /F1 12 Tf 0 Ts 291.6 60.0 Td (2) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 744.0 Td (Read  the  programs in.  Then Kill the extra features of  C-basic ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 732.0 Td (such as LPRINTER,  CONSOLE,  etc.  and obviously then the program ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 720.0 Td (will  no  longer have these features \(OQSOLIST you  have  to  use ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 708.0 Td (ctrl-P for printing, and it will print on the printer and also on ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 696.0 Td (your console\).) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 672.0 Td (     If  you don'have sufficient memory then each program can  be ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 660.0 Td (compiled  and used individually \(Kill the jump to MENU at end  of ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 648.0 Td (each program\).) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 624.0 Td (                         73   WA2USS ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 600.0 Td (      QSO.BAS           Sorted ham notebook - CBAS) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 588.0 Td (          QSOEDIT.BAS    entry) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 576.0 Td (          QSOMERGE.BAS   merge with file) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 564.0 Td (          QSOFIND.BAS    find any string) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 552.0 Td (          QSOSCAN.BAS    scan,mod.fields) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 540.0 Td (          QSOLIST.BAS    print file) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 528.0 Td (      QSO.DOC           DOCumentation, modif.of QSO.BAS) Tj ET
+endstream
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000216 00000 n 
+0000000316 00000 n 
+0000000419 00000 n 
+0000000526 00000 n 
+0000000682 00000 n 
+0000005105 00000 n 
+0000005262 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R >>
+startxref
+6767
+%%EOF

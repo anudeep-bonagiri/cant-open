@@ -1,0 +1,24 @@
+a11v.1092200.rm
+
+What it was
+A RealPlayer video with sound, made with RealProducer in June 2000. It runs for about three and a half minutes and the title inside is A11v.1092200.
+
+What I made
+a11v.1092200.mp4
+
+What I saw when I looked at it
+Six frames from a 210-second black-and-white video, high-contrast and blurry, resembling the Apollo moon landing broadcast; the first frame is upside down, then a ghostly figure appears.
+
+What is not perfect
+Three single pictures out of 2079 are missing, two of them because they could not be read. The picture and sound are as soft and rough as in the original. Soft, low-resolution picture with ghosting and blown-out whites; the opening is upside down, possibly as in the original. Only six frames seen; sound not checked.
+
+What I installed
+ffmpeg, python3-av
+
+What went wrong on the way
+The first copy showed about half of the pictures at slightly wrong moments and at the wrong shape. I fixed both using the times and the size stored in the file.
+
+How long it took
+2 min 51 s
+
+Your original file was not changed.

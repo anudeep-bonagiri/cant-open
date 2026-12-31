@@ -1,0 +1,18 @@
+QSO.DOC
+
+What it was
+This is a WordStar document from about 1979, with notes for a radio contact log program.
+
+What I made
+QSO.pdf
+
+What I saw when I looked at it
+A two-page typed guide to a ham radio contact log program by J. Schrabal, November 1979, ending with a list of its program files.
+
+What I installed
+nothing new, the tools were already here
+
+How long it took
+5 seconds
+
+Your original file was not changed.

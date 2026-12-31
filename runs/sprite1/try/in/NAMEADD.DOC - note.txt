@@ -1,0 +1,24 @@
+NAMEADD.DOC
+
+What it was
+This is a two page guide to NAD, a name and address program, written in WordStar. It is most likely from the early 1980s, for a CP/M computer.
+
+What I made
+NAMEADD.pdf
+
+What I saw when I looked at it
+A typed manual for NAD, a CP/M name and address program, with bold prompts and a sample entry form; two of its three pages are shown.
+
+What is not perfect
+All the words and bold text are there, and I left the old spelling mistakes as they were. The typeface is a plain typewriter one, because the file does not name one. An old page number and blank gap fall mid-sentence on page 2, so page breaks are off. The third page was not shown.
+
+What I installed
+ctrl-kd, a free WordStar reader, and poppler-utils
+
+What went wrong on the way
+My first try split the guide over three pages and added extra page numbers. I turned off the added margins and numbers, and now it has its own two pages.
+
+How long it took
+58 seconds
+
+Your original file was not changed.

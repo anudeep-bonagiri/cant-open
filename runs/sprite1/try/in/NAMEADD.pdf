@@ -1,0 +1,170 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [7 0 R 9 0 R 11 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Oblique /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier-BoldOblique /Encoding /WinAnsiEncoding >>
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 4454 >>
+stream
+BT /F1 12 Tf 0 Ts 291.6 60.0 Td (1) Tj ET
+BT /F2 12 Tf 0 Ts 115.2 708.0 Td (                 NAD:A NAME AND ADDRESS PROGRAM) Tj ET
+BT /F2 12 Tf 0 Ts 57.6 672.0 Td (             NAD) Tj ET
+BT /F1 12 Tf 0 Ts 172.8 672.0 Td ( is a program that creates a file of names and addresses, ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 660.0 Td (        for use by other programs, e.g. to print labels, address letters, ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 648.0 Td (        or mail statements or invoices.  ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 624.0 Td (             Since  you name the file at the time it is created,  ) Tj ET
+BT /F2 12 Tf 0 Ts 532.8 624.0 Td (NAD) Tj ET
+BT /F1 12 Tf 0 Ts 554.4 624.0 Td ( may ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 612.0 Td (        be  used  to create many separate name  and  address  files.  For ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 600.0 Td (        example,  using  ) Tj ET
+BT /F2 12 Tf 0 Ts 237.6 600.0 Td (NAD) Tj ET
+BT /F1 12 Tf 0 Ts 259.2 600.0 Td (,  separate files for office,  home,  or even ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 588.0 Td (        Christmas cards may be created.) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 552.0 Td (             To  envoke ) Tj ET
+BT /F2 12 Tf 0 Ts 230.4 552.0 Td (NAD) Tj ET
+BT /F1 12 Tf 0 Ts 252.0 552.0 Td ( merely type 'NAD' and a carriage return  when ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 540.0 Td (        prompted  by  the CP/M operating system \( A>\).  The  screen  will ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 528.0 Td (        clear, and the prompt ) Tj ET
+BT /F2 12 Tf 0 Ts 172.8 504.0 Td (  ENTER THE FILE NAME AS:  DRIVE:NAME.EXTESION) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 480.0 Td (        will appear.  Enter the name you wish to use for the file of name ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 468.0 Td (        and addresses.  It is recommended that you use the 'B' drive, and ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 456.0 Td (        the extension 'NAD', but this is not required. As you are remind-) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 444.0 Td (        ed by the prompting message, the drive will be either 'A' or 'B', ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 432.0 Td (        the name may be up to eight letters or spaces,  and the extension ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 420.0 Td (        no more than three letters or spaces.  For example, 'B:HOME.NAD', ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 408.0 Td (        'B:OFFICE.NAD', 'B:XMAS.NAD', are all permissible file names.) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 384.0 Td (             The second prompt will be the question) Tj ET
+BT /F2 12 Tf 0 Ts 259.2 360.0 Td ( IS THIS A NEW FILE? Y/N) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 336.0 Td (        answer  with either a capital 'Y' or 'N'.   Say 'Y' if this is  a ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 324.0 Td (        new file,  or you are re-creating a previous file.  Entering a'Y' ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 312.0 Td (        will ERASE any existing file by the same name,  and/or create the ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 300.0 Td (        file by the name you have just entered.) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 276.0 Td (          Additional  names  and  addresses may be added to  any  file ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 264.0 Td (        previously created using ) Tj ET
+BT /F2 12 Tf 0 Ts 295.2 264.0 Td (NAD) Tj ET
+BT /F1 12 Tf 0 Ts 316.8 264.0 Td (,  by envoking ) Tj ET
+BT /F2 12 Tf 0 Ts 424.8 264.0 Td (NAD) Tj ET
+BT /F1 12 Tf 0 Ts 446.4 264.0 Td (, entering the file ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 252.0 Td (        name, and answering "no" to the first question.  Version 1.0 does ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 240.0 Td (        not permit correction or alteration of the file after it has been ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 228.0 Td (        created. The information may, however,  be corrected as the names ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 216.0 Td (        and addresses are entered, as outlined below.) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 192.0 Td (             The program will clear the screen and prompt ) Tj ET
+BT /F2 12 Tf 0 Ts 115.2 168.0 Td (NAME:______________________________) Tj ET
+BT /F2 12 Tf 0 Ts 57.6 156.0 Td (        #:______  STREET ____________________) Tj ET
+BT /F2 12 Tf 0 Ts 57.6 144.0 Td (        CITY:__________ STATE:__________ ZIP:__________) Tj ET
+BT /F2 12 Tf 0 Ts 57.6 132.0 Td (        ATTENTION: ______________________________) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 108.0 Td (        Enter each piece of information,  followed by a carriage  return.  ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 96.0 Td (        The  program will automatically position the cursor for the  next ) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> >> /Contents 10 0 R >>
+endobj
+10 0 obj
+<< /Length 4238 >>
+stream
+BT /F1 12 Tf 0 Ts 291.6 60.0 Td (2) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 744.0 Td (        entry.  Any item, e.g. the #, zip or attention, may be omitted by ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 732.0 Td (        merely  entering  a carriage return.   Each  underline  character ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 720.0 Td (        \('_'\) represents one potential letter of the entry;  for example, ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 684.0 Td (                                        1) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 576.0 Td (        up  to  thirty letters may be entered for the name,  ten for  the ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 564.0 Td (        zip.   If  more than the permissible number of letters or numbers ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 552.0 Td (        are entered,  the program will sound a warning bell,  erase  your ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 540.0 Td (        entry,  prompt  that  the entry is too long,  and reposition  the ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 528.0 Td (        cursor  awaiting your response.   Note that the program does  not ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 516.0 Td (        distinguish between letters and numbers,  and thus you may  enter ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 504.0 Td (        either at any time \(e.g. #: APT 3  STREET: N.3rd Street\).  ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 480.0 Td (             After  you  have entered all the information \(or a  carriage ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 468.0 Td (        return for each item\), the program will prompt) Tj ET
+BT /F2 12 Tf 0 Ts 194.4 444.0 Td (IS THE INFORMATION CORRECT AS ENTERED? Y/N) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 420.0 Td (        Again,  answer  with  either  a  capital  'Y'  or  'N'.   If  the ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 408.0 Td (        information is correct,  enter a 'Y'. The program will then write ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 396.0 Td (        the  information  to  the file.   If you by chance  have  made  a ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 384.0 Td (        mistake in entering the information,  enter an 'N'.   Entering an ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 372.0 Td (        'N'  will  result in a display that offers you a choice  of  each ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 360.0 Td (        item \(name,#,street, etc.\).  Enter the number of the first incor-) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 348.0 Td (        rect entry.  The item will be erased, and the cursor repositioned ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 336.0 Td (        awaiting your response.   After you re-enter the information, the ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 324.0 Td (        cursor  will  return to the question 'enter the number of  incor-) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 312.0 Td (        rect..'.   If all the information is correct, enter the number 8; ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 300.0 Td (        if not, continue by entering the number corresponding to the next ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 288.0 Td (        incorrect entry.   Once you enter an '8',  the program will erase ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 276.0 Td (        this  prompt,  and write the information to the file.   Once  the ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 264.0 Td (        information is written to the file,  the ) Tj ET
+BT /F2 12 Tf 0 Ts 410.4 264.0 Td (NAD) Tj ET
+BT /F1 12 Tf 0 Ts 432.0 264.0 Td ( will rewrite all the ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 252.0 Td (        prompts \(name, #, street, etc.\) and await your response.) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 228.0 Td (             If you have no further names or addresses to enter, type the ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 216.0 Td (        name ) Tj ET
+BT /F2 12 Tf 0 Ts 151.2 216.0 Td (EXIT) Tj ET
+BT /F1 12 Tf 0 Ts 180.0 216.0 Td (,  carriage return, and then carriage return through the ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 204.0 Td (        remainding entries.  The program will ask you) Tj ET
+BT /F2 12 Tf 0 Ts 208.8 180.0 Td (DO YOU WANT A LISTING OF THE FILE? Y/N) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 156.0 Td (        Again,  answer with either a capital 'Y' or 'N'.  If you say 'Y', ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 144.0 Td (        the program will ask) Tj ET
+BT /F2 12 Tf 0 Ts 194.4 120.0 Td (DO YOU WANT A HARDCOPY OF THE LISTING? Y/N) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 96.0 Td (        A  'Y'  will cause the program to list the file on your  printer.  ) Tj ET
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> >> /Contents 12 0 R >>
+endobj
+12 0 obj
+<< /Length 1187 >>
+stream
+BT /F1 12 Tf 0 Ts 291.6 60.0 Td (3) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 744.0 Td (        Answering 'N' will list the file on the CRT \(screen or terminal\).  ) Tj ET
+BT /F2 12 Tf 0 Ts 115.2 732.0 Td (NAD) Tj ET
+BT /F1 12 Tf 0 Ts 136.8 732.0 Td (  inhibits scrolling;  after the screen is full,  the  program ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 720.0 Td (        will  wait  for you to enter a carriage return before  continuing ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 708.0 Td (        the listing.  It will prompt you for this by saying) Tj ET
+BT /F2 12 Tf 0 Ts 244.8 684.0 Td (ENTER ANY LETTER TO CONTINUE.) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 648.0 Td (                The  ) Tj ET
+BT /F2 12 Tf 0 Ts 208.8 648.0 Td (NAD) Tj ET
+BT /F1 12 Tf 0 Ts 230.4 648.0 Td (  will  exit to the operating  system  \(CP/M\) ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 636.0 Td (        after  the listing,  or immediately if you state that you do  not ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 624.0 Td (        want a listing of the file.) Tj ET
+BT /F2 12 Tf 0 Ts 172.8 600.0 Td (NAD) Tj ET
+BT /F1 12 Tf 0 Ts 194.4 600.0 Td ( was written by Craig Rudlin, M.D. ) Tj ET
+BT /F1 12 Tf 0 Ts 57.6 552.0 Td (                                        2) Tj ET
+endstream
+endobj
+xref
+0 13
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000128 00000 n 
+0000000223 00000 n 
+0000000323 00000 n 
+0000000426 00000 n 
+0000000533 00000 n 
+0000000689 00000 n 
+0000005195 00000 n 
+0000005352 00000 n 
+0000009643 00000 n 
+0000009801 00000 n 
+trailer
+<< /Size 13 /Root 1 0 R >>
+startxref
+11041
+%%EOF

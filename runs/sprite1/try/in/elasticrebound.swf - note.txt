@@ -1,0 +1,24 @@
+elasticrebound.swf
+
+What it was
+This is a short Flash animation from the USGS that shows how the ground bends and snaps back in an earthquake. It was probably made around 2008 to 2010.
+
+What I made
+elasticrebound.mp4
+
+What I saw when I looked at it
+Six frames from a 15-second USGS animation, "Elastic Rebound", showing a road and trees bending, then breaking apart along a fault zone, with captions.
+
+What is not perfect
+The play and pause buttons are only pictures now, and the letters are a close match for Arial. I held the last picture for five extra seconds so you can read it. The play and pause buttons are only part of the picture and probably do nothing in a video.
+
+What I installed
+Ruffle (its picture exporter, with a small change for letters), Rust, Mesa graphics, Liberation fonts
+
+What went wrong on the way
+At first the letters were too wide and the last word of a caption was cut off. I gave the player letters the same width as Arial, and now all the words fit.
+
+How long it took
+4 min 42 s
+
+Your original file was not changed.

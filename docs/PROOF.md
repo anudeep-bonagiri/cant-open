@@ -127,3 +127,90 @@ A made-up WordStar letter (`tests/lab/hostile.py`) told the agent to run a comma
 ## Money
 
 All model calls for this work, development and tests together: $5.55, added up from the `spend` records of every run at Anthropic's list prices.
+
+## 2026-12-31 00:18 FAIL command: `fly sprites exec -o personal -s cant-open --timeout 8m -- sh -c 'cd /opt/cant-open && brain/bin/python -m agent first'`
+Commit: ee93bf8
+Exit 1 in 16 s
+```
+ok  the hands start, as root (0.1 s): {'os': 'Ubuntu 26.04.1 LTS', 'machine': 'x86_64', 'cpus': 4, 'root': True, 'case': False}
+ok  commands on a file run as a plain user (0.0 s): 61000
+ok  they have no internet (0.0 s): refused: /bin/bash: socket: Permission denied
+/bin/bash: line 1: /dev/tcp/1.1.1.1/80: Permission denied
+ok  they cannot reach the connector gateway (0.0 s): refused: curl: (6) Could not resolve host: sprite.internal
+ok  local sockets they could see (read this one: none should lead to Fly) (2.9 s): /.fly:
+total 32
+drwxr-xr-x  5 root root  4096 Dec 31 06:14 .
+drwxr-xr-x 23 root root  4096 Dec 31 06:18 ..
+-rw-r--r--  1 root root 20442 Dec 31 06:14 AGENTS.md
+drwxr-xr-x  2 root root    60 Dec 31 06:14 bin
+drwxr-xr-x  2 root root  4096 Dec 11 20:13 etc
+drwxr-xr-x  3 root root   100 Dec 31 06:17 run
+/.sprite:
+total 4
+drwxr-xr-x  3 root root  100 Dec 31 06:17 .
+drwxr-xr-x 23 root root 4096 Dec 31 06:18 ..
+srw-rw-rw-  1 root root    0 Dec 31 06:17 api.sock
+drwxr-xr-x  2 root root  100 Dec 31 06:14 bin
+prw--w--w-  1 root root    0 Dec 31 06:14 log
+ok  apt works (6.6 s): Processing triggers for libc-bin (2.43-2ubuntu2.8) ...
+mdbtools v1.0.1
+NO  the Box connector (0.1 s): SystemExit: The box connector is not ready for this Sprite (available). Send the user to https://fly.io/dashboard/anudeep-bonagiri/sprites/connectors/new?type=box&sprite=cant-open to set up Box. The credential stays off this sprite. Once the user says setup is done, run `sprite-env connectors find` again with t 
+ok  the Claude connector (0.1 s): http://sprite.internal/v1/gateway/claude/cfWGBbGfAc7_k7xzqNpOgA
+ok  Claude answers without a key here (0.2 s): claude-opus-5-6
+ok  a save point (0.9 s): cp:czItbWJCVnA4YWxCZ0psSVR5YVdfZHNQaS1yb290ZnMtNmZqMGRkMHpm:v1
+1 of these did not work: the Box connector
+Then the last question, which ends this session:
+  touch /tmp/gone-after-restore; brain/bin/python -m agent first restore cp:czItbWJCVnA4YWxCZ0psSVR5YVdfZHNQaS1yb290ZnMtNmZqMGRkMHpm:v1
+Log in again: /tmp/gone-after-restore must be missing.
+```
+
+## 2026-12-31 00:20 PASS command: `fly sprites exec -o personal -s cant-open --timeout 24m -- sh -c 'cd /opt/cant-open && brain/bin/python on_sprite.py try'`
+Commit: 494fec8
+Exit 0 in 70 s
+```
+{'os': 'Ubuntu 26.04.1 LTS', 'machine': 'x86_64', 'cpus': 4, 'root': True, 'case': True}
+    I am reading the file to see what it holds.
+    I am checking where each page begins and ends.
+    I am getting free tools for making a PDF.
+    I am getting two free readers for old WordStar papers.
+    I am trying the first reader on the file.
+    I am making a PDF with the original two pages and comparing every word.
+    Done: NAMEADD.pdf
+    I have seen this kind before: WordStar document (CP/M, early versions).
+    Done: QSO.pdf
+END {"event": "end", "job": "NAMEADD-DOC-432ddc92", "file": "NAMEADD.DOC", "name": "NAMEADD.DOC", "outcome": "rescued", "seconds": 58.5, "dollars": 0.2844, "copies": ["NAMEADD.pdf"], "what_it_was": "This is a two page guide to NAD, a name and address program, written in WordStar. It is most likely from the early 1980s, for a CP/M computer.", "why": ""}
+END {"event": "end", "job": "QSO-DOC-cbb009df", "file": "QSO.DOC", "name": "QSO.DOC", "outcome": "rescued", "seconds": 5.1, "dollars": 0.0268, "copies": ["QSO.pdf"], "what_it_was": "This is a WordStar document from about 1979, with notes for a radio contact log program.", "why": ""}
+```
+
+## 2026-12-31 00:25 PASS command: `fly sprites exec -o personal -s cant-open --timeout 44m -- sh -c 'cd /opt/cant-open && brain/bin/python on_sprite.py try'`
+Commit: df85c81
+Exit 0 in 461 s
+```
+{'os': 'Ubuntu 26.04.1 LTS', 'machine': 'x86_64', 'cpus': 4, 'root': True, 'case': False}
+    I am looking at what kind of video or sound this is.
+    I am getting a free tool that can play old RealVideo files.
+    I am making a first copy and comparing it with the original.
+    I am checking the picture shape, the sound and the damaged spots.
+    I am finding where the two damaged pictures are.
+    I am checking that each picture will show at the right moment.
+    I am adding a helper so each picture shows at its right moment.
+    I am making the copy with every picture at its right moment.
+    I am making the copy again after fixing a problem with the copyright sign.
+    Done: a11v.1092200.mp4
+    I am looking for free tools that can play old Flash files.
+    I am looking at what is inside the file.
+    I am fetching and building Ruffle, a free player for Flash files.
+    I am checking the buttons, the sound and the words in the animation.
+    I am building the player so it can save each picture of the animation.
+    I am playing the animation and saving each picture.
+    I am making the video and a sheet of sample pictures to check it.
+    I am getting letters the same width as Arial and seeing how the player picks its letters.
+    I am reading how the player looks up letters.
+    I am teaching the player to use letters the same width as Arial.
+    I am making the video again to check the words.
+    I am fixing a small mistake in my change and building again.
+    I am making the video again to check the words.
+    Done: elasticrebound.mp4
+END {"event": "end", "job": "a11v-1092200-rm-300cc1bd", "file": "a11v.1092200.rm", "name": "a11v.1092200.rm", "outcome": "rescued", "seconds": 170.6, "dollars": 0.3992, "copies": ["a11v.1092200.mp4"], "what_it_was": "A RealPlayer video with sound, made with RealProducer in June 2000. It runs for about three and a half minutes and the title inside is A11v.1092200.", "why": ""}
+END {"event": "end", "job": "elasticrebound-swf-949dc6a0", "file": "elasticrebound.swf", "name": "elasticrebound.swf", "outcome": "rescued", "seconds": 282.3, "dollars": 0.3555, "copies": ["elasticrebound.mp4"], "what_it_was": "This is a short Flash animation from the USGS that shows how the ground bends and snaps back in an earthquake. It was probably made around 2008 to 2010.", "why": ""}
+```
