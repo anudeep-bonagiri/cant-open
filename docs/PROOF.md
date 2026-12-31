@@ -323,3 +323,19 @@ One run, reported as it comes. `python3 checks/timer.py` counts it from `runs/ti
 **The change:** the timer's command only looks. When there is a new file it starts the agent as a process of its own and ends, so the save points work again.
 
 **The second run has the same five marks.** Two things differ, both decided before it: the first file is `samples/realmedia/a11v.1092530.rm`, never given to the agent, because PS.MR.SUN is now half done and will be picked up again by itself; and it is logged in `runs/timer1`.
+
+### The timer, second run: passed, 5 of 5
+
+2026-12-31, 10:17 to 11:31 AM Central. Logs in `runs/timer1`. `python3 checks/timer.py` prints:
+
+| Mark | What it saw |
+|---|---|
+| Asleep | 3 of 3 files went in while Fly said the Sprite was asleep |
+| Soon | Started 42.2, 42.9 and 45.9 seconds after Box had the file. 120 was the limit |
+| By itself | 3 of 3 jobs started by the timer, and 7 of 7 looks in that time were the timer's |
+| Done | 3 of 3 have a note, 3 of 3 a readable copy: an MP4 of the Apollo 11 landing leg and ladder (168.4 s), an MP3 of the song (46.6 s), a PDF of the WordStar page (8.4 s, from the recipe it had kept) |
+| Once | 60 looks afterwards, none more than 62 seconds apart, and no file started again |
+
+PS.MR.SUN, the file the first run left half done, was picked up by the timer at 10:15 AM and finished in 66 seconds: a sun in sunglasses. The four originals in Box are the same bytes as in `samples/`.
+
+**The limits.** Three files, one run, one Box account. The files were put in by us through Box's website, not by a stranger. The Sprite still held tools from earlier runs, so the seconds are not clean first times. The copies were looked at by us and nobody has listened to the song. Going back to a checkpoint during a timer job has not happened yet.
