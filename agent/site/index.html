@@ -101,6 +101,8 @@
   .disk::before, .disk::after { content: ""; position: absolute; bottom: 9px; width: 9px; height: 9px; border-radius: 1px; pointer-events: none; }
   .disk::before { left: 8px; background: #4A5160; }
   .disk::after { right: 8px; background: #E4E8EC; }
+  /* With no disks the box holds one note, as wide and as tall as its words need. */
+  .disks.none { display: block; }
   .empty { grid-column: 1 / -1; position: relative; z-index: 2; margin: 6px 14px 0; padding: 14px; background: var(--sheet); color: var(--dark); border: 3px solid var(--dark); font-size: 15px; }
   .front { position: relative; z-index: 50; min-height: 112px; padding: 22px 112px 10px 14px; background: var(--card); border-top: 4px solid var(--ink); }
   .front::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 12px; background: var(--metal); border-bottom: 3px solid var(--ink); }
@@ -351,7 +353,8 @@ function box() {
     where.textContent = '';
     if (out) back();
     S.clear();
-    disks.style.setProperty('--cols', 1);
+    disks.classList.add('none');
+    disks.classList.remove('tight');
     disks.replaceChildren(el('p', 'empty', 'The box is empty. Files come in through Box: put an old file in the Can\'t Open folder in Box, and it shows up here as a disk.'));
     return;
   }
@@ -362,6 +365,7 @@ function box() {
     : '';
   const css = getComputedStyle(document.documentElement), dw = parseFloat(css.getPropertyValue('--dw')), gap = parseFloat(css.getPropertyValue('--gap'));
   const cols = clamp(Math.floor((innerWidth - 28 + gap) / (dw + gap)), 1, Math.min(jobs.length, 6));
+  disks.classList.remove('none');
   disks.style.setProperty('--cols', cols);
   const tight = Math.ceil(jobs.length / cols) > 3;
   disks.style.setProperty('--peek', tight ? '46px' : '');
