@@ -33,7 +33,7 @@ def count(folder):
     done = max((s[0]["at"] + e[-1]["seconds"] for s, e in zip(starts.values(), ends.values()) if s and e), default=0)
     during = [l for l in looks if up and min(up.values()) <= l["at"] <= done]
     after = [l for l in looks if l["at"] > done][:LOOKS]
-    chain = [l["at"] for l in during + after]
+    chain = [done] + [l["at"] for l in after]      # while a file is being opened there is no look, so only the time afterwards counts
     gap = round(max((b - a for a, b in zip(chain, chain[1:])), default=10 ** 6))
     slept = [n for n in up if n in asleep and asleep[n]["status"] in ASLEEP and 0 <= up[n] - asleep[n]["at"] <= 60]
     alone = [n for n in FILES if starts[n] and starts[n][0].get("by") == "timer"]

@@ -35,7 +35,7 @@ def on_a_sprite():
     Sprite and runs it every minute, and a job holds the Sprite awake until it is done. After a restore, which stops this
     program, the next run finds the open job in Memory and goes on.
     """
-    import fcntl, subprocess
+    import fcntl, json, subprocess, time
     from .checkpoint import SpriteCheckpoint
     from .gateway import connector
     from .inbox import Box, BoxInbox
@@ -51,10 +51,15 @@ def on_a_sprite():
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError:
         return print("still busy with an earlier file")
+    # Only the automation's own command sets this (scripts/timer.sh). A person who types the command is "hand".
+    at, by, show = time.time(), os.environ.get("CANT_OPEN_STARTED_BY") or "hand", os.environ.get("CANT_OPEN_SHOW", "/opt/cant-open/show")
     box = Box(connector("box"), os.environ.get("BOX_API") or "/2.0", os.environ.get("BOX_UPLOAD_API"))
-    memory, inbox = BoxMemory(box, os.environ["BOX_LOG_FOLDER"], os.environ.get("CANT_OPEN_SHOW", "/opt/cant-open/show")), BoxInbox(box, os.environ["BOX_INBOX_FOLDER"])
-    w = Worker(on_this_computer(), SpriteCheckpoint(os.environ["SPRITE_NAME"], os.environ.get("SPRITES_RESTORE_URL")), inbox, memory, None, say=lambda t: print(t, flush=True))
-    if not w.pending():
+    memory, inbox = BoxMemory(box, os.environ["BOX_LOG_FOLDER"], show), BoxInbox(box, os.environ["BOX_INBOX_FOLDER"])
+    w = Worker(on_this_computer(), SpriteCheckpoint(os.environ["SPRITE_NAME"], os.environ.get("SPRITES_RESTORE_URL")), inbox, memory, None, say=lambda t: print(t, flush=True), by=by)
+    new = [i.name for i in w.pending()]
+    with open(os.path.join(show, "looks.jsonl"), "a", encoding="utf-8") as f:      # on this disk only: a line every minute is too much for Box
+        f.write(json.dumps({"at": at, "by": by, "new": new}, ensure_ascii=False) + "\n")
+    if not new:
         return print("nothing new")
     awake = lambda *a: subprocess.run(["sprite-env", "keep-awake", *a], check=False, timeout=60)
     awake("--for", "55m")

@@ -28,8 +28,8 @@ class FakeBox(http.server.BaseHTTPRequestHandler):
 
     def do_GET(self):
         assert "Authorization" not in self.headers          # the gateway adds the credential, we never do
-        if m := re.fullmatch(r"/gw/2\.0/folders/(\d+)/items\?fields=id,type,name,size&limit=1000&offset=(\d+)", self.path):
-            e = [{"type": "file", "id": i, "name": f["name"], "size": len(f["data"])} for i, f in self.files.items() if f["parent"] == m[1]]
+        if m := re.fullmatch(r"/gw/2\.0/folders/(\d+)/items\?fields=id,type,name,size,created_at&limit=1000&offset=(\d+)", self.path):
+            e = [{"type": "file", "id": i, "name": f["name"], "size": len(f["data"]), "created_at": "2026-12-31T08:00:00-08:00"} for i, f in self.files.items() if f["parent"] == m[1]]
             at = int(m[2])
             return self._send(200, json.dumps({"total_count": len(e), "entries": e[at:at + 2]}).encode())       # small pages on purpose
         if m := re.fullmatch(r"/gw/2\.0/files/(\d+)/content", self.path):
@@ -124,8 +124,10 @@ def test_a_whole_job_leaves_in_box_what_checks_core_looks_for(box, tmp_path):
     """The same names checks/core.sh reads: the original, its copy and its note in one folder, jobs.jsonl and the trace in the other."""
     FakeBox.files = {"1": {"name": "letter.old", "parent": "7", "data": ODD}}
     m, mem = FolderMachine(tmp_path / "machine"), BoxMemory(box, "9", str(tmp_path / "show"))
-    w = Worker(m, Points(m), BoxInbox(box, "7"), mem, Script(mem, [finish(f'echo "{GOOD}" > "$OUT/x.txt"')]))
+    w = Worker(m, Points(m), BoxInbox(box, "7"), mem, Script(mem, [finish(f'echo "{GOOD}" > "$OUT/x.txt"')]), by="timer")
     end, = w.once()
+    start = next(r for r in mem.read("jobs") if r["event"] == "start")
+    assert (start["by"], start["in_box_at"]) == ("timer", "2026-12-31T08:00:00-08:00")       # what checks/timer.py counts
     files = {i["name"]: i for i in box.list_folder("7")}
     logs = {i["name"]: i["id"] for i in box.list_folder("9")}
     assert end["outcome"] == "rescued" and sorted(files) == ["letter.old", "letter.old - note.txt", "letter.txt"]

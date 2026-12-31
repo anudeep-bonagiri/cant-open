@@ -11,6 +11,7 @@ class Item:
     id: str
     name: str
     size: int
+    added: str = ""      # when it was put there, in the service's own words
 
 
 class Inbox:
@@ -83,7 +84,7 @@ class Box:
     def list_folder(self, folder_id):
         out, offset = [], 0
         while True:
-            d = json.loads(self._call("GET", f"{self.api}/folders/{int(folder_id)}/items?fields=id,type,name,size&limit=1000&offset={offset}"))
+            d = json.loads(self._call("GET", f"{self.api}/folders/{int(folder_id)}/items?fields=id,type,name,size,created_at&limit=1000&offset={offset}"))
             out += d["entries"]
             offset += len(d["entries"])
             if not d["entries"] or offset >= d.get("total_count", 0):
@@ -128,7 +129,7 @@ class BoxInbox(Inbox):
         self.box, self.folder_id = box, folder_id
 
     def list(self):
-        return [Item(i["id"], i["name"], i.get("size") or 0) for i in self.box.list_folder(self.folder_id) if i["type"] == "file"]
+        return [Item(i["id"], i["name"], i.get("size") or 0, i.get("created_at") or "") for i in self.box.list_folder(self.folder_id) if i["type"] == "file"]
 
     def fetch(self, item):
         return self.box.download(item.id)

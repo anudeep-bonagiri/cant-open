@@ -41,7 +41,8 @@ def clock(seconds):
 
 
 class Worker:
-    def __init__(self, machine, checkpoint, inbox, memory, model, limits=None, say=lambda text: None):
+    def __init__(self, machine, checkpoint, inbox, memory, model, limits=None, say=lambda text: None, by=""):
+        self.by = by        # what started this look: "timer" or "hand"
         self.machine, self.checkpoint, self.inbox, self.memory, self.model = machine, checkpoint, inbox, memory, model
         self.limits, self.say = limits or Limits(), say
 
@@ -67,7 +68,8 @@ class Worker:
     def handle(self, item):
         job = job_id(item)
         trace = Trace(self.memory, job)
-        self.memory.append("jobs", {"event": "start", "job": job, "file": item.id, "name": item.name, "at": time.time()})
+        self.memory.append("jobs", {"event": "start", "job": job, "file": item.id, "name": item.name, "at": time.time(),
+                                    **({"by": self.by} if self.by else {}), **({"in_box_at": item.added} if item.added else {})})
         if not trace.n:
             trace.add("start", name=item.name, bytes=item.size, at_s=time.time())
         while True:
