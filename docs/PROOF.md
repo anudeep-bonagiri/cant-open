@@ -339,3 +339,7 @@ One run, reported as it comes. `python3 checks/timer.py` counts it from `runs/ti
 PS.MR.SUN, the file the first run left half done, was picked up by the timer at 10:15 AM and finished in 66 seconds: a sun in sunglasses. The four originals in Box are the same bytes as in `samples/`.
 
 **The limits.** Three files, one run, one Box account. The files were put in by us through Box's website, not by a stranger. The Sprite still held tools from earlier runs, so the seconds are not clean first times. The copies were looked at by us and nobody has listened to the song. Going back to a checkpoint during a timer job has not happened yet.
+
+The last part of the mark: someone who had not seen this project was given the repo, the event page and the live page, and asked the same question again. They did not name the timer. They named that no family's own files have been through the agent yet, only public samples. That is true, and still open.
+
+After the test one small change went in (the agent asks Fly to stay awake before every file, not once), and one more file went through on that code: SAMPLE.WS, started by the timer, a PDF and a note in 7 seconds. `sh checks/core.sh` read it back from Box.
