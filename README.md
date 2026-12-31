@@ -14,6 +14,25 @@ Old files that nothing opens any more: a WordStar letter, an Outlook Express mai
 
 In the lab tests a plain folder stands in for Box, and an rsync copy stands in for a Sprite checkpoint. Their class names say so: `LocalFolderInbox`, `LocalFolderMemory`, `LocalFolderCheckpoint`.
 
+## The numbers
+
+`sh scripts/facts.sh` counts every number below again from the recorded runs in `runs/`. It needs only python3 and git.
+
+The test: 20 old files, two of each of 10 kinds. They were picked by a rule before the run (the first two of each kind in alphabetical order) and were not used while building.
+
+| | Opened |
+|---|---|
+| Before: LibreOffice 26.8.4.1 as installed, on macOS 27.3.1, asked for a PDF of each file | **0 of 20** |
+| After: the agent, on a clean Ubuntu 26.04 test machine | **18 of 20** |
+
+- **Before.** LibreOffice made a PDF from 16 of the 20. The same plain checker the agent uses passed 12 of them, because it cannot tell unknown words from bytes printed as letters. Those 12 then got the same fresh look by Claude Opus 5.6 that the agent's copies get. It called all 12 damaged: bytes printed as text, or WordStar words with the last letter wrong. Run of December 31, 2026, in `runs/baseline`, made by `tests/lab/baseline.py`.
+- **The closest call.** `APPLEWORKS.TEST`: its sentences can be read among rows of stray codes. A kinder judge would count it, which would make the before 1 of 20.
+- **After.** One run, December 26, 2026, in `runs/full`. The 2 it did not open are both Flash films, and its notes say so. This run was not on the Sprite.
+- **Kept tools.** For 6 of the 10 kinds, the second file ran from the recipe kept after the first, with no other command: 4.0 to 11.9 seconds, against 155.9 to 618.2 for the first.
+- **On the Sprite.** One pair so far: a first WordStar file in 58.5 s, then a second in 5.1 s with the kept recipe. Four files in all on the Sprite, all four opened.
+
+What these numbers are not: the test is small, one run each, and nobody outside the project has checked the copies. The before was on a Mac and the after on Ubuntu. We have not counted how many of the 20 Box can preview by itself.
+
 ## How a file gets opened
 
 1. **A file lands in the inbox.** If it already opens and passes the checks, it is left alone.
