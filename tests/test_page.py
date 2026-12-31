@@ -116,3 +116,21 @@ def test_a_file_recorded_again_shows_its_later_run_and_the_page_says_so(get, mon
         assert len(steps) == len(page.read_one(page.AGAIN, "trace-" + r["job"]))
         with open(os.path.join(page.AGAIN, "copies", f"{r['job']}--{r['copies'][0]}"), "rb") as f:
             assert get(f"/copies/{r['job']}/{r['copies'][0]}")[2] == f.read()
+
+
+def test_the_exported_page_gives_the_same_answers(get, tmp_path, monkeypatch):
+    from scripts.export_page import export
+    monkeypatch.setattr(page, "SHOW", page.RECORDED)
+    out = tmp_path / "out"
+    rows = export(str(out), "https://example.test/x/")
+    assert len(rows) == 4 and json.loads((out / "api/jobs.json").read_text()) == json.loads(get("/api/jobs")[2])
+    for j in rows:
+        assert json.loads((out / f"api/jobs/{j['job']}.json").read_text()) == json.loads(get(f"/api/jobs/{j['job']}")[2])
+        for path in [f"copies/{j['job']}/{c}" for c in j["copies"]] + [f"previews/{j['job']}/{c}.png" for c in j["copies"]]:
+            assert (out / path).read_bytes() == get("/" + path)[2]
+    assert '<a href="https://example.test/x/">' in (out / "404.html").read_text() and 'content="noindex"' in (out / "index.html").read_text()
+
+
+def test_the_export_never_reads_a_live_folder(get, tmp_path):
+    from scripts.export_page import export
+    assert "LETTER.DOC" not in [j["name"] for j in export(str(tmp_path / "out"))]            # SHOW was the made-up live folder
