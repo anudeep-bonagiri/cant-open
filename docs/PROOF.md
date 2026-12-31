@@ -232,6 +232,14 @@ Done: QSO.pdf
 {"auto_idle":true,"idle_timeout_ms":30000,"keep_awake_until_ms":1798700572637,"max_keep_awake_ms":3600000}
 ```
 
+## The Box run's own log, and the two Sprite pairs
+
+2026-12-31, about 1:30 AM Central. `sh scripts/boxlog.sh` copied the agent's log for the Box run above out of the Box log folder into `runs/box1/memory`: jobs, lessons, spend and one trace for each job. It only reads from Box, through the Sprite's connector. `sh scripts/facts.sh` prints both pairs from the logs.
+
+- **From a folder on the Sprite** (`runs/sprite1`): NAMEADD.DOC 58.5 s, then QSO.DOC 5.1 s from the kept recipe. Save points v3 to v12.
+- **From Box** (`runs/box1`): NAMEADD.DOC 63.6 s, then QSO.DOC 5.5 s from the kept recipe. Save points v13 to v14.
+- **The limits:** both pairs are the same two files of one kind. QSO.DOC was used in development (`runs/dev2`). The Box run began 28 minutes after the folder run ended, on the same disk, so 63.6 s is not a clean first time: the tools and package files from the folder run were still there. Only the agent's notes were new. No first file has been timed through Box on a Sprite with nothing on it.
+
 ## The before: a stock LibreOffice on the same 20 files
 
 2026-12-31, about 1:30 AM Central. `uv run python tests/lab/baseline.py <path to soffice>`. Results, the PDFs under 2 MB and the checker's pictures are in `runs/baseline`. `sh scripts/facts.sh` prints the counts.
