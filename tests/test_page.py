@@ -43,6 +43,15 @@ def test_jobs_and_steps(get):
     assert [s["n"] for s in steps] == [2, 3] and len(steps[1]["output"]) == 400
 
 
+def test_the_page_and_whether_the_run_is_a_recorded_one(get, monkeypatch):
+    code, h, body = get("/")
+    assert code == 200 and h["Content-Type"].startswith("text/html") and b"<button" in body
+    assert json.loads(get("/api/jobs")[2])["recorded"] is False
+    monkeypatch.setattr(page, "SHOW", page.RECORDED)
+    d = json.loads(get("/api/jobs")[2])
+    assert d["recorded"] is True and all(os.path.isfile(os.path.join(page.RECORDED, "copies", f"{j['job']}--{c}")) for j in d["jobs"] for c in j["copies"])
+
+
 def test_a_copy_and_a_part_of_it(get):
     assert get(f"/copies/{get.job}/LETTER.pdf")[2] == b"%PDF-0123456789"
     code, h, body = get(f"/copies/{get.job}/LETTER.pdf", Range="bytes=5-8")

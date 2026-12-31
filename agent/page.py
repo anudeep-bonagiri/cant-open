@@ -8,8 +8,10 @@
 import json, mimetypes, os, re, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-SHOW = os.environ.get("CANT_OPEN_SHOW", "/opt/cant-open/show")
 SITE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "site")
+# Away from the Sprite there is nothing live to show, so the page shows the run of December 31, 2026 that is kept in the repo, and says so.
+RECORDED = os.path.join(os.path.dirname(SITE), "..", "runs", "sprite1", "try", "memory")
+SHOW = os.environ.get("CANT_OPEN_SHOW") or ("/opt/cant-open/show" if os.path.isdir("/opt/cant-open/show") else RECORDED)
 # A copy is made from a stranger's file, so only these are ever shown as themselves. The rest is sent as plain text.
 SAFE = {".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg", ".gif": "image/gif", ".mp4": "video/mp4", ".webm": "video/webm",
         ".wav": "audio/wav", ".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".ogg": "audio/ogg", ".flac": "audio/flac"}
@@ -99,7 +101,7 @@ class Page(BaseHTTPRequestHandler):
             if parts in ([""], ["index.html"]):
                 return self.file(SITE, "index.html", False)
             if parts == ["api", "jobs"]:
-                return self.send(200, {"jobs": jobs()})
+                return self.send(200, {"jobs": jobs(), "recorded": os.path.realpath(SHOW) == os.path.realpath(RECORDED)})
             if parts[:2] == ["api", "jobs"] and len(parts) == 3 and JOB.fullmatch(parts[2]):
                 after = urllib.parse.parse_qs(u.query).get("after", ["0"])[0]
                 steps = [step(s) for s in read("trace-" + parts[2]) if s["n"] > (int(after) if after.isdigit() else 0)]

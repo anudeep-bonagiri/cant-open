@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can't Open</title>
+<meta name="description" content="An agent on a Fly.io Sprite opens old files nobody can open and puts a readable copy beside them in Box.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700&display=swap" rel="stylesheet">
+<style>
+  :root { --paper: #E4E8EC; --ink: #20242B; --red: #D9401A; --card: #B9C1CB; --metal: #8C95A1; --slate: #4A5160; --sheet: #F7F8FA; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.5 Switzer, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  code, pre { font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+  [hidden] { display: none !important; }
+
+  main { max-width: 1180px; margin: 0 auto; padding: 28px 20px 64px; display: grid; gap: 28px; }
+  main > * { min-width: 0; }
+  .disk { min-width: 0; overflow: hidden; }
+  h1 { font-size: clamp(34px, 9vw, 52px); line-height: 1.02; letter-spacing: -0.03em; font-weight: 700; margin: 0 0 12px; max-width: 11em; }
+  .lead { font-size: 19px; margin: 0 0 20px; max-width: 24em; }
+  .go { min-height: 52px; padding: 0 26px; border: 0; border-radius: 6px; background: var(--ink); color: var(--sheet); font-weight: 600; font-size: 18px; }
+  .go:active { transform: translateY(1px); }
+  .where { font-size: 14px; color: var(--slate); margin: 18px 0 0; max-width: 34em; }
+  .status { margin: 16px 0 0; padding: 12px 14px; border: 3px solid var(--ink); background: var(--sheet); font-weight: 500; }
+  .status button { margin-left: 8px; min-height: 36px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 6px; background: none; font-weight: 600; }
+
+  /* The shoebox. Disks stand in it label up, one behind the other. */
+  .scene { position: relative; margin-top: 18px; padding: 46px 14px 0; }
+  .scene::before { content: ""; position: absolute; inset: 30px 0 0; background: var(--metal); border: 4px solid var(--ink); border-bottom: 0; }
+  .disks { position: relative; display: flex; flex-direction: column; padding: 0 6px; }
+  .disk { position: relative; display: block; width: 100%; height: 132px; margin: 0 0 -78px; padding: 10px 12px 0; border: 0; border-radius: 6px 6px 0 0; background: var(--ink); text-align: left;
+          box-shadow: 0 -3px 0 rgba(32, 36, 43, .25); transition: transform .35s cubic-bezier(.2, .9, .3, 1.2), margin-bottom .35s cubic-bezier(.2, .9, .3, 1.2); }
+  .disk::after { content: ""; position: absolute; right: 10px; top: 10px; width: 9px; height: 9px; background: var(--metal); border-radius: 1px; }
+  .disk:hover { transform: translateY(-8px); }
+  .disk[aria-pressed=true] { transform: translateY(-12px); margin-bottom: -46px; }
+  .label { display: block; margin-right: 22px; height: 100%; padding: 7px 10px; background: var(--sheet); border-radius: 3px 3px 0 0;
+           background-image: repeating-linear-gradient(to bottom, transparent 0 31px, var(--card) 31px 32px); }
+  .name { display: block; font-weight: 600; font-size: 17px; line-height: 24px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .more { display: block; visibility: hidden; margin-top: 8px; font-size: 13px; line-height: 16px; color: var(--slate); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .disk[aria-pressed=true] .more { visibility: visible; }
+  .front { position: relative; z-index: 2; height: 92px; margin: 0 -14px; background: var(--card); border: 4px solid var(--ink); }
+  .front::before { content: ""; position: absolute; left: -4px; right: -4px; top: -4px; height: 20px; background: var(--metal); border: 4px solid var(--ink); }
+  .pebble { position: absolute; z-index: 3; right: 10px; bottom: 6px; width: 96px; height: 96px; pointer-events: none; }
+  .pebble #eyes, .pebble #limb { transition: transform .3s; transform-box: view-box; }
+  .pebble.looks #eyes { transform: translateY(-3px); }
+  .pebble #limb { transform-origin: 162px 134px; }
+  .pebble.again #limb { animation: knock .45s ease-in-out 3; }
+  @keyframes knock { 50% { transform: rotate(-24deg); } }
+  .empty { position: relative; margin: 0 6px; padding: 18px 14px 26px; background: var(--sheet); border-radius: 3px 3px 0 0; }
+
+  /* The readable page that slides out. Red marks the readable copy and nothing else. */
+  .wait { display: none; }
+  .sheet { background: var(--sheet); border: 3px solid var(--ink); border-top: 16px solid var(--red); padding: 22px 20px 26px; min-width: 0; animation: slide .45s cubic-bezier(.2, .8, .3, 1); scroll-margin-top: 12px; }
+  @keyframes slide { from { transform: translateY(28px); opacity: 0; } }
+  .sheet h2 { font-size: 27px; line-height: 1.12; letter-spacing: -0.02em; margin: 2px 0 10px; }
+  .sheet h3 { font-size: 15px; font-weight: 600; margin: 30px 0 10px; color: var(--slate); }
+  .sheet p { margin: 0 0 10px; }
+  .file { font-size: 14px; color: var(--slate); overflow-wrap: anywhere; }
+  .file b { color: var(--ink); font-weight: 600; }
+  .learnt { display: grid; grid-template-columns: 54px 1fr; gap: 12px; align-items: center; margin: 16px 0 4px; padding: 12px; background: var(--paper); border-left: 6px solid var(--ink); }
+  .learnt svg { width: 54px; height: 54px; }
+  .learnt p { margin: 0; }
+  .linkish { padding: 0; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .copy { margin: 18px 0 0; }
+  .copy img, .copy video { display: block; width: 100%; height: auto; max-height: 70vh; object-fit: contain; object-position: left top; background: #fff; border: 3px solid var(--red); }
+  .copy video { background: #000; }
+  .open { display: inline-flex; align-items: center; min-height: 48px; margin: 12px 0 0; padding: 0 20px; border-radius: 6px; background: var(--red); color: #fff; font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+  .steps { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+  .steps li { counter-increment: s; position: relative; padding: 9px 0 9px 38px; border-top: 1px solid var(--card); overflow-wrap: anywhere; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 11px; width: 26px; font-size: 13px; font-weight: 600; color: var(--metal); text-align: right; }
+  .steps .own { font-weight: 500; }
+  .steps .ours { color: var(--slate); }
+  .steps .bad { font-weight: 600; }
+  .secs { font-size: 13px; color: var(--metal); white-space: nowrap; margin-left: 6px; }
+  details { margin-top: 4px; }
+  summary { font-size: 13px; color: var(--slate); cursor: pointer; }
+  pre { margin: 6px 0 0; padding: 10px; background: var(--ink); color: var(--paper); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 260px; overflow: auto; }
+  .note { background: var(--paper); color: var(--ink); max-height: none; font: inherit; font-size: 15px; }
+  .foot { font-size: 14px; color: var(--slate); margin: 26px 0 0; }
+
+  @media (min-width: 900px) {
+    main { grid-template-columns: minmax(340px, 430px) 1fr; gap: 56px; padding-top: 56px; align-items: start; }
+    .left { position: sticky; top: 28px; }
+    .wait { display: grid; place-items: center; min-height: 420px; border: 3px dashed var(--metal); color: var(--slate); padding: 30px; text-align: center; }
+    .sheet { padding: 30px 34px 36px; }
+    @keyframes slide { from { transform: translateX(-60px); opacity: 0; } }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="left">
+    <h1>Dead family files come back as PDFs</h1>
+    <p class="lead">Drop one in Box. A copy you can read lands beside it.</p>
+    <button class="go" id="go" type="button">Pull a disk</button>
+    <p class="status" id="status" role="status" hidden></p>
+    <p class="where" id="where" hidden></p>
+    <div class="scene" id="scene" hidden>
+      <div class="disks" id="disks"></div>
+      <div class="front"></div>
+      <svg class="pebble" id="pebble" viewBox="0 0 240 240" role="img" aria-label="Pebble the sea otter, who keeps one stone and uses it again"><ellipse cx="178" cy="202" rx="36" ry="12" transform="rotate(-20 178 202)" fill="#20242B"/><ellipse cx="96" cy="216" rx="17" ry="9" fill="#20242B"/><ellipse cx="144" cy="216" rx="17" ry="9" fill="#20242B"/><ellipse cx="120" cy="150" rx="52" ry="66" fill="#4A5160"/><ellipse cx="120" cy="162" rx="34" ry="46" fill="#E4E8EC"/><circle cx="88" cy="42" r="10" fill="#4A5160"/><circle cx="152" cy="42" r="10" fill="#4A5160"/><circle cx="120" cy="72" r="40" fill="#4A5160"/><ellipse cx="120" cy="88" rx="22" ry="16" fill="#E4E8EC"/><ellipse cx="120" cy="79" rx="7" ry="5" fill="#20242B"/><g id="eyes"><circle cx="103" cy="64" r="9" fill="#E4E8EC"/><circle cx="137" cy="64" r="9" fill="#E4E8EC"/><circle cx="105" cy="65" r="4.5" fill="#20242B"/><circle cx="139" cy="65" r="4.5" fill="#20242B"/></g><g id="mouth"><path d="M111 91 Q120 100 129 91" fill="none" stroke="#20242B" stroke-width="3" stroke-linecap="round"/></g><ellipse cx="116" cy="166" rx="22" ry="15" fill="#B9C1CB" stroke="#20242B" stroke-width="4"/><path d="M96 166 L136 166" stroke="#20242B" stroke-width="3"/><path d="M76 138 Q70 160 96 170" fill="none" stroke="#4A5160" stroke-width="16" stroke-linecap="round"/><g id="limb"><path d="M162 134 Q184 122 190 96" fill="none" stroke="#4A5160" stroke-width="16" stroke-linecap="round"/><polygon points="176,84 190,66 210,72 214,90 198,100 180,96" fill="#8C95A1"/></g></svg>
+    </div>
+  </div>
+  <div class="right">
+    <p class="wait" id="wait">Pull a disk out of the box. What the agent did with it, and the copy you can read, slide out here.</p>
+    <article class="sheet" id="sheet" hidden aria-live="polite"></article>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const secs = s => s == null ? '' : s < 90 ? `${Math.round(s * 10) / 10} s` : `${Math.floor(s / 60)} min ${Math.round(s % 60)} s`;
+const day = at => new Date(at * 1000).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/Chicago' });
+const VIDEO = /\.(mp4|webm)$/i, SOUND = /\.(wav|mp3|m4a|ogg|flac)$/i;
+let jobs = [], recorded = false, out = null, turn = 0, drawn = '', timer = 0;
+
+function say(text, retry) {
+  const s = $('status');
+  s.hidden = !text;
+  s.replaceChildren(text || '');
+  if (retry) { const b = el('button', '', 'Try again'); b.type = 'button'; b.onclick = load; s.append(b); }
+}
+
+async function load() {
+  clearTimeout(timer);
+  let d;
+  try {
+    const r = await fetch('/api/jobs', { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    d = await r.json();
+  } catch (e) {
+    say('The agent is not answering right now. This page asks again every few seconds.', true);
+    timer = setTimeout(load, 4000);
+    return;
+  }
+  say('');
+  recorded = !!d.recorded;
+  jobs = d.jobs.filter(j => j.name).sort((a, b) => (a.at || 0) - (b.at || 0));
+  const now = JSON.stringify(jobs);
+  if (now !== drawn) { drawn = now; box(); }
+  const mine = jobs.find(j => j.job === out);
+  if (mine && mine.state === 'working') show(out, false);
+  if (!out && location.hash.length > 1 && jobs.some(j => j.job === location.hash.slice(1))) show(location.hash.slice(1), false);
+  if (!recorded) timer = setTimeout(load, 5000);
+}
+
+function box() {
+  const where = $('where'), disks = $('disks');
+  $('scene').hidden = false;
+  $('go').hidden = !jobs.length;
+  where.hidden = false;
+  if (!jobs.length) {
+    where.textContent = '';
+    where.hidden = true;
+    disks.replaceChildren(el('p', 'empty', 'The box is empty. Files come in through Box: put an old file in the Can\'t Open folder in Box, and it shows up here as a disk.'));
+    return;
+  }
+  const n = jobs.length === 1 ? '1 file' : jobs.length + ' files';
+  where.textContent = recorded
+    ? `Recorded run, ${day(jobs[0].at)}: ${n}, opened on a Fly.io Sprite from a folder, not from Box.`
+    : `Live from the agent's Fly.io Sprite: ${n} from its Box folder.`;
+  disks.replaceChildren(...jobs.map(j => {
+    const b = el('button', 'disk'), label = el('span', 'label');
+    b.type = 'button';
+    b.dataset.job = j.job;
+    b.setAttribute('aria-pressed', String(j.job === out));
+    const more = j.state !== 'done' ? 'The agent is working on this now' : j.outcome === 'rescued' ? [j.kind, secs(j.seconds)].filter(Boolean).join(', ') : 'It could not open this one';
+    label.append(el('span', 'name', j.name), el('span', 'more', more));
+    b.append(label);
+    b.onclick = () => show(j.job, true);
+    return b;
+  }));
+}
+
+$('go').onclick = () => {
+  if (!jobs.length) return;
+  const i = jobs.findIndex(j => j.job === out);
+  show(jobs[(i + 1) % jobs.length].job, true);
+};
+
+function stepLine(s, j) {
+  // The agent's own words are shown as it wrote them. Lines in grey are this page describing a step that has no words.
+  const li = el('li');
+  const ours = t => li.append(el('span', 'ours', t));
+  if (s.kind === 'bytes') { ours('Read the first bytes of the file: '); li.append(el('code', '', j.first_bytes || '')); }
+  else if (s.kind === 'command') {
+    li.append(el('span', 'own', s.why || 'Ran a command.'));
+    if (s.exit) li.append(el('span', 'bad', ` That did not work (exit ${s.exit}).`));
+    if (s.purpose === 'install') ours(' This installed something on the Sprite.');
+    const d = el('details');
+    d.append(el('summary', '', 'The command it ran'), el('pre', '', '$ ' + (s.command || '') + (s.output ? '\n\n' + (s.output.length >= 400 ? '...' : '') + s.output : '')));
+    li.append(d);
+  }
+  else if (s.kind === 'web') ours(`${/search/.test(s.tool || '') ? 'Searched the web for' : 'Read on the web'}: ${s.asked || ''}`);
+  else if (s.kind === 'save_point') ours('Took a save point of the machine before installing, so a bad install can be undone.');
+  else if (s.kind === 'restore') { ours('Went back to the save point. '); li.append(el('span', 'own', s.why || '')); }
+  else if (s.kind === 'lesson') { li.append(el('span', 'own', s.why || 'I have seen this kind before.')); ours(` It learnt that from ${s.learnt_from}.`); }
+  else if (s.kind === 'recipe') ours(s.exit ? `Ran the recipe it keeps for this kind of file. It failed (exit ${s.exit}).` : 'Ran the recipe it keeps for this kind of file.');
+  else if (s.kind === 'look_at_output' || s.kind === 'look_at_file') ours((s.problems || []).length ? 'Measured what came out and found: ' + s.problems.join('; ') : 'Measured what came out: pages, letters and ink. No problems.');
+  else if (s.kind === 'check') ours(s.ok ? 'Plain checks on the copy, with no AI: passed.' : 'Plain checks on the copy, with no AI, found: ' + (s.problems || []).join('; '));
+  else if (s.kind === 'look') { ours(`Looked at a picture of ${s.name} and wrote: `); li.append(el('span', 'own', [s.sees, s.damage].filter(Boolean).join(' '))); }
+  else if (s.kind === 'refused_copy') ours('A copy was refused because it did not pass the checks.');
+  else if (s.kind === 'machine_lost') ours('The machine went away and the job was picked up again.');
+  else return null;
+  if (s.seconds >= 0.05) li.append(el('span', 'secs', secs(s.seconds)));
+  return li;
+}
+
+function picture(j, copy) {
+  // Loaded before the page slides out, so it never slides out empty.
+  const src = `/previews/${encodeURIComponent(j.job)}/${encodeURIComponent(copy)}.png`;
+  return new Promise(done => {
+    const img = new Image();
+    img.alt = `The first page of ${copy}`;
+    img.onload = () => done(img);
+    img.onerror = () => done(null);
+    setTimeout(() => done(null), 4000);
+    img.src = src;
+  });
+}
+
+async function show(id, scroll) {
+  const j = jobs.find(x => x.job === id);
+  if (!j) return;
+  const mine = ++turn, fresh = out !== id;
+  out = id;
+  for (const d of document.querySelectorAll('.disk')) d.setAttribute('aria-pressed', String(d.dataset.job === id));
+  $('go').textContent = 'Pull the next disk';
+  history.replaceState(null, '', '#' + id);
+  const pebble = $('pebble');
+  pebble.classList.remove('again');
+  pebble.classList.add('looks');
+  let steps, pics;
+  try {
+    const r = await fetch('/api/jobs/' + encodeURIComponent(id), { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    steps = (await r.json()).steps;
+    pics = await Promise.all((j.copies || []).map(c => picture(j, c)));
+  } catch (e) {
+    if (mine === turn) { say('The agent is not answering right now. This page asks again every few seconds.', true); clearTimeout(timer); timer = setTimeout(load, 4000); }
+    return;
+  }
+  if (mine !== turn) return;
+  if (j.lesson) { void pebble.getBoundingClientRect(); pebble.classList.add('again'); }       // Pebble knocks with the stone it kept
+  const sheet = $('sheet'), parts = [];
+  const head = el('p', 'file');
+  head.append(el('b', '', j.name), j.bytes != null ? `, ${Number(j.bytes).toLocaleString('en-US')} bytes` : '', j.at ? `. Came in on ${day(j.at)}.` : '');
+  parts.push(head);
+
+  if (j.state !== 'done') parts.push(el('h2', '', 'The agent is working on this file now'), el('p', '', 'Its steps appear below as it takes them.'));
+  else {
+    parts.push(el('h2', '', j.outcome === 'rescued' ? (j.kind || 'An old file, opened') : 'The agent could not open this file'));
+    if (j.what_it_was) parts.push(el('p', '', j.what_it_was));
+    if (j.outcome !== 'rescued' && j.why) parts.push(el('p', '', j.why));
+  }
+
+  const first = j.lesson && jobs.find(x => x.name === j.lesson && !x.lesson && (x.at || 0) <= (j.at || 0));
+  const later = jobs.filter(x => x.lesson === j.name && !j.lesson && (x.at || 0) > (j.at || 0));
+  const link = x => { const b = el('button', 'linkish', x.name); b.type = 'button'; b.onclick = () => show(x.job, true); return b; };
+  if (j.lesson) {
+    const box = el('div', 'learnt'), p = el('p'), stone = $('pebble').cloneNode(true);
+    stone.removeAttribute('id'); stone.setAttribute('class', '');
+    p.append('It had seen this kind of file before. It used what it learnt from ', first ? link(first) : j.lesson,
+      `, so this one took ${secs(j.seconds)}.`, first && first.seconds != null ? ` ${first.name} took ${secs(first.seconds)}, because the agent had to find a tool first. The tool stayed on the Sprite.` : '');
+    box.append(stone, p);
+    parts.push(box);
+  } else if (later.length && j.outcome === 'rescued') {
+    const box = el('div', 'learnt'), p = el('p'), stone = $('pebble').cloneNode(true);
+    stone.removeAttribute('id'); stone.setAttribute('class', '');
+    p.append(`This was the first file of its kind, so the agent had to find a tool: ${secs(j.seconds)}. It kept the tool. Next came `, link(later[0]), `, which took ${secs(later[0].seconds)}.`);
+    box.append(stone, p);
+    parts.push(box);
+  }
+
+  (j.copies || []).forEach((c, i) => {
+    const href = `/copies/${encodeURIComponent(j.job)}/${encodeURIComponent(c)}`, wrap = el('div', 'copy');
+    if (VIDEO.test(c)) {
+      const v = el('video');
+      v.controls = true; v.preload = 'metadata'; v.playsInline = true;
+      if (pics[i]) v.poster = pics[i].src;
+      const s = el('source'); s.src = href; s.type = /webm$/i.test(c) ? 'video/webm' : 'video/mp4';
+      v.append(s);
+      wrap.append(v);
+    } else {
+      if (pics[i]) { const a = el('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.append(pics[i]); wrap.append(a); }
+      if (SOUND.test(c)) { const a = el('audio'); a.controls = true; a.src = href; a.style.width = '100%'; wrap.append(a); }
+    }
+    const open = el('a', 'open', `Open ${c}`);
+    open.href = href; open.target = '_blank'; open.rel = 'noopener';
+    wrap.append(open);
+    parts.push(wrap);
+  });
+
+  const list = el('ol', 'steps');
+  for (const s of steps) { const li = stepLine(s, j); if (li) list.append(li); }
+  if (list.children.length) parts.push(el('h3', '', `What the agent did${j.state === 'done' && j.seconds != null ? ', in ' + secs(j.seconds) : ''}`), list);
+  const end = steps.find(s => s.kind === 'end');
+  if (end && end.note) parts.push(el('h3', '', 'The note it left beside the file'), el('pre', 'note', end.note));
+  parts.push(el('p', 'foot', 'The agent lives on a Fly.io Sprite. Claude picks each step and is reached through a Sprites connector, so no key sits on the machine that opens strange files. Lines in dark type are the agent\'s own words.'));
+
+  const y = sheet.scrollTop;
+  sheet.replaceChildren(...parts);
+  $('wait').hidden = true;
+  sheet.hidden = false;
+  if (fresh) { sheet.style.animation = 'none'; void sheet.offsetWidth; sheet.style.animation = ''; }
+  else sheet.scrollTop = y;
+  if (scroll && fresh && innerWidth < 900) sheet.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  else if (scroll && fresh) scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+load();
+</script>
+</body>
+</html>
