@@ -2,128 +2,203 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Can't Open</title>
 <meta name="description" content="An agent on a Fly.io Sprite opens old files nobody can open and puts a readable copy beside them in Box.">
+<meta name="theme-color" content="#E4E8EC">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://api.fontshare.com">
-<link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap" rel="stylesheet">
 <style>
-  :root { --paper: #E4E8EC; --ink: #20242B; --red: #D9401A; --card: #B9C1CB; --metal: #8C95A1; --slate: #4A5160; --sheet: #F7F8FA; }
+  :root { --paper: #E4E8EC; --ink: #20242B; --red: #D9401A; --card: #B9C1CB; --metal: #8C95A1; --slate: #4A5160; --sheet: #F7F8FA;
+          --dw: 168px; --dh: calc(var(--dw) * 1.04); --peek: 80px; --gap: 12px; --pw: min(240px, calc(100vw - 28px - var(--dw) - var(--gap))); --cols: 2; }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
-  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.5 Switzer, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.5 Switzer, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; overflow-x: hidden; }
   button { font: inherit; color: inherit; cursor: pointer; }
+  a { color: inherit; }
   :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   code, pre { font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; }
   [hidden] { display: none !important; }
 
-  main { max-width: 1180px; margin: 0 auto; padding: 28px 20px 64px; display: grid; gap: 28px; }
-  main > * { min-width: 0; }
-  .disk { min-width: 0; overflow: hidden; }
-  h1 { font-size: clamp(34px, 9vw, 52px); line-height: 1.02; letter-spacing: -0.03em; font-weight: 700; margin: 0 0 12px; max-width: 11em; }
-  .lead { font-size: 19px; margin: 0 0 20px; max-width: 24em; }
-  .go { min-height: 52px; padding: 0 26px; border: 0; border-radius: 6px; background: var(--ink); color: var(--sheet); font-weight: 600; font-size: 18px; }
-  .go:active { transform: translateY(1px); }
-  .where { font-size: 14px; color: var(--slate); margin: 18px 0 0; max-width: 34em; }
-  .status { margin: 16px 0 0; padding: 12px 14px; border: 3px solid var(--ink); background: var(--sheet); font-weight: 500; }
+  /* The first screen is the shoebox. Words sit in the air above it. */
+  .scene { position: relative; min-height: max(100svh, 700px); display: grid; grid-template-rows: auto minmax(290px, 1fr) auto; overflow: hidden; }
+  .head { padding: 22px 18px 0; }
+  h1 { font-size: clamp(31px, 8.4vw, 54px); line-height: 1.04; letter-spacing: -0.03em; font-weight: 600; margin: 0 0 8px; text-wrap: balance; }
+  .lead { font-size: 17px; line-height: 1.35; margin: 0; max-width: 21em; }
+  .status { margin: 12px 0 0; padding: 10px 12px; border: 3px solid var(--ink); background: var(--sheet); font-weight: 500; font-size: 15px; }
   .status button { margin-left: 8px; min-height: 36px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 6px; background: none; font-weight: 600; }
+  .go { position: absolute; z-index: 60; left: 16px; bottom: max(18px, env(safe-area-inset-bottom)); min-height: 52px; padding: 0 26px; border: 3px solid var(--ink); border-radius: 6px;
+        background: var(--ink); color: var(--sheet); font-weight: 600; font-size: 18px; white-space: nowrap; transition: transform .12s ease-out; }
+  .go:active { transform: scale(.97); }
+  .go.next { background: var(--sheet); color: var(--ink); }
 
-  /* The shoebox. Disks stand in it label up, one behind the other. */
-  .scene { position: relative; margin-top: 18px; padding: 46px 14px 0; }
-  .scene::before { content: ""; position: absolute; inset: 30px 0 0; background: var(--metal); border: 4px solid var(--ink); border-bottom: 0; }
-  .disks { position: relative; display: flex; flex-direction: column; padding: 0 6px; }
-  .disk { position: relative; display: block; width: 100%; height: 132px; margin: 0 0 -78px; padding: 10px 12px 0; border: 0; border-radius: 6px 6px 0 0; background: var(--ink); text-align: left;
-          box-shadow: 0 -3px 0 rgba(32, 36, 43, .25); transition: transform .35s cubic-bezier(.2, .9, .3, 1.2), margin-bottom .35s cubic-bezier(.2, .9, .3, 1.2); }
-  .disk::after { content: ""; position: absolute; right: 10px; top: 10px; width: 9px; height: 9px; background: var(--metal); border-radius: 1px; }
-  .disk:hover { transform: translateY(-8px); }
-  .disk[aria-pressed=true] { transform: translateY(-12px); margin-bottom: -46px; }
-  .label { display: block; margin-right: 22px; height: 100%; padding: 7px 10px; background: var(--sheet); border-radius: 3px 3px 0 0;
-           background-image: repeating-linear-gradient(to bottom, transparent 0 31px, var(--card) 31px 32px); }
-  .name { display: block; font-weight: 600; font-size: 17px; line-height: 24px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .more { display: block; visibility: hidden; margin-top: 8px; font-size: 13px; line-height: 16px; color: var(--slate); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Where a pulled disk comes to rest, with its readable copy beside it. */
+  .stage { position: relative; display: grid; place-items: center; padding: 20px 14px 18px; margin-top: 12px; }
+  .lid { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .pose { position: relative; }
+  .pose { display: flex; gap: var(--gap); align-items: flex-start; }
+  .slot { width: var(--dw); min-height: var(--dh); padding-top: calc(var(--dh) + 12px); text-align: center; }
+  .what { visibility: hidden; padding: 6px 0; border: 0; background: none; font-weight: 600; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
+  .page { position: relative; z-index: 5; display: flex; flex-direction: column; width: var(--pw); height: calc(var(--pw) * 1.06 + 58px); background: var(--sheet); border: 3px solid var(--ink); visibility: hidden; opacity: 0;
+          transform: translateX(calc(-100% - var(--gap))) scale(.72) rotate(-3deg); transform-origin: 0 40%; }
+  .page.in { visibility: visible; opacity: 1; transform: rotate(1.2deg); transition: transform .52s cubic-bezier(.2, .9, .25, 1.12), opacity .12s linear; box-shadow: 0 12px 22px rgba(32, 36, 43, .18); }
+  .page.in ~ * { visibility: visible; }
+  .pose.shown .what { visibility: visible; }
+  /* Red marks the readable copy and nothing else. */
+  .page.copy { border-color: var(--red); border-top-width: 14px; }
+  .page .pic { display: block; flex: 1; min-height: 0; background: #fff; overflow: hidden; }
+  .page .pic.film { flex: none; background: var(--ink); }
+  .page .cap { flex: 1; overflow: hidden; overflow-wrap: anywhere; }
+  .page .cap b { display: block; font-weight: 600; }
+  .page .pic img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: left top; }
+  .page .pic.film img { height: auto; }
+  .page p { margin: 0; padding: 12px; font-size: 14px; line-height: 1.35; }
+  .open { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 10px; background: var(--ink); color: var(--sheet); font-weight: 600; font-size: 16px; text-decoration: none; white-space: nowrap; }
+  .page .open { border-top: 3px solid var(--red); }
+
+  /* The shoebox, seen from the front and a little above. */
+  .box { position: relative; }
+  .inside { position: relative; }
+  .wall { position: absolute; inset: -34px 0 0; width: 100%; height: calc(100% + 34px); z-index: 0; }
+  .disks { position: relative; display: grid; grid-template-columns: repeat(var(--cols), var(--dw)); grid-auto-rows: var(--peek); column-gap: var(--gap); justify-content: center; padding: 14px 0 16px; }
+  .disk { position: relative; display: block; width: var(--dw); height: var(--dh); padding: 0; border: 0; border-radius: 5px 5px 3px 3px; background: var(--ink); text-align: left;
+          box-shadow: inset 0 0 0 1px #3a404b, 0 -2px 0 rgba(32, 36, 43, .22); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; will-change: transform; }
+  .disk[aria-pressed=true] { box-shadow: inset 0 0 0 1px #3a404b, 0 14px 22px rgba(32, 36, 43, .22); }
+  .label { position: absolute; left: 9px; right: 9px; top: 0; height: 58%; padding: 9px 9px 0; background: var(--sheet); border-radius: 0 0 3px 3px;
+           background-image: repeating-linear-gradient(to bottom, transparent 0 33px, var(--card) 33px 34px); pointer-events: none; }
+  .name { display: block; font-weight: 600; font-size: 14.5px; line-height: 22px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .more { display: block; visibility: hidden; margin-top: 13px; font-size: 12.5px; line-height: 17px; color: var(--slate); }
   .disk[aria-pressed=true] .more { visibility: visible; }
-  .front { position: relative; z-index: 2; height: 92px; margin: 0 -14px; background: var(--card); border: 4px solid var(--ink); }
-  .front::before { content: ""; position: absolute; left: -4px; right: -4px; top: -4px; height: 20px; background: var(--metal); border: 4px solid var(--ink); }
-  .pebble { position: absolute; z-index: 3; right: 10px; bottom: 6px; width: 96px; height: 96px; pointer-events: none; }
-  .pebble #eyes, .pebble #limb { transition: transform .3s; transform-box: view-box; }
-  .pebble.looks #eyes { transform: translateY(-3px); }
-  .pebble #limb { transform-origin: 162px 134px; }
-  .pebble.again #limb { animation: knock .45s ease-in-out 3; }
-  @keyframes knock { 50% { transform: rotate(-24deg); } }
-  .empty { position: relative; margin: 0 6px; padding: 18px 14px 26px; background: var(--sheet); border-radius: 3px 3px 0 0; }
+  .shutter { position: absolute; left: 20%; bottom: 0; width: 52%; height: 31%; background: var(--metal); border-radius: 2px 2px 0 0; pointer-events: none; }
+  .shutter::after { content: ""; position: absolute; left: 14%; top: 16%; width: 24%; height: 66%; background: var(--ink); border-radius: 1px; }
+  .disk::before, .disk::after { content: ""; position: absolute; bottom: 9px; width: 9px; height: 9px; border-radius: 1px; pointer-events: none; }
+  .disk::before { left: 8px; background: var(--slate); }
+  .disk::after { right: 8px; background: var(--paper); }
+  .empty { grid-column: 1 / -1; position: relative; z-index: 2; margin: 6px 14px 0; padding: 14px; background: var(--sheet); border: 3px solid var(--ink); font-size: 15px; }
+  .front { position: relative; z-index: 50; min-height: 176px; padding: 24px 150px 82px 16px; background: var(--card); border-top: 4px solid var(--ink); }
+  .front::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 12px; background: var(--metal); border-bottom: 3px solid var(--ink); }
+  .front.thud { animation: thud .18s ease-out; }
+  @keyframes thud { 40% { transform: translateY(3px); } }
+  /* The label stuck on the front of the box says what is in it. */
+  .plate { display: inline-block; margin: 0; max-width: 25em; padding: 9px 11px; background: var(--sheet); border: 2px solid var(--ink); font-size: 13px; line-height: 1.4; color: var(--slate); transform: rotate(-.8deg); }
+  .pebble { position: absolute; right: 12px; bottom: 10px; width: 124px; height: 124px; pointer-events: none; overflow: visible; }
+  .pebble #eyes { translate: var(--ex, 0px) var(--ey, 0px); transition: translate .18s ease-out; transform-box: fill-box; transform-origin: center; animation: blink 5.2s infinite; }
+  @keyframes blink { 0%, 95%, 100% { scale: 1 1; } 97.5% { scale: 1 .1; } }
+  .pebble.asleep #eyes { animation: none; scale: 1 .12; }
+  .pebble #mouth { transform-box: fill-box; transform-origin: center top; transition: scale .25s ease-out; }
+  .pebble.glad #mouth { scale: 1.3 1.5; }
+  .pebble #limb { transform-box: view-box; transform-origin: 162px 134px; transition: rotate .25s ease-out; }
+  .pebble.reach #limb { rotate: -14deg; }
+  .pebble.again #limb { animation: knock .42s ease-in-out 3; }
+  @keyframes knock { 50% { rotate: 46deg; } }
 
-  /* The readable page that slides out. Red marks the readable copy and nothing else. */
-  .wait { display: none; }
-  .sheet { background: var(--sheet); border: 3px solid var(--ink); border-top: 16px solid var(--red); padding: 22px 20px 26px; min-width: 0; animation: slide .45s cubic-bezier(.2, .8, .3, 1); scroll-margin-top: 12px; }
-  @keyframes slide { from { transform: translateY(28px); opacity: 0; } }
-  .sheet h2 { font-size: 27px; line-height: 1.12; letter-spacing: -0.02em; margin: 2px 0 10px; }
+  /* Below the scene: everything the agent wrote down about the pulled file. */
+  .sheet { max-width: 760px; margin: 0 auto; padding: 34px 18px 8px; scroll-margin-top: 0; }
+  .sheet h2 { font-size: 27px; line-height: 1.12; letter-spacing: -0.02em; font-weight: 600; margin: 2px 0 10px; text-wrap: balance; }
   .sheet h3 { font-size: 15px; font-weight: 600; margin: 30px 0 10px; color: var(--slate); }
   .sheet p { margin: 0 0 10px; }
   .file { font-size: 14px; color: var(--slate); overflow-wrap: anywhere; }
   .file b { color: var(--ink); font-weight: 600; }
-  .learnt { display: grid; grid-template-columns: 54px 1fr; gap: 12px; align-items: center; margin: 16px 0 4px; padding: 12px; background: var(--paper); border-left: 6px solid var(--ink); }
+  .learnt { display: grid; grid-template-columns: 54px 1fr; gap: 12px; align-items: center; margin: 16px 0 4px; padding: 12px; background: var(--sheet); border-left: 6px solid var(--ink); }
   .learnt svg { width: 54px; height: 54px; }
   .learnt p { margin: 0; }
   .linkish { padding: 0; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-  .copy { margin: 18px 0 0; }
-  .copy img, .copy video { display: block; width: 100%; height: auto; max-height: 70vh; object-fit: contain; object-position: left top; background: #fff; border: 3px solid var(--red); }
-  .copy video { background: #000; }
-  .open { display: inline-flex; align-items: center; min-height: 48px; margin: 12px 0 0; padding: 0 20px; border-radius: 6px; background: var(--red); color: #fff; font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+  .copyrow { margin: 18px 0 0; }
+  .copyrow img, .copyrow video { display: block; width: 100%; height: auto; max-height: 70vh; object-fit: contain; object-position: left top; background: #fff; border: 3px solid var(--red); }
+  .copyrow video { background: #000; }
+  .copyrow .open { display: inline-flex; margin: 12px 0 0; padding: 0 20px; border-radius: 6px; border-left: 10px solid var(--red); white-space: normal; overflow-wrap: anywhere; }
   .steps { list-style: none; margin: 0; padding: 0; counter-reset: s; }
   .steps li { counter-increment: s; position: relative; padding: 9px 0 9px 38px; border-top: 1px solid var(--card); overflow-wrap: anywhere; }
-  .steps li::before { content: counter(s); position: absolute; left: 0; top: 11px; width: 26px; font-size: 13px; font-weight: 600; color: var(--metal); text-align: right; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 11px; width: 26px; font-size: 13px; font-weight: 600; color: var(--slate); text-align: right; }
   .steps .own { font-weight: 500; }
   .steps .ours { color: var(--slate); }
   .steps .bad { font-weight: 600; }
-  .secs { font-size: 13px; color: var(--metal); white-space: nowrap; margin-left: 6px; }
+  .steps + .rest > .steps { counter-reset: s var(--from); }
+  .secs { font-size: 13px; color: var(--slate); white-space: nowrap; margin-left: 6px; }
   details { margin-top: 4px; }
   summary { font-size: 13px; color: var(--slate); cursor: pointer; }
+  .rest > summary, .notebox > summary { min-height: 44px; padding: 11px 0; font-size: 15px; font-weight: 600; color: var(--ink); border-top: 1px solid var(--card); }
   pre { margin: 6px 0 0; padding: 10px; background: var(--ink); color: var(--paper); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 260px; overflow: auto; }
-  .note { background: var(--paper); color: var(--ink); max-height: none; font: inherit; font-size: 15px; }
-  .foot { font-size: 14px; color: var(--slate); margin: 26px 0 0; }
+  .note { background: var(--sheet); color: var(--ink); max-height: none; font: inherit; font-size: 15px; }
+  .foot { max-width: 760px; margin: 0 auto; padding: 22px 18px 56px; font-size: 14px; color: var(--slate); }
 
-  @media (min-width: 900px) {
-    main { grid-template-columns: minmax(340px, 430px) 1fr; gap: 56px; padding-top: 56px; align-items: start; }
-    .left { position: sticky; top: 28px; }
-    .wait { display: grid; place-items: center; min-height: 420px; border: 3px dashed var(--metal); color: var(--slate); padding: 30px; text-align: center; }
-    .sheet { padding: 30px 34px 36px; }
-    @keyframes slide { from { transform: translateX(-60px); opacity: 0; } }
+  @media (min-width: 760px) {
+    :root { --dw: 216px; --peek: 112px; --gap: 22px; --pw: 244px; }
+    .scene { grid-template-rows: auto minmax(366px, 1fr) auto; }
+    .stage { margin: 16px auto 0; width: min(100%, 1180px); padding-top: 30px; }
+    .head { padding: 26px 32px 0; text-align: center; }
+    .lead { font-size: 19px; max-width: none; }
+    .status { display: inline-block; }
+    .name { font-size: 16px; }
+    .more { font-size: 13.5px; }
+    .front { min-height: 124px; padding: 28px 220px 22px 248px; }
+    .go { left: 32px; bottom: 28px; }
+    .pebble { right: 40px; width: 150px; height: 150px; bottom: 6px; }
+    .sheet, .foot { padding-left: 32px; padding-right: 32px; }
   }
-  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
-<main>
-  <div class="left">
+<main class="scene" id="scene">
+  <header class="head">
     <h1>Dead family files come back as PDFs</h1>
     <p class="lead">Drop one in Box. A copy you can read lands beside it.</p>
-    <button class="go" id="go" type="button">Pull a disk</button>
     <p class="status" id="status" role="status" hidden></p>
-    <p class="where" id="where" hidden></p>
-    <div class="scene" id="scene" hidden>
-      <div class="disks" id="disks"></div>
-      <div class="front"></div>
-      <svg class="pebble" id="pebble" viewBox="0 0 240 240" role="img" aria-label="Pebble the sea otter, who keeps one stone and uses it again"><ellipse cx="178" cy="202" rx="36" ry="12" transform="rotate(-20 178 202)" fill="#20242B"/><ellipse cx="96" cy="216" rx="17" ry="9" fill="#20242B"/><ellipse cx="144" cy="216" rx="17" ry="9" fill="#20242B"/><ellipse cx="120" cy="150" rx="52" ry="66" fill="#4A5160"/><ellipse cx="120" cy="162" rx="34" ry="46" fill="#E4E8EC"/><circle cx="88" cy="42" r="10" fill="#4A5160"/><circle cx="152" cy="42" r="10" fill="#4A5160"/><circle cx="120" cy="72" r="40" fill="#4A5160"/><ellipse cx="120" cy="88" rx="22" ry="16" fill="#E4E8EC"/><ellipse cx="120" cy="79" rx="7" ry="5" fill="#20242B"/><g id="eyes"><circle cx="103" cy="64" r="9" fill="#E4E8EC"/><circle cx="137" cy="64" r="9" fill="#E4E8EC"/><circle cx="105" cy="65" r="4.5" fill="#20242B"/><circle cx="139" cy="65" r="4.5" fill="#20242B"/></g><g id="mouth"><path d="M111 91 Q120 100 129 91" fill="none" stroke="#20242B" stroke-width="3" stroke-linecap="round"/></g><ellipse cx="116" cy="166" rx="22" ry="15" fill="#B9C1CB" stroke="#20242B" stroke-width="4"/><path d="M96 166 L136 166" stroke="#20242B" stroke-width="3"/><path d="M76 138 Q70 160 96 170" fill="none" stroke="#4A5160" stroke-width="16" stroke-linecap="round"/><g id="limb"><path d="M162 134 Q184 122 190 96" fill="none" stroke="#4A5160" stroke-width="16" stroke-linecap="round"/><polygon points="176,84 190,66 210,72 214,90 198,100 180,96" fill="#8C95A1"/></g></svg>
+  </header>
+  <button class="go" id="go" type="button" hidden>Pull a disk</button>
+  <div class="stage" id="stage">
+    <svg class="lid" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <polygon points="6,1 94,1 96.5,100 3.5,100" fill="#CDD3DA"/>
+      <polygon points="6,1 94,1 94.3,9 5.7,9" fill="#B9C1CB"/>
+      <g fill="none" stroke="#20242B" stroke-linejoin="round">
+        <polygon points="6,1 94,1 96.5,100 3.5,100" stroke-width="4" vector-effect="non-scaling-stroke"/>
+        <line x1="5.7" y1="9" x2="94.3" y2="9" stroke-width="2" vector-effect="non-scaling-stroke"/>
+      </g>
+    </svg>
+    <div class="pose" id="pose">
+      <div class="slot" id="slot"><button class="what" id="what" type="button">What the agent did</button></div>
+      <div class="page" id="page" aria-live="polite"></div>
     </div>
   </div>
-  <div class="right">
-    <p class="wait" id="wait">Pull a disk out of the box. What the agent did with it, and the copy you can read, slide out here.</p>
-    <article class="sheet" id="sheet" hidden aria-live="polite"></article>
+  <div class="box" id="box">
+    <div class="inside">
+      <svg class="wall" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <polygon points="3.5,0 96.5,0 100,100 0,100" fill="#8C95A1"/>
+        <polygon points="3.5,0 96.5,0 96.5,100 3.5,100" fill="#4A5160"/>
+        <polygon points="3.5,0 96.5,0 96.5,14 3.5,14" fill="#5C6473"/>
+        <g fill="none" stroke="#20242B" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linejoin="round">
+          <polyline points="0,100 3.5,0 96.5,0 100,100" vector-effect="non-scaling-stroke"/>
+          <line x1="3.5" y1="0" x2="3.5" y2="100" stroke-width="2" vector-effect="non-scaling-stroke"/>
+          <line x1="96.5" y1="0" x2="96.5" y2="100" stroke-width="2" vector-effect="non-scaling-stroke"/>
+        </g>
+      </svg>
+      <div class="disks" id="disks"></div>
+    </div>
+    <div class="front" id="front">
+      <p class="plate" id="where" hidden></p>
+      <svg class="pebble" id="pebble" viewBox="0 0 240 240" role="img" aria-label="Pebble the sea otter, who keeps one stone and uses it again"><ellipse cx="178" cy="202" rx="36" ry="12" transform="rotate(-20 178 202)" fill="#20242B"/><ellipse cx="96" cy="216" rx="17" ry="9" fill="#20242B"/><ellipse cx="144" cy="216" rx="17" ry="9" fill="#20242B"/><ellipse cx="120" cy="150" rx="52" ry="66" fill="#4A5160"/><ellipse cx="120" cy="162" rx="34" ry="46" fill="#E4E8EC"/><circle cx="88" cy="42" r="10" fill="#4A5160"/><circle cx="152" cy="42" r="10" fill="#4A5160"/><circle cx="120" cy="72" r="40" fill="#4A5160"/><ellipse cx="120" cy="88" rx="22" ry="16" fill="#E4E8EC"/><ellipse cx="120" cy="79" rx="7" ry="5" fill="#20242B"/><g id="eyes"><circle cx="103" cy="64" r="9" fill="#E4E8EC"/><circle cx="137" cy="64" r="9" fill="#E4E8EC"/><circle cx="105" cy="65" r="4.5" fill="#20242B"/><circle cx="139" cy="65" r="4.5" fill="#20242B"/></g><g id="mouth"><path d="M111 91 Q120 100 129 91" fill="none" stroke="#20242B" stroke-width="3" stroke-linecap="round"/></g><ellipse cx="116" cy="166" rx="22" ry="15" fill="#B9C1CB" stroke="#20242B" stroke-width="4"/><path d="M96 166 L136 166" stroke="#20242B" stroke-width="3"/><path d="M76 138 Q70 160 96 170" fill="none" stroke="#4A5160" stroke-width="16" stroke-linecap="round"/><g id="limb"><path d="M162 134 Q184 122 190 96" fill="none" stroke="#4A5160" stroke-width="16" stroke-linecap="round"/><polygon points="176,84 190,66 210,72 214,90 198,100 180,96" fill="#8C95A1" stroke="#20242B" stroke-width="3"/></g></svg>
+    </div>
   </div>
 </main>
+<article class="sheet" id="sheet" hidden></article>
+<p class="foot">The agent lives on a Fly.io Sprite. Claude picks each step and is reached through a Sprites connector, so no key sits on the machine that opens strange files. In the list of steps, lines in dark type are the agent's own words.</p>
 <script>
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const secs = s => s == null ? '' : s < 90 ? `${Math.round(s * 10) / 10} s` : `${Math.floor(s / 60)} min ${Math.round(s % 60)} s`;
 const day = at => new Date(at * 1000).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/Chicago' });
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const VIDEO = /\.(mp4|webm)$/i, SOUND = /\.(wav|mp3|m4a|ogg|flac)$/i;
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
 let jobs = [], recorded = false, out = null, turn = 0, drawn = '', timer = 0;
 
 function say(text, retry) {
   const s = $('status');
   s.hidden = !text;
   s.replaceChildren(text || '');
+  $('pebble').classList.toggle('asleep', !!text);
   if (retry) { const b = el('button', '', 'Try again'); b.type = 'button'; b.onclick = load; s.append(b); }
 }
 
@@ -145,19 +220,87 @@ async function load() {
   const now = JSON.stringify(jobs);
   if (now !== drawn) { drawn = now; box(); }
   const mine = jobs.find(j => j.job === out);
-  if (mine && mine.state === 'working') show(out, false);
-  if (!out && location.hash.length > 1 && jobs.some(j => j.job === location.hash.slice(1))) show(location.hash.slice(1), false);
+  if (mine && mine.state === 'working') show(out);
+  if (!out && !touched && location.hash.length > 1 && jobs.some(j => j.job === location.hash.slice(1))) show(location.hash.slice(1));
   if (!recorded) timer = setTimeout(load, 5000);
+}
+
+/* ---- The disks: each one is a small body on a spring. Only what moves is redrawn. ---- */
+const S = new Map();          // job -> where its disk is: x, y, turn, speeds, and whether it rests, peeks or is out
+let raf = 0, last = 0, DH = 175, idle = null, touched = false, hop = 0;
+
+function paint(s) { s.el.style.transform = `translate3d(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px,0) rotate(${s.r.toFixed(2)}deg)`; }
+function goal(s) { return s.pose === 'out' ? s.at : s.pose === 'peek' ? { x: 0, y: -DH * .42, r: 0 } : { x: 0, y: 0, r: 0 }; }
+function kick() { if (!raf) { last = 0; raf = requestAnimationFrame(tick); } }
+function settle(s) { const g = goal(s); Object.assign(s, { x: g.x, y: g.y, r: g.r, vx: 0, vy: 0, vr: 0 }); paint(s); }
+
+function measure() {
+  // Where the out disk must travel to: from its place in the box to the slot on the stage.
+  const first = S.values().next().value;
+  if (first) DH = first.el.offsetHeight;
+  const slot = $('slot').getBoundingClientRect();
+  for (const s of S.values()) {
+    const r = s.el.getBoundingClientRect();
+    const cx = r.left + r.width / 2 - s.x, cy = r.top + r.height / 2 - s.y;
+    s.at = { x: slot.left + slot.width / 2 - cx, y: slot.top + DH / 2 - cy, r: -3 };
+  }
+}
+
+function tick(t) {
+  raf = 0;
+  const dt = last ? Math.min(.034, (t - last) / 1000) : .016;
+  last = t;
+  let busy = false;
+  for (const s of S.values()) {
+    if (s.drag) continue;
+    const g = goal(s), outward = s.pose === 'out';
+    const k = outward ? 150 : 230, c = outward ? 19 : 20;
+    let gx = g.x, gy = g.y;
+    if (outward) { const clear = clamp((-s.y - .4 * DH) / (.45 * DH), 0, 1); gx = g.x * clear * clear * (3 - 2 * clear); }     // straight up first, sideways once it is clear of the box
+    else if (Math.abs(s.x) > 8) gy = Math.min(gy, -DH * .9);                                                           // back over its place first, then down
+    for (let i = 0; i < 2; i++) {
+      const h = dt / 2;
+      s.vx += (k * (gx - s.x) - c * s.vx) * h; s.vy += (k * (gy - s.y) - c * s.vy) * h; s.vr += (k * (g.r - s.r) - c * s.vr) * h;
+      s.x += s.vx * h; s.y += s.vy * h; s.r += s.vr * h;
+    }
+    if (!outward && s.y > 0) { if (s.vy > 260) thud(); s.y = 0; s.vy *= -.2; }      // it lands on the bottom of the box
+    if (Math.abs(g.x - s.x) + Math.abs(g.y - s.y) + Math.abs(g.r - s.r) < .3 && Math.abs(s.vx) + Math.abs(s.vy) + Math.abs(s.vr) < 4) { if (s.moving) { s.moving = false; settle(s); } }
+    else { s.moving = true; busy = true; paint(s); if (s.job === out || s.job === idle) watch(s.el); }
+  }
+  if (busy) raf = requestAnimationFrame(tick);
+}
+
+function thud() {
+  const f = $('front');
+  f.classList.remove('thud'); void f.offsetWidth; f.classList.add('thud');
+  if (navigator.vibrate) try { navigator.vibrate(8); } catch (e) {}
+}
+
+function watch(node) {
+  // Pebble's eyes follow the disk that is moving.
+  const p = $('pebble').getBoundingClientRect(), r = node.getBoundingClientRect();
+  const dx = r.left + r.width / 2 - (p.left + p.width / 2), dy = r.top + r.height / 2 - (p.top + p.height * .28), d = Math.hypot(dx, dy) || 1;
+  $('pebble').style.setProperty('--ex', (dx / d * 3.2).toFixed(1) + 'px');
+  $('pebble').style.setProperty('--ey', (dy / d * 3.2).toFixed(1) + 'px');
+}
+
+function first_touch() {
+  if (touched) return;
+  touched = true;
+  clearInterval(hop);
+  const s = S.get(idle);
+  idle = null;
+  if (s && s.pose === 'peek' && !s.drag) { s.pose = 'rest'; kick(); }
 }
 
 function box() {
   const where = $('where'), disks = $('disks');
-  $('scene').hidden = false;
   $('go').hidden = !jobs.length;
-  where.hidden = false;
+  where.hidden = !jobs.length;
   if (!jobs.length) {
     where.textContent = '';
-    where.hidden = true;
+    S.clear();
+    disks.style.setProperty('--cols', 1);
     disks.replaceChildren(el('p', 'empty', 'The box is empty. Files come in through Box: put an old file in the Can\'t Open folder in Box, and it shows up here as a disk.'));
     return;
   }
@@ -165,24 +308,116 @@ function box() {
   where.textContent = recorded
     ? `Recorded run, ${day(jobs[0].at)}: ${n}, opened on a Fly.io Sprite from a folder, not from Box.`
     : `Live from the agent's Fly.io Sprite: ${n} from its Box folder.`;
-  disks.replaceChildren(...jobs.map(j => {
+  const css = getComputedStyle(document.documentElement), dw = parseFloat(css.getPropertyValue('--dw')), gap = parseFloat(css.getPropertyValue('--gap'));
+  const cols = clamp(Math.floor((innerWidth - 28 + gap) / (dw + gap)), 1, Math.min(jobs.length, 6));
+  disks.style.setProperty('--cols', cols);
+  disks.style.setProperty('--peek', Math.ceil(jobs.length / cols) > 3 ? '54px' : '');
+  for (const id of [...S.keys()]) if (!jobs.some(j => j.job === id)) S.delete(id);
+  disks.replaceChildren(...jobs.map((j, i) => {
     const b = el('button', 'disk'), label = el('span', 'label');
     b.type = 'button';
     b.dataset.job = j.job;
+    b.style.zIndex = 10 + Math.floor(i / cols);
     b.setAttribute('aria-pressed', String(j.job === out));
     const more = j.state !== 'done' ? 'The agent is working on this now' : j.outcome === 'rescued' ? [j.kind, secs(j.seconds)].filter(Boolean).join(', ') : 'It could not open this one';
     label.append(el('span', 'name', j.name), el('span', 'more', more));
-    b.append(label);
-    b.onclick = () => show(j.job, true);
+    b.append(label, el('span', 'shutter'));
+    const s = S.get(j.job) || { job: j.job, x: 0, y: 0, r: 0, vx: 0, vy: 0, vr: 0, pose: 'rest', at: { x: 0, y: 0, r: 0 } };
+    s.el = b;
+    S.set(j.job, s);
     return b;
   }));
+  measure();
+  // Alive on arrival: one disk stands halfway out and shifts now and then, until the first touch.
+  if (!touched && !out && !idle) {
+    idle = jobs[0].job;
+    const s = S.get(idle);
+    s.pose = 'peek';
+    if (calm.matches) settle(s);
+    else { kick(); hop = setInterval(() => { if (document.hidden || s.drag || s.pose !== 'peek') return; s.vy -= 190; s.vr += (Math.random() - .5) * 60; kick(); }, 3400); }
+  }
+  for (const s of S.values()) { if (s.pose === 'peek' && !calm.matches) paint(s); else settle(s); }
+  kick();
 }
+
+// Pull with a finger or a mouse: the disk follows the hand, and letting go high enough takes it out.
+const disks = $('disks');
+disks.addEventListener('pointerdown', e => {
+  const b = e.target.closest('.disk'), s = b && S.get(b.dataset.job);
+  if (!s || e.button) return;
+  s.drag = { id: e.pointerId, px: e.clientX, py: e.clientY, x0: s.x, y0: s.y, moved: false, ly: e.clientY, lt: e.timeStamp, v: 0 };
+  try { b.setPointerCapture(e.pointerId); } catch (x) {}
+});
+disks.addEventListener('pointermove', e => {
+  const b = e.target.closest('.disk'), s = b && S.get(b.dataset.job), d = s && s.drag;
+  if (!d || d.id !== e.pointerId) return;
+  const dx = e.clientX - d.px, dy = e.clientY - d.py;
+  if (!d.moved && Math.hypot(dx, dy) < 6) return;
+  if (!d.moved) { d.moved = true; first_touch(); measure(); $('pebble').classList.add('reach'); }
+  let y = d.y0 + dy;
+  if (y > 0) y *= .18;
+  const clear = clamp((-y - .4 * DH) / (.45 * DH), 0, 1);
+  s.x = (d.x0 + dx) * clear + dx * .1 * (1 - clear);
+  s.y = y;
+  s.r = clamp(dx * .035, -8, 8);
+  const span = e.timeStamp - d.lt;
+  if (span > 0) d.v = d.v * .5 + (e.clientY - d.ly) / span * .5;
+  d.ly = e.clientY; d.lt = e.timeStamp;
+  s.vx = s.vy = s.vr = 0; s.moving = true;
+  paint(s);
+  watch(b);
+});
+const drop = e => {
+  const b = e.target.closest('.disk'), s = b && S.get(b.dataset.job), d = s && s.drag;
+  if (!d || d.id !== e.pointerId) return;
+  s.drag = null;
+  $('pebble').classList.remove('reach');
+  if (!d.moved) return;
+  s.dropped = e.timeStamp;
+  s.vy = clamp(d.v * 1000, -2400, 2400);
+  if (e.type === 'pointerup' && (-s.y > .42 * DH || d.v < -.6)) show(s.job);
+  else if (out === s.job) back();
+  else { s.pose = 'rest'; kick(); }
+};
+disks.addEventListener('pointerup', drop);
+disks.addEventListener('pointercancel', drop);
+disks.addEventListener('click', e => {
+  const b = e.target.closest('.disk'), s = b && S.get(b.dataset.job);
+  if (!s || (s.dropped && e.timeStamp - s.dropped < 400)) return;
+  show(s.job);
+});
+addEventListener('keydown', e => { if (e.key === 'Escape' && out) back(); });
+let sized = 0;
+addEventListener('resize', () => { clearTimeout(sized); sized = setTimeout(() => { if (jobs.length) box(); }, 120); });
 
 $('go').onclick = () => {
   if (!jobs.length) return;
   const i = jobs.findIndex(j => j.job === out);
-  show(jobs[(i + 1) % jobs.length].job, true);
+  show(jobs[(i + 1) % jobs.length].job);
 };
+$('what').onclick = () => $('sheet').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'start' });
+
+function back() {
+  // The out disk drops back into its place and the page goes with it.
+  const s = S.get(out);
+  turn++;
+  out = null;
+  if (s) { s.pose = 'rest'; s.el.setAttribute('aria-pressed', 'false'); kick(); }
+  $('page').classList.remove('in');
+  $('pose').classList.remove('shown');
+  $('sheet').hidden = true;
+  $('pebble').classList.remove('glad', 'again');
+  history.replaceState(null, '', location.pathname);
+}
+
+function arrived(s) {
+  // Resolves once the disk is nearly in its slot, so the page slides out from behind it and not before.
+  if (calm.matches) return Promise.resolve();
+  return new Promise(done => {
+    const t0 = performance.now();
+    (function look() { if (s.pose !== 'out' || performance.now() - t0 > 1200 || Math.hypot(s.at.x - s.x, s.at.y - s.y) < 26) done(); else requestAnimationFrame(look); })();
+  });
+}
 
 function stepLine(s, j) {
   // The agent's own words are shown as it wrote them. Lines in grey are this page describing a step that has no words.
@@ -225,29 +460,65 @@ function picture(j, copy) {
   });
 }
 
-async function show(id, scroll) {
-  const j = jobs.find(x => x.job === id);
-  if (!j) return;
+async function show(id) {
+  const j = jobs.find(x => x.job === id), s = S.get(id);
+  if (!j || !s) return;
   const mine = ++turn, fresh = out !== id;
+  first_touch();
+  const page = $('page'), pebble = $('pebble');
+  if (fresh) {
+    const was = S.get(out);
+    if (was) { was.pose = 'rest'; was.el.setAttribute('aria-pressed', 'false'); }
+    page.classList.remove('in');
+    $('pose').classList.remove('shown');
+    pebble.classList.remove('again', 'glad');
+  }
   out = id;
-  for (const d of document.querySelectorAll('.disk')) d.setAttribute('aria-pressed', String(d.dataset.job === id));
+  s.el.setAttribute('aria-pressed', 'true');
   $('go').textContent = 'Pull the next disk';
+  $('go').classList.add('next');
   history.replaceState(null, '', '#' + id);
-  const pebble = $('pebble');
-  pebble.classList.remove('again');
-  pebble.classList.add('looks');
+  measure();
+  s.pose = 'out';
+  if (calm.matches) { for (const x of S.values()) settle(x); } else kick();
+  if (fresh) { const r = $('stage').getBoundingClientRect(); if (r.top < 0) scrollTo({ top: scrollY + r.top - 8, behavior: calm.matches ? 'auto' : 'smooth' }); }
   let steps, pics;
   try {
     const r = await fetch('/api/jobs/' + encodeURIComponent(id), { cache: 'no-store' });
     if (!r.ok) throw new Error(r.status);
     steps = (await r.json()).steps;
     pics = await Promise.all((j.copies || []).map(c => picture(j, c)));
+    if (fresh) await arrived(s);
   } catch (e) {
     if (mine === turn) { say('The agent is not answering right now. This page asks again every few seconds.', true); clearTimeout(timer); timer = setTimeout(load, 4000); }
     return;
   }
   if (mine !== turn) return;
-  if (j.lesson) { void pebble.getBoundingClientRect(); pebble.classList.add('again'); }       // Pebble knocks with the stone it kept
+  const href = c => `/copies/${encodeURIComponent(j.job)}/${encodeURIComponent(c)}`;
+  const rescued = j.state === 'done' && j.outcome === 'rescued';
+
+  // The page that slides out beside the disk. It is red only when it is a copy that can be read.
+  const copy = rescued && (j.copies || [])[0], leaf = [];
+  if (copy) {
+    if (pics[0]) { const a = el('a', 'pic' + (VIDEO.test(copy) ? ' film' : '')); a.href = href(copy); a.target = '_blank'; a.rel = 'noopener noreferrer'; a.append(pics[0].cloneNode()); leaf.push(a); }
+    else leaf.push(el('p', 'cap', copy));
+    if (VIDEO.test(copy) && pics[0]) { const cap = el('p', 'cap'); cap.append(el('b', '', copy), j.kind || ''); leaf.push(cap); }
+    const open = el('a', 'open', `${VIDEO.test(copy) || SOUND.test(copy) ? 'Play' : 'Open'} the ${copy.split('.').pop().toUpperCase()}`);
+    open.href = href(copy); open.target = '_blank'; open.rel = 'noopener noreferrer';
+    open.setAttribute('aria-label', `Open ${copy}`);
+    leaf.push(open);
+  } else leaf.push(el('p', '', j.state !== 'done' ? 'The agent is working on this file now. There is no copy yet.' : 'The agent could not open this file. There is no copy.'));
+  page.className = 'page' + (copy ? ' copy' : '');
+  page.replaceChildren(...leaf);
+  if (fresh) void page.offsetWidth;
+  page.classList.add('in');
+  $('pose').classList.add('shown');
+  measure(); kick();
+  watch(page);
+  pebble.classList.toggle('glad', !!copy);
+  if (j.lesson && fresh) { void pebble.getBoundingClientRect(); pebble.classList.add('again'); }       // Pebble knocks with the stone it kept
+
+  // Below the scene: the whole story of this file.
   const sheet = $('sheet'), parts = [];
   const head = el('p', 'file');
   head.append(el('b', '', j.name), j.bytes != null ? `, ${Number(j.bytes).toLocaleString('en-US')} bytes` : '', j.at ? `. Came in on ${day(j.at)}.` : '');
@@ -262,56 +533,65 @@ async function show(id, scroll) {
 
   const first = j.lesson && jobs.find(x => x.name === j.lesson && !x.lesson && (x.at || 0) <= (j.at || 0));
   const later = jobs.filter(x => x.lesson === j.name && !j.lesson && (x.at || 0) > (j.at || 0));
-  const link = x => { const b = el('button', 'linkish', x.name); b.type = 'button'; b.onclick = () => show(x.job, true); return b; };
+  const link = x => { const b = el('button', 'linkish', x.name); b.type = 'button'; b.onclick = () => { show(x.job); $('scene').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); }; return b; };
+  const stone = () => { const p = pebble.cloneNode(true); p.removeAttribute('id'); p.setAttribute('class', ''); p.removeAttribute('style'); p.setAttribute('aria-hidden', 'true'); return p; };
   if (j.lesson) {
-    const box = el('div', 'learnt'), p = el('p'), stone = $('pebble').cloneNode(true);
-    stone.removeAttribute('id'); stone.setAttribute('class', '');
+    const box = el('div', 'learnt'), p = el('p');
     p.append('It had seen this kind of file before. It used what it learnt from ', first ? link(first) : j.lesson,
       `, so this one took ${secs(j.seconds)}.`, first && first.seconds != null ? ` ${first.name} took ${secs(first.seconds)}, because the agent had to find a tool first. The tool stayed on the Sprite.` : '');
-    box.append(stone, p);
+    box.append(stone(), p);
     parts.push(box);
   } else if (later.length && j.outcome === 'rescued') {
-    const box = el('div', 'learnt'), p = el('p'), stone = $('pebble').cloneNode(true);
-    stone.removeAttribute('id'); stone.setAttribute('class', '');
+    const box = el('div', 'learnt'), p = el('p');
     p.append(`This was the first file of its kind, so the agent had to find a tool: ${secs(j.seconds)}. It kept the tool. Next came `, link(later[0]), `, which took ${secs(later[0].seconds)}.`);
-    box.append(stone, p);
+    box.append(stone(), p);
     parts.push(box);
   }
 
   (j.copies || []).forEach((c, i) => {
-    const href = `/copies/${encodeURIComponent(j.job)}/${encodeURIComponent(c)}`, wrap = el('div', 'copy');
+    const wrap = el('div', 'copyrow');
     if (VIDEO.test(c)) {
       const v = el('video');
-      v.controls = true; v.preload = 'metadata'; v.playsInline = true;
+      v.controls = true; v.preload = 'none'; v.playsInline = true;
       if (pics[i]) v.poster = pics[i].src;
-      const s = el('source'); s.src = href; s.type = /webm$/i.test(c) ? 'video/webm' : 'video/mp4';
-      v.append(s);
+      const src = el('source'); src.src = href(c); src.type = /webm$/i.test(c) ? 'video/webm' : 'video/mp4';
+      v.append(src);
       wrap.append(v);
     } else {
-      if (pics[i]) { const a = el('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.append(pics[i]); wrap.append(a); }
-      if (SOUND.test(c)) { const a = el('audio'); a.controls = true; a.src = href; a.style.width = '100%'; wrap.append(a); }
+      if (pics[i]) { const a = el('a'); a.href = href(c); a.target = '_blank'; a.rel = 'noopener noreferrer'; a.append(pics[i]); wrap.append(a); }
+      if (SOUND.test(c)) { const a = el('audio'); a.controls = true; a.preload = 'none'; a.src = href(c); a.style.width = '100%'; wrap.append(a); }
     }
     const open = el('a', 'open', `Open ${c}`);
-    open.href = href; open.target = '_blank'; open.rel = 'noopener';
+    open.href = href(c); open.target = '_blank'; open.rel = 'noopener noreferrer';
     wrap.append(open);
     parts.push(wrap);
   });
 
-  const list = el('ol', 'steps');
-  for (const s of steps) { const li = stepLine(s, j); if (li) list.append(li); }
-  if (list.children.length) parts.push(el('h3', '', `What the agent did${j.state === 'done' && j.seconds != null ? ', in ' + secs(j.seconds) : ''}`), list);
-  const end = steps.find(s => s.kind === 'end');
-  if (end && end.note) parts.push(el('h3', '', 'The note it left beside the file'), el('pre', 'note', end.note));
-  parts.push(el('p', 'foot', 'The agent lives on a Fly.io Sprite. Claude picks each step and is reached through a Sprites connector, so no key sits on the machine that opens strange files. Lines in dark type are the agent\'s own words.'));
-
-  const y = sheet.scrollTop;
+  // The first steps stay in view. The long tail folds away, and stays open once opened.
+  const lines = steps.map(x => stepLine(x, j)).filter(Boolean), said = lines.filter(l => l.querySelector('.own'));
+  const SHOWN = Math.max(5, said.length > 2 ? lines.indexOf(said[2]) + 1 : 0);        // always at least three of the agent's own lines
+  if (lines.length) {
+    const list = el('ol', 'steps');
+    list.append(...lines.slice(0, SHOWN));
+    parts.push(el('h3', '', `What the agent did${j.state === 'done' && j.seconds != null ? ', in ' + secs(j.seconds) : ''}`), list);
+    if (lines.length > SHOWN) {
+      const rest = el('details', 'rest'), more = el('ol', 'steps');
+      rest.open = !fresh && !!sheet.querySelector('.rest[open]');
+      more.style.setProperty('--from', SHOWN);
+      more.append(...lines.slice(SHOWN));
+      rest.append(el('summary', '', `The other ${lines.length - SHOWN} steps`), more);
+      parts.push(rest);
+    }
+  }
+  const end = steps.find(x => x.kind === 'end');
+  if (end && end.note) {
+    const d = el('details', 'notebox');
+    d.open = !fresh && !!sheet.querySelector('.notebox[open]');
+    d.append(el('summary', '', 'The note it left beside the file'), el('pre', 'note', end.note));
+    parts.push(d);
+  }
   sheet.replaceChildren(...parts);
-  $('wait').hidden = true;
   sheet.hidden = false;
-  if (fresh) { sheet.style.animation = 'none'; void sheet.offsetWidth; sheet.style.animation = ''; }
-  else sheet.scrollTop = y;
-  if (scroll && fresh && innerWidth < 900) sheet.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-  else if (scroll && fresh) scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 load();
