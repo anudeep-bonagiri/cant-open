@@ -58,23 +58,22 @@ class LocalFolderInbox(Inbox):
 
 
 class Box:
-    """NOT TESTED YET. The few Box calls we need, through a Sprites connector, so no Box key is on the Sprite.
+    """The few Box calls we need, through a Sprites connector, so no Box key is on the Sprite.
 
-    base_url is what `sprite-env connectors find box` prints as connector.gateway_base_url. The paths come from
-    Box's reference (https://developer.box.com/reference/). The gateway's own notes on the Sprite
-    (`curl 'http://sprite.internal/v1/gateway/list?provider=box'`, read 2026-12-31) say: "Use /2.0 for the Box API
-    and /upload for direct uploads on this connection URL." They do not say what follows /upload, so when
-    upload_api is not given the first upload tries UPLOAD_PATHS in turn and keeps the one Box answers on.
+    base_url is what `sprite-env connectors find box` prints as connector.gateway_base_url. First run against Box
+    on 2026-12-31. What that run showed: the Box API (https://developer.box.com/reference/) is under /2.0, and
+    uploads go to /upload/files/content, as the connection's own usage notes on the Sprite say
+    (`curl 'http://sprite.internal/v1/gateway/list?provider=box'`). /upload/2.0 and /upload/api/2.0 answer
+    403 "endpoint is not supported by the Box connector".
 
     The same notes: uploads up to 50 MiB, no chunked uploads, downloads up to 64 MiB per response, no deletion.
     Sprites 2 also limits a connector request to 32 MB (https://docs.fly.io/sprites/sprites-2/overview.md), so
     that is the limit used.
     """
     MAX_UPLOAD = 31 * 1000 * 1000
-    UPLOAD_PATHS = ("/upload/2.0", "/upload/api/2.0", "/upload", "/api/2.0")
 
-    def __init__(self, base_url, api="/2.0", upload_api=None):
-        self.base, self.api, self.upload_api = base_url.rstrip("/"), api, upload_api or None
+    def __init__(self, base_url, api="/2.0", upload_api="/upload"):
+        self.base, self.api, self.upload_api = base_url.rstrip("/"), api, upload_api or "/upload"
 
     def _call(self, method, path, body=None, headers=None, timeout=120):
         q = urllib.request.Request(self.base + path, body, headers or {}, method=method)
@@ -101,18 +100,7 @@ class Box:
         body = (f'--{b}\r\nContent-Disposition: form-data; name="attributes"\r\n\r\n{json.dumps(attributes)}\r\n'     # must come first
                 f'--{b}\r\nContent-Disposition: form-data; name="file"; filename="{name}"\r\nContent-Type: application/octet-stream\r\n\r\n').encode() \
             + data + f"\r\n--{b}--\r\n".encode()
-        headers = {"Content-Type": "multipart/form-data; boundary=" + b}
-        for n, base in enumerate([self.upload_api] if self.upload_api else self.UPLOAD_PATHS):
-            try:
-                r = self._call("POST", base + path, body, headers, 600)
-            except urllib.error.HTTPError as e:
-                if e.code in (404, 405) and not self.upload_api and n + 1 < len(self.UPLOAD_PATHS):
-                    continue                    # not the upload address: try the next one
-                if e.code == 409:
-                    self.upload_api = base      # Box answered here: the name is taken
-                raise
-            self.upload_api = base
-            return json.loads(r)["entries"][0]
+        return json.loads(self._call("POST", self.upload_api + path, body, {"Content-Type": "multipart/form-data; boundary=" + b}, 600))["entries"][0]
 
     def upload(self, folder_id, name, data):
         return self._upload("/files/content", {"name": name, "parent": {"id": str(folder_id)}}, name, data)

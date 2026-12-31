@@ -1,4 +1,4 @@
-"""Once, when the Box connector is connected: make the two Box folders and put the first old files in. NOT TESTED YET.
+"""Once, when the Box connector is connected: make the two Box folders and put the first old files in.
 
   python -m agent box FILE...       prints the settings the agent needs, one NAME=value on each line
 
@@ -21,10 +21,7 @@ def setup(box, paths, inbox_id=None, log_id=None):
         if name.lower() not in have:
             with open(p, "rb") as f:
                 box.upload(inbox_id, name, f.read())
-    found = {"BOX_INBOX_FOLDER": inbox_id, "BOX_LOG_FOLDER": log_id, "BOX_API": box.api}
-    if box.upload_api:
-        found["BOX_UPLOAD_API"] = box.upload_api
-    return found
+    return {"BOX_INBOX_FOLDER": inbox_id, "BOX_LOG_FOLDER": log_id, "BOX_API": box.api, "BOX_UPLOAD_API": box.upload_api}
 
 
 def main(paths):

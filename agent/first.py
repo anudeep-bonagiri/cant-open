@@ -58,7 +58,7 @@ def main(args):
     base = step("the Box connector", lambda: connector("box"))
     if base:
         step("what Fly says about calling Box", lambda: json.loads(subprocess.run(["sprite-env", "connectors", "find", "box"], capture_output=True, text=True).stdout)["connector"].get("usage_snippet"))
-        box, folder = Box(base, os.environ.get("BOX_API", "/2.0"), os.environ.get("BOX_UPLOAD_API")), os.environ.get("BOX_INBOX_FOLDER", "0")
+        box, folder = Box(base, os.environ.get("BOX_API") or "/2.0", os.environ.get("BOX_UPLOAD_API")), os.environ.get("BOX_INBOX_FOLDER", "0")
         items = step("list the Box folder", lambda: [(i["name"], i.get("size")) for i in box.list_folder(folder)])
         inbox = BoxInbox(box, folder)
         if items:
