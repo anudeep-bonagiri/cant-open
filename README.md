@@ -1,10 +1,22 @@
 # Can't Open
 
-The page, on the agent's own Fly.io Sprite: https://cant-open-caqzn.sprites.app
+**For whoever ended up with the family's box of old disks.** Put a file nobody can open in a Box folder, and an agent on a Fly.io Sprite puts a copy that opens beside it.
 
-The same recorded run on another host, for when the Sprite is off: https://anudeepb.tech/hackathon/hack-mas
+![Box's own preview of PS.MR.SUN says the file type is unsupported. Next to it, Box shows PS.MR.png, the agent's copy: a sun wearing sunglasses](docs/media/box-before-after.png)
 
-![The page: a WordStar file from Box, the letters a laptop shows for it, and the PDF the agent made](media/page.png)
+- **See it:** https://cant-open-caqzn.sprites.app is the page on the agent's own Sprite. It replays four real jobs. The same run is at https://anudeepb.tech/hackathon/hack-mas for when the Sprite is off.
+- **The proof:** [18 of 20 old files opened, one by one](docs/PROOF.md), in ten formats LibreOffice can't read.
+- **The longer story,** with the tools, the rules and the tests: [docs/STORY.md](docs/STORY.md).
+
+## What it does
+
+Old files that nothing opens any more: a WordStar letter, a RealPlayer video, a Print Shop picture. Put one in a Box folder. The agent wakes up within a minute, works out what the file is from its bytes, installs a free tool that can read it, puts a copy that opens beside the original, and writes a short note. Nobody starts it. It is not given a list of formats or tools. It finds them, and it keeps what it learned, so the next file of that kind takes seconds.
+
+![The page: a Print Shop file, what Box says about it, and the sun in sunglasses the agent got out of it](media/page.png)
+
+A lot of people typed in programs like these. WordStar had sold [650,000 copies by the fall of 1983](https://en.wikipedia.org/wiki/WordStar) (Wikipedia). That counts copies of one program, not families.
+
+Box's own preview shows none of the four old files on that page, and three of the four copies. The fourth is an MP4, which Box says this account can't preview ([docs/PROOF.md](docs/PROOF.md)).
 
 ## Run it
 
@@ -18,16 +30,6 @@ uv run python -m agent page
 ```
 
 The last line starts the page at http://127.0.0.1:8080. All of this works without a key: the tests use a scripted stand-in for the model, and the page shows a recorded run. Opening a new file needs your own Sprite with the Claude and Box connectors: see "The timer on your own Sprite".
-
-## What it does
-
-Old files that nothing opens any more: a WordStar letter, a RealPlayer video, a Print Shop picture. Drop one in a Box folder. An agent that lives on a Fly.io Sprite wakes up within a minute, works out what the file is from its bytes, installs a free tool that can read it, puts a readable copy beside the original, and writes a short note. Nobody starts it. It is not given a list of formats or tools. It finds them, and it keeps what it learned, so the next file of that kind takes seconds.
-
-![Box's own preview of PS.MR.SUN says the file type is unsupported. Next to it, Box shows PS.MR.png, the agent's copy: a sun wearing sunglasses](docs/media/box-before-after.png)
-
-A lot of people typed in programs like these. WordStar had sold [650,000 copies by the fall of 1983](https://en.wikipedia.org/wiki/WordStar) (Wikipedia). That counts copies of one program, not families.
-
-The longer story, with the tools, the rules and the tests: [docs/STORY.md](docs/STORY.md).
 
 ## Where Fly.io and Box do the work
 
@@ -49,7 +51,7 @@ The longer story, with the tools, the rules and the tests: [docs/STORY.md](docs/
 | Living on a Fly.io Sprite, with a checkpoint before each install | Runs, first on December 31, 2026. A checkpoint is taken before every install. Going back to one and then finishing the job was tested on a copy of the Sprite, with a scripted model: `runs/restore1`. No real file has needed it yet |
 | Claude through a Sprites connector, with no key on the machine | Runs. Every file on the Sprite was done this way |
 | Box as the inbox and outbox, through a Sprites connector | Runs. The agent lists the folder, downloads the old file, uploads the copy and the note beside it, and keeps its own log in a second Box folder, where a restore cannot wipe it. No Box key is on the Sprite. `sh checks/core.sh` reads a finished job back from Box |
-| A page to watch it work | https://cant-open-caqzn.sprites.app is the Sprite's own address, open to anyone since December 31, 2026. It shows a recorded run: the four files that came in through Box that day with nobody starting the agent, each with its steps and its copy. It also says when the agent last looked in Box, and that is live. It never shows a file that comes in now. https://anudeepb.tech/hackathon/hack-mas has the same run on another host, and `uv run python -m agent page` shows it on your own computer, at http://127.0.0.1:8080 |
+| A page to watch it work | https://cant-open-caqzn.sprites.app is the Sprite's own address, open to anyone since December 31, 2026. It shows a recorded run: the four files that came in through Box that day with nobody starting the agent, each with its steps and its copy. It also says when the agent last looked in Box, and that is live: it counts up, and drops back after each new look. It never shows a file that comes in now. https://anudeepb.tech/hackathon/hack-mas has the same run on another host, and `uv run python -m agent page` shows it on your own computer, at http://127.0.0.1:8080 |
 
 In the lab tests a plain folder stands in for Box, and an rsync copy stands in for a Sprite checkpoint. Their class names say so: `LocalFolderInbox`, `LocalFolderMemory`, `LocalFolderCheckpoint`.
 
@@ -68,10 +70,10 @@ The test: 20 files in old formats, two of each of 10 kinds. The kinds were picke
 - **The closest call.** `APPLEWORKS.TEST`: its sentences can be read among rows of stray codes. A kinder judge would count it, which would make the before 1 of 20.
 - **After.** One run, December 26, 2026, in `runs/full`. The 2 it did not open are both Flash films, and its notes say so. This run was not on the Sprite.
 - **Kept tools.** For 6 of the 10 kinds, the second file ran from the recipe kept after the first, with no other command: 4.0 to 11.9 seconds, against 155.9 to 618.2 for the first.
-- **On the Sprite, from Box, by itself.** Four files that had never been through Box. PS.MR.SUN (Print Shop picture, 1980s) broke off twice in the failed first run. After a fix to the code the timer started it a third time, and that start took 66 seconds. a11v.1092530.rm (Apollo 11 RealVideo): 168.4 s. We_Wish_You_A_Merry_Christmas.mid: 46.6 s. XMAIL.DOC (WordStar): 8.4 s with the recipe kept from an earlier file. The logs are in `runs/timer0` and `runs/timer1`. The Sprite still held tools from earlier runs, so these are not clean first times.
+- **On the Sprite, from Box, by itself.** Four files that had never been through Box. PS.MR.SUN (a picture from The Print Shop, a 1980s program) broke off twice in the failed first run. After a fix to the code the timer started it a third time, and that start took 66 seconds. a11v.1092530.rm (Apollo 11 RealVideo): 168.4 s. We_Wish_You_A_Merry_Christmas.mid: 46.6 s. XMAIL.DOC (WordStar): 8.4 s with the recipe kept from an earlier file. The logs are in `runs/timer0` and `runs/timer1`. The Sprite still held tools from earlier runs, so these are not clean first times.
 - **On the Sprite, started by hand, earlier that day.** Two pairs, and they are the same two WordStar files both times, so this is one kind tested twice. From a folder on the Sprite: 58.5 s for the first, then 5.1 s for the second with the kept recipe. From Box, 28 minutes later: 63.6 s, then 5.5 s. The folder run also opened an Apollo 11 RealVideo clip (171 s) and a USGS Flash cartoon (282 s). The logs are in `runs/sprite1` and `runs/box1`.
 
-What these numbers are not: the test is small, one run each, and nobody outside the project has checked the copies. The before was on a Mac and the after on Ubuntu. We have not counted how many of the 20 Box can preview by itself.
+What these numbers are not: the test is small, one run each, and nobody outside the project has checked the copies. The before was on a Mac and the after on Ubuntu. We have not counted how many of the 20 Box can preview by itself, only the four on the page.
 
 ## How a file gets opened
 
@@ -100,7 +102,7 @@ What this does not stop: a tool the agent installs is trusted once it is install
 
 ## The page
 
-`uv run python -m agent page` serves it. Away from the Sprite it reads the recorded run in `runs/timer1/memory` and shows the files the timer brought in. `scripts/export_page.py` writes the same page as plain files, which is what anudeepb.tech serves.
+`uv run python -m agent page` serves it. Away from the Sprite it reads the recorded run in `runs/timer1/memory` and shows the files the timer brought in. The plain names on the disks and what Box's preview said were added by hand, in `runs/timer1/page.json`. `scripts/export_page.py` writes the same page as plain files, which is what anudeepb.tech serves.
 
 On the Sprite, `sh scripts/sprite_page.sh on` starts it as the service named `http`, the one a Sprite's address leads to, and `public` opens that address to everyone. [agent/serve_page.sh](agent/serve_page.sh) gives it a user of its own that owns nothing. To that user the socket that leads to the connectors, the agent's log and every real file are empty folders. `sh scripts/sprite_page.sh check` asks for them from outside.
 

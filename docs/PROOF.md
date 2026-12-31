@@ -62,6 +62,10 @@ The same four files, opened by hand in Box's own preview on December 31, 2026.
 
 So Box could show 0 of the 4 before and 3 of the 4 copies after. One account, looked at once. Pictures of the first row: [`media/box-before-after.png`](media/box-before-after.png).
 
+### The 20 test files in Box's preview
+
+The rule, written before looking: the 20 old files and the agent's 18 copies go into a Box folder of their own. Each one is opened once in Box's own preview. A file counts as **shown** only when a person could use what is on the screen: the words are right, the picture is there, or the sound or film plays. A message, a blank page or wrong letters count as **not shown**. A preview that fails is loaded a second time before it is counted.
+
 ## What this does not show
 
 The files are public samples, not a family's own. Nobody outside the project has checked the copies. The 20 files ran on a test computer, not on the Sprite. Going back to a checkpoint worked on a copy of the Sprite with a scripted model, and no real file has needed it.
