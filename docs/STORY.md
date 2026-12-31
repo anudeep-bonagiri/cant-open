@@ -64,7 +64,7 @@ This matters here, because the agent opens files from strangers. My first real r
 - **Claude Opus 5.6, through the Claude API:** picks each command, searches the web for a tool, and looks at the finished copy
 - **FFmpeg, FluidSynth, Deark, Netpbm and ctrl-kd:** video, songs, pictures and WordStar pages. The agent found these itself. My code doesn't name them
 - **pypdfium2, Pillow, PyAV and the SCOWL word list:** open every copy again and check it
-- **Python, uv and pytest:** the agent and its 77 tests that run without a key
+- **Python, uv and pytest:** the agent and its 83 tests that run without a key
 - **HTML and JavaScript:** the page. Python's `http.server` serves it from the Sprite, as a user that can't reach the connectors. Vercel has a second copy
 
 **Algorithms and rules**
