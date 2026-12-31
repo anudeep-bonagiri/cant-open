@@ -202,7 +202,7 @@ function stepLine(s, j) {
   else if (s.kind === 'restore') { ours('Went back to the save point. '); li.append(el('span', 'own', s.why || '')); }
   else if (s.kind === 'lesson') { li.append(el('span', 'own', s.why || 'I have seen this kind before.')); ours(` It learnt that from ${s.learnt_from}.`); }
   else if (s.kind === 'recipe') ours(s.exit ? `Ran the recipe it keeps for this kind of file. It failed (exit ${s.exit}).` : 'Ran the recipe it keeps for this kind of file.');
-  else if (s.kind === 'look_at_output' || s.kind === 'look_at_file') ours((s.problems || []).length ? 'Measured what came out and found: ' + s.problems.join('; ') : 'Measured what came out: pages, letters and ink. No problems.');
+  else if (s.kind === 'look_at_output' || s.kind === 'look_at_file') ours((s.problems || []).length ? 'Measured what came out and found: ' + s.problems.join('; ') : 'Measured what came out. No problems.');
   else if (s.kind === 'check') ours(s.ok ? 'Plain checks on the copy, with no AI: passed.' : 'Plain checks on the copy, with no AI, found: ' + (s.problems || []).join('; '));
   else if (s.kind === 'look') { ours(`Looked at a picture of ${s.name} and wrote: `); li.append(el('span', 'own', [s.sees, s.damage].filter(Boolean).join(' '))); }
   else if (s.kind === 'refused_copy') ours('A copy was refused because it did not pass the checks.');
