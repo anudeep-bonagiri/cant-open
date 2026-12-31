@@ -15,6 +15,7 @@ Everything below ran in a clean Ubuntu 26.04.1 on a throwaway Google Colab machi
 Written 2026-12-26, before any of these 20 files was given to the agent.
 
 - **The files:** for each of the 10 kinds in `samples/`, the first two files in alphabetical order (`sort -f`). A rule, so nobody picked the easy ones. Development used other files from the same folders: XMAIL.DOC, QSO.DOC, SAMPLE.WS, MERCURY, Hurricane_Rita_LCH.swf, BongoBoa1950_64kb.rm, reviews.mdb.
+- **The kinds:** added 2026-12-31, after a reader asked. The ten kinds were picked in `docs/FORMATS.md` because a stock LibreOffice cannot read them and a free Linux tool can. So LibreOffice was expected to open none of the 20. Works and WordPerfect files, which it does open, are not in the test. Files of all ten kinds had been converted by hand before.
 - **What the agent is told:** nothing about formats or tools. It gets the file, a computer and the web. Each kind starts on a fresh Ubuntu with no lessons. The second file of a kind runs on the same computer after the first.
 - **Pass:** at least **16 of 20** rescued, and **zero** false "rescued".
 - **Rescued** means the agent said so and a person who looks at the copy agrees with the last column below. **False "rescued"** means the agent said so and the copy does not show that.

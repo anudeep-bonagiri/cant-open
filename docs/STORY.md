@@ -1,6 +1,6 @@
 # Can't Open: old files come back as ones you can read
 
-**I gave LibreOffice 20 files in old formats, and 0 came back readable. On a test computer, my agent opened 18.** One was a clip of Neil Armstrong on the ladder to the Moon, saved for RealPlayer. LibreOffice made it a 5,120 page PDF of junk. It was never meant for video, and that's the trouble: every old format needs its own tool.
+**I took 20 files in ten old formats that LibreOffice can't read. On a test computer, my agent opened 18.** One was a clip of Neil Armstrong on the ladder to the Moon, saved for RealPlayer. LibreOffice made it a 5,120 page PDF of junk. It was never meant for video, and that's the trouble: every old format needs its own tool.
 
 Can't Open is an agent that lives on a Fly.io Sprite. It's for the one person in the family who ended up with the box of old disks. You drop a file in a Box folder. It works out what the file is, installs a free tool that reads it, and puts a copy you can open beside the original.
 
@@ -21,9 +21,9 @@ Free readers for files like this do exist. But you'd have to know what the file 
 ## What it does
 
 - **You drop a file in Box, and that's all.** Hank Kee's page went in on December 31, while the Sprite was asleep. The PDF was beside it 53 seconds later, all 315 words right. Nobody started anything.
-- **It equips itself.** One file was 576 bytes long, and nothing in it says what it is. Claude printed its dots as rows of # signs until a picture showed up, searched the web, and had the agent build a reader called Deark from its source code. The file was a Print Shop picture: a sun wearing sunglasses.
+- **It equips itself.** One file was 576 bytes long, with no header to say what it is. Claude guessed a small Print Shop picture, printed the dots as rows of # signs to check, searched the web, and had the agent build a reader called Deark from its source code. Out came a sun wearing sunglasses.
 - **It fixes its own work.** An Apollo 11 moonwalk clip had been put online by NASA for RealPlayer. The first copy FFmpeg made was jerky, so the agent read the true time stored with each picture and put them back in step. That took 168 seconds, and the MP4 plays.
-- **It keeps its tools.** Once it started, Hank Kee's page took only 8.4 seconds, because the Sprite still had the WordStar reader it had installed for an earlier file.
+- **It keeps its tools.** Once it started, Hank Kee's page took only 8.4 seconds, because the Sprite still had ctrl-kd, the WordStar reader it had installed for an earlier file.
 - **It leaves an honest note.** The one on the moon clip says two of its 1,572 pictures could not be shown. When it can't get a copy it trusts, the note says "I could not open this" and why. The original is never changed.
 
 And since it's Hack-mas, it installed FluidSynth and turned a MIDI file of "We Wish You a Merry Christmas" into an MP3.
@@ -32,7 +32,7 @@ And since it's Hack-mas, it installed FluidSynth and turned a MIDI file of "We W
 
 **A converter website has a fixed list of formats. This agent has a computer.** Each part has one job:
 
-- **The disk stays.** FFmpeg, Deark and the WordStar reader are still there for the next file.
+- **The disk stays.** FFmpeg, Deark and ctrl-kd are still there for the next file.
 - **It sleeps and wakes.** A Sprites automation wakes it every minute for one look at the Box folder. After 10 quiet seconds it sleeps again. In the test, three files started 42, 43 and 46 seconds after they landed in Box.
 - **It has save points.** The agent takes a Sprite checkpoint before every install, so there's a clean state to go back to. In a test on a copy of the Sprite, an install deleted a program, the agent went back, and the job still finished.
 - **It's a separate machine.** Strange files get opened there, and not on your laptop.
@@ -42,7 +42,7 @@ And since it's Hack-mas, it installed FluidSynth and turned a MIDI file of "We W
 The agent uses two, and there's no key on the Sprite for either.
 
 - **Box** is the only way in and out. Through the connector the agent lists the folder, downloads the old file, and uploads the copy and the note. A second Box folder holds its log and its recipes, so going back to a checkpoint can't wipe what it knows. The code is in [`agent/inbox.py`](https://github.com/anudeep-bonagiri/cant-open/blob/master/agent/inbox.py) and [`agent/memory.py`](https://github.com/anudeep-bonagiri/cant-open/blob/master/agent/memory.py).
-- **Claude** is the part that decides. Every call to the Claude API goes through the gateway address that [`agent/gateway.py`](https://github.com/anudeep-bonagiri/cant-open/blob/master/agent/gateway.py) asks the Sprite for.
+- **Claude** is the part that decides. It gets the first and last bytes of a file, what the tools print, and pictures of the copy. Every call to the Claude API goes through the gateway address that [`agent/gateway.py`](https://github.com/anudeep-bonagiri/cant-open/blob/master/agent/gateway.py) asks the Sprite for.
 
 This matters here, because the agent opens files from strangers. My first real run listed a socket on the Sprite that any command could open, and that socket leads to the connectors. Now commands that touch a file get an empty network and never see that socket. The test for it passes on the Sprite.
 
@@ -81,11 +81,11 @@ This matters here, because the agent opens files from strangers. My first real r
 
 For the first and the last of these, I wrote the pass mark down before the run.
 
-**Can it open them?** 20 files, two of each of 10 kinds, picked by a rule: the first two in alphabetical order. The agent hadn't been given any of them before. A few I had opened by hand while looking into the formats. LibreOffice 26.8.4.1, as installed on a Mac, made a PDF from 16 of them. The Python checker turned down 4 and Claude's look called the other 12 damaged. The closest was an AppleWorks page, readable among stray codes. The agent opened 18 and said no to two Flash films. The mark was 16. All 18 copies were compared with a list written before the run, and none was a bad copy called good. This ran on a clean Ubuntu test computer, before the Sprite, and cost $3.21 in Claude calls.
+**Can it open them?** 20 files, two of each of 10 kinds. I picked the kinds because LibreOffice can't read them and some free Linux tool can. Microsoft Works and WordPerfect are left out, because LibreOffice opens those. Inside a kind a rule picked the files: the first two in alphabetical order. The agent hadn't been given any of them before. I had converted most of them by hand while looking into the formats, and it was told nothing about that. LibreOffice 26.8.4.1, as installed on a Mac, made a PDF from 16 of them. The Python checker turned down 4 and Claude's look called the other 12 damaged. The closest was an AppleWorks page, readable among stray codes. The agent opened 18 and said no to two Flash films. The mark was 16. All 18 copies were compared with a list written before the run, and none was a bad copy called good. This ran on a clean Ubuntu test computer, before the Sprite, and cost $3.21 in Claude calls.
 
 **Does it learn?** In that same run, for 6 of the 10 kinds, the second file ran on the kept recipe alone. The first took 156 to 618 seconds, and the second took 4 to 12.
 
-**Does it run by itself?** Three files went in through Box's website while Fly said the Sprite was asleep. All three were started by the timer and came back with a copy and a note. In the next 60 looks nothing was done twice. [`docs/PROOF.md`](https://github.com/anudeep-bonagiri/cant-open/blob/master/docs/PROOF.md) has every test, the failed one too.
+**Does it run by itself?** Three files went in through Box's website while Fly said the Sprite was asleep. All three were started by the timer and came back with a copy and a note. One was Hank Kee's page, which I had also used while building. In the next 60 looks nothing was done twice. [`docs/PROOF.md`](https://github.com/anudeep-bonagiri/cant-open/blob/master/docs/PROOF.md) has every test, the failed one too.
 
 ## Challenges I ran into
 
@@ -95,7 +95,7 @@ For the first and the last of these, I wrote the pass mark down before the run.
 
 ## Accomplishments that I'm proud of
 
-- **0 of 20 before, 18 of 20 after,** with both judged by the same Python checker and the same Claude look.
+- **18 of 20 opened, in formats where LibreOffice got 0,** with both judged by the same Python checker and the same Claude look.
 - **Every word of Hank Kee's page is right again.** `tests/test_recorded_copy.py` compares the PDF with the original, word by word.
 - **Anyone can recount it.** `sh scripts/facts.sh` counts these results again from the logs in the repo, with no key.
 
@@ -106,11 +106,11 @@ For the first and the last of these, I wrote the pass mark down before the run.
 
 ## Limits
 
-Every file so far is a public sample, and nobody outside the project has used it yet. No real file has needed to go back to a checkpoint yet, so that test had a scripted model. A tool it installs is trusted once it's installed. The biggest copy sent through Box is 5.3 MB, and the limit is 31 MB. It doesn't open files with a password. Nobody has listened to the song. The public page replays a recorded run, because the live Box folder is private.
+Every file so far is a public sample, and nobody outside the project has used it yet. No real file has needed to go back to a checkpoint yet, so that test had a scripted model. An install runs as root with the internet on, and only a text filter keeps it away from the connectors, so a tool it installs is trusted. The second look sees two pages of a long PDF. The biggest copy sent through Box is 5.3 MB, and the limit is 31 MB. It doesn't open files with a password. Nobody has listened to the song. The public page replays a recorded run, because the live Box folder is private.
 
 ## What's next
 
-1. **One family's whole box of disks, in one drop.** The agent already works through a folder one file at a time.
+1. **One family's whole box of disks, in one drop.** The agent already works through a folder one file at a time. When the day's $4 for Claude is used, the rest waits and it goes on the next day.
 2. **One index page in Box,** made from the notes the agent already writes, so you can find a letter without opening every file.
 
 ## Where each thing the event asks for is answered

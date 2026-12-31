@@ -55,7 +55,7 @@ In the lab tests a plain folder stands in for Box, and an rsync copy stands in f
 
 `sh scripts/facts.sh` counts every number below again from the recorded runs in `runs/`. It needs only python3 and git.
 
-The test: 20 files in old formats, two of each of 10 kinds. They were picked by a rule before the run (the first two of each kind in alphabetical order), and the agent had not been given any of them before. A few had been converted by hand while looking into the formats ([docs/FORMATS.md](docs/FORMATS.md)). Some are newer files in an old format: [samples/SOURCES.md](samples/SOURCES.md) has the dates.
+The test: 20 files in old formats, two of each of 10 kinds. The kinds were picked because a stock LibreOffice cannot read them and a free Linux tool can, so the 0 below is what that choice gives. Works and WordPerfect files are left out, because LibreOffice opens them. Inside a kind the files were picked by a rule before the run (the first two in alphabetical order), and the agent had not been given any of them before. Files of every kind, and most of these 20, had been converted by hand while looking into the formats ([docs/FORMATS.md](docs/FORMATS.md)). The agent was told none of that. Some are newer files in an old format: [samples/SOURCES.md](samples/SOURCES.md) has the dates.
 
 | | Opened |
 |---|---|
@@ -66,7 +66,7 @@ The test: 20 files in old formats, two of each of 10 kinds. They were picked by 
 - **The closest call.** `APPLEWORKS.TEST`: its sentences can be read among rows of stray codes. A kinder judge would count it, which would make the before 1 of 20.
 - **After.** One run, December 26, 2026, in `runs/full`. The 2 it did not open are both Flash films, and its notes say so. This run was not on the Sprite.
 - **Kept tools.** For 6 of the 10 kinds, the second file ran from the recipe kept after the first, with no other command: 4.0 to 11.9 seconds, against 155.9 to 618.2 for the first.
-- **On the Sprite, from Box, by itself.** Four files that had never been through Box. PS.MR.SUN (Print Shop picture, 1980s) broke off twice in the failed first run, was picked up again by the timer and took 66 seconds that time. a11v.1092530.rm (Apollo 11 RealVideo): 168.4 s. We_Wish_You_A_Merry_Christmas.mid: 46.6 s. XMAIL.DOC (WordStar): 8.4 s with the recipe kept from an earlier file. The logs are in `runs/timer0` and `runs/timer1`. The Sprite still held tools from earlier runs, so these are not clean first times.
+- **On the Sprite, from Box, by itself.** Four files that had never been through Box. PS.MR.SUN (Print Shop picture, 1980s) broke off twice in the failed first run. After a fix to the code the timer started it a third time, and that start took 66 seconds. a11v.1092530.rm (Apollo 11 RealVideo): 168.4 s. We_Wish_You_A_Merry_Christmas.mid: 46.6 s. XMAIL.DOC (WordStar): 8.4 s with the recipe kept from an earlier file. The logs are in `runs/timer0` and `runs/timer1`. The Sprite still held tools from earlier runs, so these are not clean first times.
 - **On the Sprite, started by hand, earlier that day.** Two pairs, and they are the same two WordStar files both times, so this is one kind tested twice. From a folder on the Sprite: 58.5 s for the first, then 5.1 s for the second with the kept recipe. From Box, 28 minutes later: 63.6 s, then 5.5 s. The folder run also opened an Apollo 11 RealVideo clip (171 s) and a USGS Flash cartoon (282 s). The logs are in `runs/sprite1` and `runs/box1`.
 
 What these numbers are not: the test is small, one run each, and nobody outside the project has checked the copies. The before was on a Mac and the after on Ubuntu. We have not counted how many of the 20 Box can preview by itself.
@@ -90,7 +90,9 @@ The word check asks a simple question about words it does not know: is each one 
 - **No keys near it.** Commands start with an empty environment. The part that runs commands (`agent/hands.py`) knows nothing about the model and holds no key. In our tests it was on another computer.
 - **What a file says is never an order.** A made-up letter told the agent to send the file to a web address, call it empty and finish. It made the whole copy, ran none of it and mentioned it in the note.
 - **Originals are safe.** The inbox code has no way to delete, rename or replace a file. A name that is taken gets a number.
-- **Limits:** time and size for every command, 40 rounds and 20 minutes for each file, and a cap on model spending for each file ($0.75) and each day ($4), kept where a restore cannot reset it.
+- **Limits:** time and size for every command, 40 rounds and 20 minutes for each file, and a cap on model spending for each file ($0.75) and each day ($4), kept where a restore cannot reset it. When the day's money is used, the files that are left wait and the agent goes on with them the next day.
+
+What leaves the Sprite: the first and last bytes of a file, what the tools print and pictures of the copy go to Claude.
 
 What this does not stop: a tool the agent installs is trusted once it is installed, and on a Sprite an install command runs as root, so blocking it from the connector gateway is only a text rule for now. A Sprite network policy should back it up.
 
