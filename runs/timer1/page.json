@@ -1,0 +1,10 @@
+{
+  "about": "Added by a person on December 31, 2026, for the page. The agent wrote none of this. title: a plain name for the file. box_said: what Box's own preview said when the old file was opened there by hand that day (docs/PROOF.md, \"What Box itself shows\"). from: the second the moving picture starts at. The still in posters/ is the frame at that second of the agent's MP4.",
+  "first": "PS.MR.SUN",
+  "files": {
+    "PS.MR.SUN": {"title": "Clip-art sun", "box_said": "This preview didn't load because the file type is unsupported."},
+    "a11v.1092530.rm": {"title": "Moon landing", "box_said": "This preview didn't load because the file type is unsupported.", "from": 86},
+    "We_Wish_You_A_Merry_Christmas.mid": {"title": "Christmas carol", "box_said": "This preview didn't load because the file type is unsupported."},
+    "XMAIL.DOC": {"title": "Hank Kee's page", "box_said": "This preview didn't load."}
+  }
+}

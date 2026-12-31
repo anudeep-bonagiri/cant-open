@@ -34,10 +34,11 @@ const body = page => page.evaluate(() => document.body.innerText.trim());
     await button.tap();
     await page.waitForFunction(b => document.body.innerText.trim() !== b, before).catch(() => no(`the button "${main[0].text}" to change the screen`, 'nothing changed in 8 s'));
     await page.waitForTimeout(2500);
-    const once = (await body(page)).split('\n').map(l => l.trim()).filter(l => l.length > 30);
+    const lines = async () => (await body(page)).replace(/\d+/g, '#').split('\n').map(l => l.trim()).filter(l => l.length > 30);      // a clock that counts is still the same line
+    const once = await lines();
     if (await button.isVisible().catch(() => false)) await button.tap();
     await page.waitForTimeout(2500);
-    const twice = (await body(page)).split('\n').map(l => l.trim()).filter(l => l.length > 30);
+    const twice = await lines();
     const doubled = twice.find(l => twice.filter(x => x === l).length > once.filter(x => x === l).length);
     if (doubled) no('the same lines after a second press', `"${doubled}" more often than before`);
     await page.close();

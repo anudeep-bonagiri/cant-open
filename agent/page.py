@@ -22,6 +22,14 @@ def is_recorded():
     return os.path.realpath(SHOW) == os.path.realpath(RECORDED)
 
 
+def by_a_person():
+    """What a person added to the recorded run for this page: a plain name for each file and what Box's own preview said about it. A live log has none."""
+    if not is_recorded():
+        return {}
+    with open(os.path.join(SHOW, "..", "page.json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
 def last_look():
     """When the agent last looked in the Box folder, in seconds since 1970. Only the time leaves here: a line also holds the names of new files."""
     try:
@@ -101,11 +109,12 @@ def jobs():
             j.update({k: r[k] for k in ("name", "outcome", "seconds", "copies", "what_it_was", "why")}, state="done")
     if is_recorded():       # the same log also holds two files from earlier that day, when a person started the agent
         out = {k: j for k, j in out.items() if j.get("by") == "timer"}
-    lessons = {l["id"]: l for l in read("lessons")}
+    lessons, added = {l["id"]: l for l in read("lessons")}, by_a_person()
     for j in out.values():
         t = read("trace-" + j["job"])
         first = next((s for s in t if s["kind"] == "bytes"), {})
         if is_recorded():
+            j.update(added["files"].get(j.get("name"), {}), **({"first": True} if j.get("name") == added["first"] else {}))
             j["in_box"] = in_box([j.get("name"), *j.get("copies", []), f"{j.get('name')} - note.txt"])
             if j["tries"] > 1 and t and t[-1]["kind"] == "end":        # the log of that day counts from the first start, with the waits
                 j["seconds"] = round(calendar.timegm(time.strptime(t[-1]["at"], "%Y-%m-%dT%H:%M:%SZ")) - j["at"])
@@ -114,6 +123,12 @@ def jobs():
                  lesson=used["learnt_from"] if worked else None, tried_lesson=used["learnt_from"] if used and not worked and j["state"] == "done" else None,
                  kind=(lessons.get(used["id"] if worked else j["job"]) or {}).get("kind", ""))
     return sorted(out.values(), key=lambda j: -j.get("at", 0))
+
+
+def picked(folder, name):
+    """The folder a copy or its picture is in. For the recorded run a clearer still of a video may have been picked by hand."""
+    posters = os.path.join(SHOW, "..", "posters")
+    return posters if folder == "previews" and is_recorded() and os.path.isfile(os.path.join(posters, os.path.basename(name))) else os.path.join(SHOW, folder)
 
 
 @functools.lru_cache(1)
@@ -199,7 +214,7 @@ class Page(BaseHTTPRequestHandler):
             if parts[0] in ("copies", "previews") and len(parts) == 3 and may_show(parts[1]):
                 if "/" in parts[2]:
                     return self.not_here()
-                return self.file(os.path.join(SHOW, parts[0]), f"{parts[1]}--{parts[2]}", True)
+                return self.file(picked(parts[0], f"{parts[1]}--{parts[2]}"), f"{parts[1]}--{parts[2]}", True)
             if len(parts) == 1 and os.path.isfile(os.path.join(SITE, parts[0])):
                 return self.file(SITE, parts[0], False)
             self.not_here()

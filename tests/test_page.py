@@ -152,3 +152,22 @@ def test_the_time_of_a_job_that_was_started_again(get, monkeypatch):
     monkeypatch.setattr(page, "SHOW", page.RECORDED)
     j = next(j for j in json.loads(get("/api/jobs")[2])["jobs"] if j["name"] == "PS.MR.SUN")
     assert (j["tries"], j["seconds"]) == (3, 66) and [b["name"] for b in j["in_box"]] == ["PS.MR.SUN", "PS.MR.png", "PS.MR.SUN - note.txt"]
+
+
+def test_the_plain_names_are_only_on_the_recorded_run(get, monkeypatch):
+    assert not {"title", "box_said", "first"} & set(json.loads(get("/api/jobs")[2])["jobs"][0])
+    monkeypatch.setattr(page, "SHOW", page.RECORDED)
+    shown = json.loads(get("/api/jobs")[2])["jobs"]
+    assert {j["name"] for j in shown} == set(page.by_a_person()["files"]) and all(j["title"] and j["box_said"].startswith("This preview didn't load") for j in shown)
+    assert [j["name"] for j in shown if j.get("first")] == ["PS.MR.SUN"]
+
+
+def test_a_clearer_still_replaces_only_its_own_picture(get, monkeypatch):
+    assert get(f"/previews/{get.job}/a11v.1092530.mp4.png")[0] == 404
+    monkeypatch.setattr(page, "SHOW", page.RECORDED)
+    still, = os.listdir(os.path.join(page.RECORDED, "..", "posters"))
+    job, name = still.split("--", 1)
+    with open(os.path.join(page.RECORDED, "..", "posters", still), "rb") as f:
+        assert get(f"/previews/{job}/{name}")[2] == f.read()
+    with open(os.path.join(page.RECORDED, "previews", "XMAIL-DOC-a190de1c--XMAIL.pdf.png"), "rb") as f:
+        assert get("/previews/XMAIL-DOC-a190de1c/XMAIL.pdf.png")[2] == f.read()

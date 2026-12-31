@@ -28,7 +28,7 @@ def export(out, address=""):
                 if os.path.splitext(name)[1].lower() not in page.SAFE:
                     raise SystemExit(f"{name} is not a kind the page may show as itself")
                 os.makedirs(os.path.join(out, kind, j["job"]), exist_ok=True)
-                shutil.copyfile(os.path.join(page.SHOW, kind, f"{j['job']}--{name}"), os.path.join(out, kind, j["job"], name))
+                shutil.copyfile(os.path.join(page.picked(kind, f"{j['job']}--{name}"), f"{j['job']}--{name}"), os.path.join(out, kind, j["job"], name))
     for name in sorted(os.listdir(page.SITE)):
         source = os.path.join(page.SITE, name)
         if not name.endswith(".html"):
