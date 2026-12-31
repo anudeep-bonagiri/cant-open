@@ -1,8 +1,76 @@
-# Proof it runs live
+# Proof
 
-Newest last. Each entry is a real run of the sponsor's tech in this project.
-- `hack prove -- <command>` runs the command with .env.local loaded and records what it printed.
-- `hack prove --saw "what you saw"` records a run only a person can do: a camera on your face, a phone, a device.
+What this entry claims, and where each claim was measured. Every run is kept in [`runs/`](../runs), and `sh scripts/facts.sh` counts the numbers again with only python3 and git.
+
+## 18 of 20: every file, and what became of it
+
+![18 of 20 old files opened: two of each of ten kinds, with only the two Flash films left dark](media/18-of-20.png)
+
+Two files of each of ten kinds. The kinds were picked because LibreOffice can't read them and some free Linux tool can. Inside a kind a rule picked the files, the first two in alphabetical order. The mark, written down before the run, was 16 of 20 with no bad copy called good.
+
+| Kind | Old file | LibreOffice's PDF | The agent's copy | Took |
+|---|---|---|---|---|
+| Microsoft Access | `acc95.mdb` | 87 pages, damaged | `acc95.csv` | 156 s |
+| Microsoft Access | `acc97.mdb` | no file | `acc97.csv` | 4 s |
+| Outlook Express mail | `Deleted_Items.dbx` | no file | `Deleted_Items.pdf` | 304 s |
+| Outlook Express mail | `Inbox.dbx` | no file | `Inbox.pdf` | 7 s |
+| AppleWorks, Apple II | `APPLEWORKS.TEST#1AEE7B` | 3 pages, damaged | `APPLEWORKS.pdf` | 300 s |
+| AppleWorks, Apple II | `PRESIDENTS#19C07F` | 7 pages, damaged | `PRESIDENTS#19C07F.csv` | 51 s |
+| The Print Shop | `BARNS` | 1 page, damaged | `BARNS.png` | 242 s |
+| The Print Shop | `BAT` | 3 pages, damaged | `BAT.png` | 4 s |
+| RealMedia | `a11a1024342ob.rm` | 1,657 pages, damaged | `a11a1024342ob.mp3` | 212 s |
+| RealMedia | `a11v.1092200.rm` | 5,120 pages, damaged | `a11v.1092200.mp4` | 105 s |
+| StuffIt, BinHex | `nih-image163_ppc.hqx` | 186 pages, damaged | `nih-image163_ppc.pdf` | 324 s |
+| StuffIt, BinHex | `simple_15.sit` | 2 pages, refused by the checker | `simple_15.pdf` | 49 s |
+| WordStar | `EXAMPLE.DOC` | 1 page, damaged | `EXAMPLE.pdf` | 244 s |
+| WordStar | `NAMEADD.DOC` | 3 pages, damaged | `NAMEADD.pdf` | 6 s |
+| MIDI | `Jingle_Bells.mid` | 2 pages, refused by the checker | `Jingle_Bells.mp3` | 314 s |
+| MIDI | `Stille_Nacht_heilige_Nacht.mid` | 2 pages, refused by the checker | `Stille_Nacht_heilige_Nacht.mp3` | 12 s |
+| Microsoft Reader | `Lorem Ipsum - Andrew Jackson.lit` | 22 pages, damaged | `Lorem Ipsum - Andrew Jackson.pdf` | 618 s |
+| Microsoft Reader | `lorem-ipsum.lit` | 21 pages, damaged | `lorem-ipsum.pdf` | 11 s |
+| Flash | `corefield.swf` | 2,497 pages, refused by the checker | **could not open it, and said so** | 1,365 s |
+| Flash | `elasticrebound.swf` | no file | **could not open it, and said so** | 2,024 s |
+
+- LibreOffice 26.8.4.1 on a Mac opened **0 of 20**. The agent opened **18 of 20**. Both were judged by the same Python checker and the same separate look by Claude.
+- A second file of a kind is quick when the first one's recipe still fits: 4 to 12 seconds, for 6 of the 10 kinds.
+- This ran on December 26 on a clean Ubuntu 26.04 test computer, before the agent moved to its Sprite.
+- How it was set up, and what was known before: [the pass mark](#the-pass-mark-written-before-the-full-run), [the run](#the-full-run-once-as-it-came-out), [the LibreOffice side](#the-before-a-stock-libreoffice-on-the-same-20-files).
+
+## On the Sprite, from Box, with nobody starting it
+
+December 31, 2026. Each file went in through Box's own website while Fly said the Sprite was suspended. A Sprites automation, which runs every minute, found it.
+
+| Old file | The agent started | The copy | The work took |
+|---|---|---|---|
+| `PS.MR.SUN`, a Print Shop picture | 49 s after Box had it | `PS.MR.png`, a sun in sunglasses | 66 s, on the third start |
+| `a11v.1092530.rm`, Apollo 11 for RealPlayer | 42 s | `a11v.1092530.mp4` | 168 s |
+| `We_Wish_You_A_Merry_Christmas.mid` | 43 s | `We_Wish_You_A_Merry_Christmas.mp3` | 47 s |
+| `XMAIL.DOC`, Hank Kee's WordStar page | 46 s | `XMAIL.pdf`, all 315 words right | 8.4 s, with a kept recipe |
+
+The first try of this test failed: Fly refuses a checkpoint while a timer's command is running, and the sun's first two starts broke off there. The code was changed and the test run again with the same five marks. It passed 5 of 5. [The mark, the failed run and the passed one](#the-timer-the-pass-mark-written-before-it-was-switched-on). `python3 checks/timer.py` counts it.
+
+## What Box itself shows
+
+The same four files, opened by hand in Box's own preview on December 31, 2026.
+
+| Old file | Box's preview says | The agent's copy in Box's preview |
+|---|---|---|
+| `PS.MR.SUN` | "This preview didn't load because the file type is unsupported." | shows |
+| `a11v.1092530.rm` | the same | "your account is unable to preview this file type". The MP4 plays on the [page](https://cant-open-caqzn.sprites.app) |
+| `We_Wish_You_A_Merry_Christmas.mid` | the same | shows, with a player |
+| `XMAIL.DOC` | "This preview didn't load." | shows |
+
+So Box could show 0 of the 4 before and 3 of the 4 copies after. One account, looked at once. Pictures of the first row: [`media/box-before-after.png`](media/box-before-after.png).
+
+## What this does not show
+
+The files are public samples, not a family's own. Nobody outside the project has checked the copies. The 20 files ran on a test computer, not on the Sprite. Going back to a checkpoint worked on a copy of the Sprite with a scripted model, and no real file has needed it.
+
+---
+
+# The runs, as they were recorded
+
+Oldest first. An entry with a date and PASS or FAIL is a command, with what it printed.
 
 ---
 
@@ -268,8 +336,8 @@ Limits, said plainly:
 - The plain checker alone would have said 12 of 20. It cannot tell unknown words from bytes printed as letters, and answers "cannot tell" so that the look decides. The agent's own copies go through the same two steps.
 - The closest call is `APPLEWORKS.TEST`: its sentences can be read among the codes, and the checker found 98% of its plain words in the word list. A kinder judge would make the before 1 of 20.
 - One run. The look is a model, so a second run could word things differently. Nobody outside the project has looked at these PDFs.
-- This says nothing about Box preview. That has not been counted.
-- One file was looked at in Box's own preview by hand later on December 31, 2026: `PS.MR.SUN`, which is not one of the 20. Box said "This preview didn't load because the file type is unsupported." It shows the agent's copy, `PS.MR.png`. Both screenshots are in `docs/media/box-before-after.png`.
+- This says nothing about Box preview. Of these 20 that has not been counted.
+- Four other files were looked at in Box's own preview: "What Box itself shows", at the top.
 
 ## 2026-12-31 09:19 PASS command: `fly sprites exec -o personal -s cant-open --timeout 14m -- sh -c 'cd /opt/cant-open && brain/bin/python on_sprite.py try2'`
 Commit: 02484c5
