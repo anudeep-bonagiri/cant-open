@@ -223,7 +223,7 @@ const day = at => new Date(at * 1000).toLocaleDateString('en-US', { month: 'long
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const VIDEO = /\.(mp4|webm)$/i, SOUND = /\.(wav|mp3|m4a|ogg|flac)$/i;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-let jobs = [], recorded = false, also = [], out = null, turn = 0, drawn = '', timer = 0, opened = false;
+let jobs = [], recorded = false, also = [], again = [], out = null, turn = 0, drawn = '', timer = 0, opened = false;
 const kindOf = c => (c || '').split('.').pop().toUpperCase();
 const rescued = j => j.state === 'done' && j.outcome === 'rescued' && (j.copies || []).length > 0;
 
@@ -250,6 +250,7 @@ async function load() {
   say('');
   recorded = !!d.recorded;
   also = d.also_box || [];
+  again = d.opened_again || [];
   jobs = d.jobs.filter(j => j.name).sort((a, b) => (a.at || 0) - (b.at || 0));
   const now = JSON.stringify(jobs);
   if (now !== drawn) { drawn = now; box(); }
@@ -345,7 +346,7 @@ function box() {
   }
   const n = jobs.length === 1 ? '1 file' : jobs.length + ' files';
   where.textContent = recorded
-    ? `Recorded ${day(jobs[0].at)}: a Fly.io Sprite opened these ${n} from a folder.${also.length ? ` ${also.length === 2 ? 'Two' : also.length} also went through Box.` : ' None of them came through Box.'}`
+    ? `Recorded ${day(jobs[0].at)}: a Fly.io Sprite opened these ${n} from a folder.${also.length ? ` ${also.length === 2 ? 'Two' : also.length} also went through Box.` : ' None of them came through Box.'}${again.length ? ` ${again.length === 2 ? 'Two were' : again.length === 1 ? 'One was' : again.length + ' were'} opened again later that day. The later run is shown.` : ''}`
     : `Live from the agent's Fly.io Sprite: ${n} from its Box folder.`;
   const css = getComputedStyle(document.documentElement), dw = parseFloat(css.getPropertyValue('--dw')), gap = parseFloat(css.getPropertyValue('--gap'));
   const cols = clamp(Math.floor((innerWidth - 28 + gap) / (dw + gap)), 1, Math.min(jobs.length, 6));

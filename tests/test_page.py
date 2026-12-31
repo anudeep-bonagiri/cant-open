@@ -91,3 +91,17 @@ def test_only_the_last_kept_recipe_counts():
     steps = [{"kind": "lesson", "learnt_from": "A"}, {"kind": "recipe", "exit": 1}, {"kind": "lesson", "learnt_from": "B"}, {"kind": "recipe", "exit": 0}]
     assert page.lesson_that_worked(steps, "rescued") == (steps[2], True)
     assert page.lesson_that_worked([{"kind": "command"}], "rescued") == (None, False)
+
+
+def test_a_file_recorded_again_shows_its_later_run_and_the_page_says_so(get, monkeypatch):
+    monkeypatch.setattr(page, "SHOW", page.RECORDED)
+    d = json.loads(get("/api/jobs")[2])
+    by = {j["name"]: j for j in d["jobs"]}
+    later = {r["name"]: r for r in page.read_one(page.AGAIN, "jobs") if r["event"] == "end"}
+    assert d["opened_again"] == sorted(later) and len(by) == 4
+    for name, r in later.items():
+        assert by[name]["seconds"] == r["seconds"] and by[name]["what_it_was"] == r["what_it_was"]
+        steps = json.loads(get("/api/jobs/" + r["job"])[2])["steps"]
+        assert len(steps) == len(page.read_one(page.AGAIN, "trace-" + r["job"]))
+        with open(os.path.join(page.AGAIN, "copies", f"{r['job']}--{r['copies'][0]}"), "rb") as f:
+            assert get(f"/copies/{r['job']}/{r['copies'][0]}")[2] == f.read()

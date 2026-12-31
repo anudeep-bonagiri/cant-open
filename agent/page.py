@@ -14,6 +14,18 @@ RECORDED = os.path.join(os.path.dirname(SITE), "..", "runs", "sprite1", "try", "
 # The same day two of those files also went through Box. The page may say so only while that log is here.
 BOX_RUN = os.path.join(os.path.dirname(SITE), "..", "runs", "box1", "memory", "jobs.jsonl")
 SHOW = os.environ.get("CANT_OPEN_SHOW") or ("/opt/cant-open/show" if os.path.isdir("/opt/cant-open/show") else RECORDED)
+# Later that day the two WordStar files were opened again on the same Sprite with the current agent, because the first
+# note for NAMEADD.DOC said two pages and its PDF had three. For those two the page shows the later run, and says so.
+AGAIN = os.path.join(os.path.dirname(SITE), "..", "runs", "sprite2", "try", "memory")
+
+
+def is_recorded():
+    return os.path.realpath(SHOW) == os.path.realpath(RECORDED)
+
+
+def shows():
+    """The folders the page reads, the newest first."""
+    return [AGAIN, SHOW] if is_recorded() and os.path.isdir(AGAIN) else [SHOW]
 # A copy is made from a stranger's file, so only these are ever shown as themselves. The rest is sent as plain text.
 SAFE = {".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg", ".gif": "image/gif", ".mp4": "video/mp4", ".webm": "video/webm",
         ".wav": "audio/wav", ".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".ogg": "audio/ogg", ".flac": "audio/flac"}
@@ -22,8 +34,8 @@ JOB = re.compile(r"[A-Za-z0-9._-]{1,120}")
 
 def as_text(name):
     """The start of the old file as a laptop shows it today: the same bytes read as plain text. Only when the old file sits beside the log, as it does in the recorded run."""
-    path = os.path.join(SHOW, "..", "in", os.path.basename(name or "-"))
-    if os.path.islink(path) or not os.path.isfile(path):
+    path = next((p for p in (os.path.join(d, "..", "in", os.path.basename(name or "-")) for d in shows()) if os.path.isfile(p)), "")
+    if not path or os.path.islink(path):
         return ""
     with open(path, "rb") as f:
         raw = f.read(4096).lstrip(b" \r\n\t")[:360]
@@ -40,12 +52,24 @@ def also_box():
     return sorted({r["name"] for r in rows if r.get("event") == "end" and r.get("outcome") == "rescued"})
 
 
-def read(stream):
+def read_one(folder, stream):
     try:
-        with open(os.path.join(SHOW, stream + ".jsonl"), encoding="utf-8") as f:
+        with open(os.path.join(folder, stream + ".jsonl"), encoding="utf-8") as f:
             return [json.loads(l) for l in f if l.endswith("\n")]        # a half-written last line waits for the next look
     except FileNotFoundError:
         return []
+
+
+def read(stream):
+    """The lists of jobs and lessons run on from the older run into the newer one. A job's steps come from its newest run only."""
+    if stream in ("jobs", "lessons"):
+        return [r for d in reversed(shows()) for r in read_one(d, stream)]
+    return next((rows for rows in (read_one(d, stream) for d in shows()) if rows), [])
+
+
+def opened_again():
+    """Names in the recorded run that were opened a second time later that day. The page shows the later run for these."""
+    return sorted({r["name"] for r in read_one(AGAIN, "jobs") if r.get("event") == "end"}) if len(shows()) > 1 else []
 
 
 AGENT_WENT_ON = {"command", "web", "refused_copy", "restore", "save_point"}   # after a kept recipe, these mean it was not enough
@@ -140,14 +164,17 @@ class Page(BaseHTTPRequestHandler):
             if parts in ([""], ["index.html"]):
                 return self.file(SITE, "index.html", False)
             if parts == ["api", "jobs"]:
-                recorded = os.path.realpath(SHOW) == os.path.realpath(RECORDED)
-                return self.send(200, {"jobs": jobs(), "recorded": recorded, "also_box": also_box() if recorded else []})
+                return self.send(200, {"jobs": jobs(), "recorded": is_recorded(), "also_box": also_box() if is_recorded() else [], "opened_again": opened_again()})
             if parts[:2] == ["api", "jobs"] and len(parts) == 3 and JOB.fullmatch(parts[2]):
                 after = urllib.parse.parse_qs(u.query).get("after", ["0"])[0]
                 steps = [step(s) for s in read("trace-" + parts[2]) if s["n"] > (int(after) if after.isdigit() else 0)]
                 return self.send(200, {"steps": steps})
             if parts[0] in ("copies", "previews") and len(parts) == 3 and JOB.fullmatch(parts[1]):
-                return self.file(os.path.join(SHOW, parts[0]), f"{parts[1]}--{parts[2]}", True) if "/" not in parts[2] else self.send(404, {"error": "not here"})
+                if "/" in parts[2]:
+                    return self.send(404, {"error": "not here"})
+                name = f"{parts[1]}--{parts[2]}"
+                folder = next((d for d in shows() if os.path.isfile(os.path.join(d, parts[0], os.path.basename(name)))), SHOW)
+                return self.file(os.path.join(folder, parts[0]), name, True)
             if len(parts) == 1 and os.path.isfile(os.path.join(SITE, parts[0])):
                 return self.file(SITE, parts[0], False)
             if len(parts) == 1:           # a wrong address gets a page with a way home, not raw data
