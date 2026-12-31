@@ -1,10 +1,10 @@
 # Proof
 
-What this entry claims, and where each claim was measured. Every run is kept in [`runs/`](../runs), and `sh scripts/facts.sh` counts the numbers again with only python3 and git.
+What this entry claims, and where each claim was measured. Every run is kept in [`runs/`](../runs), and `sh scripts/facts.sh` counts the main numbers again with only python3 and git.
 
 ## 18 of 20: every file, and what became of it
 
-![18 of 20 old files opened: two of each of ten kinds, with only the two Flash films left dark](media/18-of-20.png)
+![18 of 20 old files opened: two of each of ten kinds, 18 ticked and the two Flash films left empty](media/18-of-20.png)
 
 Two files of each of ten kinds. The kinds were picked because LibreOffice can't read them and some free Linux tool can. Inside a kind a rule picked the files, the first two in alphabetical order. The mark, written down before the run, was 16 of 20 with no bad copy called good.
 
@@ -34,6 +34,7 @@ Two files of each of ten kinds. The kinds were picked because LibreOffice can't 
 - LibreOffice 26.8.4.1 on a Mac opened **0 of 20**. The agent opened **18 of 20**. Both were judged by the same Python checker and the same separate look by Claude.
 - A second file of a kind is quick when the first one's recipe still fits: 4 to 12 seconds, for 6 of the 10 kinds.
 - This ran on December 26 on a clean Ubuntu 26.04 test computer, before the agent moved to its Sprite.
+- The second Flash film, `elasticrebound.swf`, did open later, on the Sprite, in 282 seconds (`runs/sprite1`). It still counts as a no here.
 - How it was set up, and what was known before: [the pass mark](#the-pass-mark-written-before-the-full-run), [the run](#the-full-run-once-as-it-came-out), [the LibreOffice side](#the-before-a-stock-libreoffice-on-the-same-20-files).
 
 ## On the Sprite, from Box, with nobody starting it
@@ -51,7 +52,7 @@ The first try of this test failed: Fly refuses a checkpoint while a timer's comm
 
 ## What Box itself shows
 
-The same four files, opened by hand in Box's own preview on December 31, 2026.
+The same four files, opened in Box's own preview on December 31, 2026.
 
 | Old file | Box's preview says | The agent's copy in Box's preview |
 |---|---|---|
@@ -66,7 +67,7 @@ So Box could show 0 of the 4 before and 3 of the 4 copies after. One account, lo
 
 The rule, written before looking: the 20 old files and the agent's 18 copies go into a Box folder of their own. Each one is opened once in Box's own preview. A file counts as **shown** only when a person could use what is on the screen: the words are right, the picture is there, or the sound or film plays. A message, a blank page or wrong letters count as **not shown**. A preview that fails is loaded a second time before it is counted.
 
-**Box showed 0 of the 20 old files, and 17 of the agent's 18 copies.** December 31, 2026, about 2 PM Central, one Box account, looked at by us. Each answer is in [`runs/box-preview/results.jsonl`](../runs/box-preview/results.jsonl).
+**Box showed 0 of the 20 old files, and 17 of the agent's 18 copies.** December 31, 2026, about 2 PM Central, one Box account, each file opened in Chrome in a browser we drove with a script, and read from the screen. Each answer is in [`runs/box-preview/results.jsonl`](../runs/box-preview/results.jsonl).
 
 - 16 old files: "the file type is unsupported". Two WordStar files: "This preview didn't load." Two Flash films: "Flash is not enabled on your browser."
 - The one copy it did not show is the MP4 of the Moon clip: "your account is unable to preview this file type".

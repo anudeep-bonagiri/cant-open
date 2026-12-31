@@ -1,16 +1,16 @@
 # Can't Open
 
-**For whoever ended up with the family's box of old disks.** Put a file nobody can open in a Box folder, and an agent on a Fly.io Sprite puts a copy that opens beside it.
+**For whoever ended up with the family's box of old disks.** Put a file that won't open in a Box folder, and an agent on a Fly.io Sprite puts a copy that opens beside it.
 
 ![Box's own preview of PS.MR.SUN says the file type is unsupported. Next to it, Box shows PS.MR.png, the agent's copy: a sun wearing sunglasses](docs/media/box-before-after.png)
 
 - **See it:** https://cant-open-caqzn.sprites.app is the page on the agent's own Sprite. It replays four real jobs. The same run is at https://anudeepb.tech/hackathon/hack-mas for when the Sprite is off.
-- **The proof:** [18 of 20 old files opened, one by one](docs/PROOF.md), in ten formats LibreOffice can't read.
+- **The proof:** [18 of 20 old files opened, one by one](docs/PROOF.md). They were in ten formats LibreOffice can't read.
 - **The longer story,** with the tools, the rules and the tests: [docs/STORY.md](docs/STORY.md).
 
 ## What it does
 
-Old files that nothing opens any more: a WordStar letter, a RealPlayer video, a Print Shop picture. Put one in a Box folder. The agent wakes up within a minute, works out what the file is from its bytes, installs a free tool that can read it, puts a copy that opens beside the original, and writes a short note. Nobody starts it. It is not given a list of formats or tools. It finds them, and it keeps what it learned, so the next file of that kind takes seconds.
+Old files that won't open any more: a WordStar letter, a RealPlayer video, a Print Shop picture. Put one in a Box folder. The agent wakes up within a minute, works out what the file is from its bytes, installs a free tool that can read it, puts a copy that opens beside the original, and writes a short note. Nobody starts it. It is not given a list of formats or tools. It finds them, and it keeps what it learned, so the next file like it can take seconds.
 
 ![The page: a Print Shop file, what Box says about it, and the sun in sunglasses the agent got out of it](media/page.png)
 
@@ -57,7 +57,7 @@ In the lab tests a plain folder stands in for Box, and an rsync copy stands in f
 
 ## The numbers
 
-`sh scripts/facts.sh` counts every number below again from the recorded runs in `runs/`. It needs only python3 and git.
+`sh scripts/facts.sh` counts the numbers below again from the recorded runs in `runs/`, except the 171 and 282 seconds, which are in `runs/sprite1`. It needs only python3 and git.
 
 The test: 20 files in old formats, two of each of 10 kinds. The kinds were picked because a stock LibreOffice cannot read them and a free Linux tool can, so the 0 below is what that choice gives. Works and WordPerfect files are left out, because LibreOffice opens them. Inside a kind the files were picked by a rule before the run (the first two in alphabetical order), and the agent had not been given any of them before. Files of every kind, and most of these 20, had been converted by hand while looking into the formats ([docs/FORMATS.md](docs/FORMATS.md)). The agent was told none of that. Some are newer files in an old format: [samples/SOURCES.md](samples/SOURCES.md) has the dates.
 
@@ -78,7 +78,7 @@ The test: 20 files in old formats, two of each of 10 kinds. The kinds were picke
 - **On the Sprite, from Box, by itself.** Four files that had never been through Box. PS.MR.SUN (a picture from The Print Shop, a 1980s program) broke off twice in the failed first run. After a fix to the code the timer started it a third time, and that start took 66 seconds. a11v.1092530.rm (Apollo 11 RealVideo): 168.4 s. We_Wish_You_A_Merry_Christmas.mid: 46.6 s. XMAIL.DOC (WordStar): 8.4 s with the recipe kept from an earlier file. The logs are in `runs/timer0` and `runs/timer1`. The Sprite still held tools from earlier runs, so these are not clean first times.
 - **On the Sprite, started by hand, earlier that day.** Two pairs, and they are the same two WordStar files both times, so this is one kind tested twice. From a folder on the Sprite: 58.5 s for the first, then 5.1 s for the second with the kept recipe. From Box, 28 minutes later: 63.6 s, then 5.5 s. The folder run also opened an Apollo 11 RealVideo clip (171 s) and a USGS Flash cartoon (282 s). The logs are in `runs/sprite1` and `runs/box1`.
 
-What these numbers are not: the test is small, one run each, and nobody outside the project has checked the copies. The before was on a Mac and the after on Ubuntu. The Box count is one account, looked at once, by us. The copy it did not show is an MP4, which Box says this account can't preview.
+What these numbers are not: the test is small, one run each, and nobody outside the project has checked the copies. The before was on a Mac and the after on Ubuntu. The Box count is one account, looked at once, in a browser we drove with a script. The copy it did not show is an MP4, which Box says this account can't preview.
 
 ## How a file gets opened
 
@@ -101,7 +101,7 @@ The word check asks a simple question about words it does not know: is each one 
 - **Originals are safe.** The inbox code has no way to delete, rename or replace a file. A name that is taken gets a number.
 - **Limits:** time and size for every command, 40 rounds and 20 minutes for each file, and a cap on model spending for each file ($0.75) and each day ($4), kept where a restore cannot reset it. When the day's money is used, the files that are left wait and the agent goes on with them the next day.
 
-What leaves the Sprite: the first and last bytes of a file, what the tools print and pictures of the copy go to Claude.
+What leaves the Sprite: the first and last bytes of a file, any other part Claude asks to see, what the tools print, and pictures and text of the copy go to Claude.
 
 What this does not stop: a tool the agent installs is trusted once it is installed, and on a Sprite an install command runs as root, so blocking it from the connector gateway is only a text rule for now. A Sprite network policy should back it up.
 
@@ -113,7 +113,7 @@ On the Sprite, `sh scripts/sprite_page.sh on` starts it as the service named `ht
 
 ## The timer on your own Sprite
 
-`agent/sprite_setup.sh` has the steps for a new Sprite. Then put the two Box folder ids in `.env.local` and run `sh scripts/timer.sh on`. `off` pauses it, `show` prints Fly's own record of the last look, and `log DIR` copies a run out. Each look takes about 4 seconds, and after 10 quiet seconds the Sprite sleeps again.
+`agent/sprite_setup.sh` has the steps for a new Sprite. Then put the two Box folder ids in `.env.local` and run `sh scripts/timer.sh on`. `off` pauses it, `show` prints Fly's own record of the last look, and `log DIR` copies a run out. Each look takes about 4 seconds, and the Sprite is set to sleep again after 10 quiet seconds.
 
 ## The tests
 

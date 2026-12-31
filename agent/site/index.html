@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Can't Open</title>
-<meta name="description" content="An agent on a Fly.io Sprite opens old files nobody can open and puts a readable copy beside them in Box.">
+<meta name="description" content="An agent on a Fly.io Sprite takes old files that won't open and puts a copy that opens beside them in Box.">
 <!-- The picture a chat or a post shows for this link. It is on the second host, so a crowd reading a post does not wake the Sprite. -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="Can't Open: old files come back as ones you can read">
@@ -284,7 +284,7 @@
   <p class="keeps">The tool stays on the Sprite's disk, so the next WordStar page took 8.4 seconds. No key is on the Sprite: it reaches Box and Claude through Sprites connectors.</p>
 </section>
 <div class="facts"><p class="record" id="record" hidden></p>
-<p class="record" id="need" hidden>WordStar alone had sold 650,000 copies by the fall of 1983 (<a href="https://en.wikipedia.org/wiki/WordStar">Wikipedia</a>). The test: 20 files in ten old formats, picked because LibreOffice can't read them. LibreOffice opened 0 and this agent 18, on a separate computer, before the agent moved to its Sprite. Box's own preview showed 0 of the 20 old files, and 17 of the agent's 18 copies.</p></div>
+<p class="record" id="need" hidden>WordStar alone had sold 650,000 copies by the fall of 1983 (<a href="https://en.wikipedia.org/wiki/WordStar">Wikipedia</a>). The test: 20 files in ten old formats, picked because LibreOffice can't read them. LibreOffice, on a Mac, opened 0. The agent opened 18, on an Ubuntu test computer, before it moved to its Sprite. Box's own preview showed 0 of the 20 old files, and 17 of the agent's 18 copies.</p></div>
 <article class="sheet" id="sheet" hidden></article>
 <section class="all" id="all" hidden></section>
 <p class="foot">In the list of steps, the bold lines are the agent's own words. <a href="https://github.com/anudeep-bonagiri/cant-open">The code and every recorded run</a></p>
@@ -471,9 +471,9 @@ function box() {
     return;
   }
   const n = jobs.length === 1 ? '1 file' : jobs.length + ' files';
-  $('replay').textContent = recorded ? `A replay${innerWidth >= 500 ? ` of ${jobs.length} real jobs from ${day(jobs[0].at)}` : look_at ? '' : ` of ${day(jobs[0].at)}`}.` : `Live from Box: ${n}.`;
+  $('replay').textContent = recorded ? `${innerWidth >= 500 ? `This page replays ${jobs.length} real jobs from ${day(jobs[0].at)}` : look_at ? 'A replay' : `A replay of ${day(jobs[0].at)}`}.` : `Live from Box: ${n}.`;
   $('record').textContent = recorded
-    ? `This page replays ${jobs.length === 1 ? 'one real job' : `${jobs.length} real jobs`} of ${day(jobs[0].at)}. The ${n} went into a Box folder one at a time, while the Sprite was asleep. Each time the timer woke it, and the agent found the file and opened it. Nobody started it. You can't put a file in from here, because the folder is private. The plain names on the disks are ours, with the real file name ${innerWidth < 500 ? 'of each in the list at the end' : 'under each'}.`
+    ? `This page replays ${jobs.length === 1 ? 'one real job' : `${jobs.length} real jobs`} of ${day(jobs[0].at)}. The ${n} went into a Box folder one at a time, while the Sprite was asleep. Each time the timer woke it and the agent found the file. Nobody started it.${jobs.filter(j => j.tries > 1).map(j => ` ${j.title || j.name} needed ${['', '', 'two', 'three', 'four'][j.tries] || j.tries} starts, because a mistake in the agent's code had to be fixed in between.`).join('')} You can't put a file in from here, because the folder is private. The plain names on the disks are ours, with the real file name ${innerWidth < 500 ? 'of each in the list at the end' : 'under each'}.`
     : '';
   const css = getComputedStyle(document.documentElement), dw = parseFloat(css.getPropertyValue('--dw')), gap = parseFloat(css.getPropertyValue('--gap'));
   const cols = clamp(Math.floor((innerWidth - 28 + gap) / (dw + gap)), 1, Math.min(jobs.length, 6));
@@ -702,7 +702,7 @@ async function show(id, byItself) {
       plays.src = href(copy) + start;
       let heard = false;
       const tellButton = () => button.replaceChildren(label(heard && !plays.paused ? 'Pause' : `Play ${name}${film ? ' with sound' : ''}`));
-      button.onclick = () => { if (heard && !plays.paused) plays.pause(); else { if (!heard && film) plays.currentTime = 0; heard = true; plays.muted = false; plays.play().catch(() => {}); } };
+      button.onclick = () => { if (heard && !plays.paused) plays.pause(); else { heard = true; plays.muted = false; plays.play().catch(() => {}); } };
       for (const e of ['play', 'pause', 'ended', 'volumechange']) plays.addEventListener(e, tellButton);
       tellButton();
       if (film) leaf.push(plays);
@@ -808,7 +808,7 @@ async function show(id, byItself) {
   if (lines.length) {
     const list = el('ol', 'steps');
     list.append(...lines.slice(0, SHOWN));
-    parts.push(el('h3', '', `What the agent did${j.state === 'done' && j.seconds != null ? ', in ' + secs(j.seconds) : ''}`), list);
+    parts.push(el('h3', '', `What the agent did${j.state !== 'done' || j.seconds == null ? '' : j.tries > 1 && recorded ? `, over ${['', '', 'two', 'three', 'four'][j.tries] || j.tries} starts. The last one took ${secs(j.seconds)}` : ', in ' + secs(j.seconds)}`), list);
     if (lines.length > SHOWN) {
       const rest = el('details', 'rest'), more = el('ol', 'steps');
       rest.open = !fresh && !!sheet.querySelector('.rest[open]');
