@@ -287,3 +287,29 @@ END {"event": "end", "job": "QSO-DOC-cbb009df", "file": "QSO.DOC", "name": "QSO.
 ```
 
 The run above (`on_sprite.py try2`) is a second recording of the two WordStar files, kept in `runs/sprite2`. Why: in `runs/sprite1` the note for NAMEADD.DOC said "its own two pages" and NAMEADD.pdf has 3 pages (`pdfinfo`). The worker now compares the draft it looked at with the copy it delivers. This time: NAMEADD.DOC 51.3 s, 2 pages, and the note says two; QSO.DOC 4.5 s from the kept recipe. 9 Claude calls, $0.28. Save point v15. Not a clean first time: the tools from the earlier runs were still on the disk, and only the agent's notes were new. `runs/sprite1` is unchanged, and the times quoted elsewhere still come from it.
+
+## The timer: the pass mark, written before it was switched on
+
+Written 2026-12-31, before the timer existed on the Sprite. Until now a person typed a command for every run, the Box run too. The page says "Drop one in Box. A copy you can read lands beside it." With nobody typing, that was not true: 0 files had ever been opened that way.
+
+**The change.** A Sprites automation runs the agent's one look at the Box folder every minute, also when the Sprite is asleep.
+
+**The test.** Three old files go into the Box folder through Box's own website, one at a time:
+
+| Order | File | Seen before? |
+|---|---|---|
+| 1 | `samples/print-shop/PS.MR.SUN` | Never given to the agent. No kept recipe for its kind in the Box log |
+| 2 | `samples/midi/We_Wish_You_A_Merry_Christmas.mid` | Never given to the agent. No kept recipe for its kind in the Box log |
+| 3 | `samples/wordstar/XMAIL.DOC` | Used while building, never on a Sprite or through Box. Its kind has a kept recipe |
+
+From the first upload to the third note nobody runs a command on the Sprite. Before the test the timer may run on a folder with nothing new, to see that it starts at all.
+
+**It passes only if all five hold:**
+
+1. **Asleep.** 3 of 3 files go in while Fly's own status for the Sprite is suspended, warm or cold.
+2. **Soon.** 3 of 3 jobs start within 120 seconds of the upload time Box gives.
+3. **By itself.** 3 of 3 jobs were started by the timer, and every look from the first upload to the third note was too.
+4. **Done.** 3 of 3 originals have a note beside them in Box, and at least 2 of 3 have a readable copy.
+5. **Once.** In the next 60 looks no file is started again, and no two looks are more than 180 seconds apart.
+
+One run, reported as it comes. `python3 checks/timer.py` counts it from `runs/timer1`. If it fails, the agent stays a thing a person starts, and the page and the README must say so. If it passes, someone who has not seen this project is asked again what is most wrong with it, and must not name this.
