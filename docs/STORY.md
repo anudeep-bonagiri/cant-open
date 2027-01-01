@@ -112,7 +112,7 @@ For the first and the last of these, I wrote the pass mark down before the run.
 
 ## Limits
 
-Every file so far is a public sample, and nobody outside the project has used it yet. No real file has needed to go back to a checkpoint yet, so that test had a scripted model. An install runs as root with the internet on, and only a text filter keeps it away from the connectors, so a tool it installs is trusted. The second look sees two pages of a long PDF. The biggest copy sent through Box is 5.3 MB, and the limit is 31 MB. It doesn't open files with a password. Nobody has listened to the song. The public page replays a recorded run, because the live Box folder is private.
+Every file so far is a public sample, and nobody outside the project has used it yet. No real file has needed to go back to a checkpoint yet, so that test had a scripted model. An install runs as root with the internet on, and only a text filter keeps it away from the connectors, so a tool it installs is trusted. The second look sees two pages of a long PDF. The biggest copy sent through Box is 5.3 MB, and the limit is 31 MB. It doesn't open files with a password. The public page replays a recorded run, because the live Box folder is private.
 
 ## What's next
 

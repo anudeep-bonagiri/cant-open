@@ -528,3 +528,6 @@ tests/test_hands_linux.py::test_a_link_left_behind_cannot_be_used_to_read_other_
 tests/test_hands_linux.py::test_save_point_and_restore SKIPPED (loca...) [100%]
 ======================== 10 passed, 1 skipped in 9.60s =========================
 ```
+
+## 2026-12-31: is the song the right song?
+`We_Wish_You_A_Merry_Christmas.mid` holds 783 notes, and its top line opens D G G A G F# E E, which is the tune. The agent's MP3 was compared with those notes, second by second: 0.84 in the song's own key, and 0.27 at best in the 11 other keys. The first and the last ten seconds match as well as the middle. The notes last 60.5 seconds and the MP3 63.9. This was measured, not judged by ear.
