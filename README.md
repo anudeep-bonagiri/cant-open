@@ -5,6 +5,7 @@
 ![Box's own preview of PS.MR.SUN says the file type is unsupported. Next to it, Box shows PS.MR.png, the agent's copy: a sun wearing sunglasses](docs/media/box-before-after.png)
 
 - **See it:** https://cant-open-caqzn.sprites.app is the page on the agent's own Sprite. It replays four real jobs. The same run is at https://anudeepb.tech/hackathon/hack-mas for when the Sprite is off.
+- **Watch it:** https://youtu.be/q-QfqbIaBzI, 1 minute 46 seconds.
 - **The proof:** [18 of 20 old files opened, one by one](docs/PROOF.md). They were in ten formats LibreOffice can't read.
 - **The longer story,** with the tools, the rules and the tests: [docs/STORY.md](docs/STORY.md).
 
