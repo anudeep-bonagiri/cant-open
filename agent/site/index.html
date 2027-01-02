@@ -304,6 +304,7 @@ function tell() {
   const live = $('live'), age = Date.now() / 1000 - look_at;
   if (!look_at) { live.replaceChildren(); return; }
   if (asked > 60) { live.textContent = 'The agent on this Sprite looks in Box every minute.'; return; }
+  if (age > 300) { live.replaceChildren('Timer paused. Last look in Box: ', el('b', '', ago(age)), ' ago.'); return; }      // five looks missed: it is off, so stop asking and let the Sprite sleep
   live.replaceChildren(innerWidth < 500 ? 'Last look in Box: ' : 'Live: this Sprite last looked in Box ', el('b', '', ago(age)), ' ago.');
   if (recorded && age > 63 && !document.hidden && Date.now() - beat > 9000) { beat = Date.now(); asked++; load(); }
 }

@@ -37,7 +37,7 @@ And since it's Hack-mas, it installed FluidSynth and turned a MIDI file of "We W
 **A converter website has a fixed list of formats. This agent has a computer.** Each part has one job:
 
 - **The disk stays.** FFmpeg, Deark and ctrl-kd are still there for the next file.
-- **It sleeps and wakes.** A Sprites automation wakes it every minute for one look at the Box folder. It's set to sleep again after 10 quiet seconds. In the test, three files started 42, 43 and 46 seconds after they landed in Box.
+- **It sleeps and wakes.** A Sprites automation wakes it every minute for one look at the Box folder. It's set to sleep again after 10 quiet seconds. In the test, three files started 42, 43 and 46 seconds after they landed in Box. The timer has been paused since January 1, 2027 to keep the bill small, and one command starts it again.
 - **It has save points.** The agent takes a Sprite checkpoint before every install, so there's a clean state to go back to. In a test with a scripted model on a copy of the Sprite, an install deleted a program, the agent went back, and after we started it again it finished the job.
 - **It's a separate machine.** Strange files get opened there, and not on your laptop.
 
